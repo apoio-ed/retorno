@@ -244,17 +244,55 @@ function respHTML(r){
   return`<details><summary>Ver respostas (${rs.length})</summary>`+pes.map(n=>{const mine=rs.filter(x=>x.nome===n),tt=[...new Set(mine.map(x=>x.tarefa))];
     return`<div style="margin-top:12px"><b>${esc(n)}</b> <span class="p g">${esc(mine[0].grupo)}</span>`+tt.map(t=>`<div style="margin:8px 0 0 4px"><b class="sub">${esc(t)}</b>`+mine.filter(x=>x.tarefa===t).map(x=>`<div style="margin:4px 0"><span class="p ${x.status==="Feito"?"f":x.status==="Não feito"?"n":x.status==="Outro"?"o":"s"}">${esc(x.status)}</span> ${esc(x.acao)}${x.motivo?`<div class="sub" style="margin-left:6px">💬 ${esc(x.motivo)}</div>`:""}</div>`).join("")+fs.filter(f=>f.nome===n&&f.tarefa===t).map(f=>`<div>📎 <a href="${esc(f.link)}" target="_blank" rel="noopener">${esc(f.arquivo)}</a></div>`).join("")+`</div>`).join("")+`</div>`}).join("")+`</details>`}
 /* ---------- Histórico (admin) ---------- */
+let HJ=null,HS="geral";
+const tkey=x=>N(x.grupo)+"|"+N(String(x.tarefa||x.t||"").replace(/^\d+\.\s*/,""));
+const dcurta=r=>String(r.data||"").slice(0,5);
 async function viewHistorico(){
-  const j=await api("historico");$("#sub").textContent="Rodadas anteriores, pautas e atas";
-  $("#view").innerHTML=j.rodadas.length?j.rodadas.map((r,i)=>{
-    const rs=r.resumo||{porGrupo:{},pessoas:0,total:0},gs=Object.keys(rs.porGrupo||{});
-    const tot=gs.reduce((s,g)=>s+["Feito","Não feito","Outro"].reduce((a,k)=>a+(rs.porGrupo[g][k]||0),0),0),F=gs.reduce((s,g)=>s+(rs.porGrupo[g]["Feito"]||0),0);
-    const T=numerar(r.pautas||[]),gp=[...new Set(T.map(t=>t.g))];
-    return`<div class="card"><div class="row"><div><h3>${esc(r.titulo||r.id)}</h3><div class="sub">Reunião de ${esc(r.data)}${r.prazo?" · prazo "+esc(r.prazo):""}</div></div><span class="p ${r.status==="ativa"?"f":"g"}">${r.status==="ativa"?"Ativa":"Arquivada"}</span></div>
-     ${rs.total?`<div class="sub" style="margin-top:8px">${rs.pessoas} pessoa(s) responderam · ${F} de ${tot} ações feitas${tot?" ("+Math.round(F/tot*100)+"%)":""}</div>`:'<div class="sub" style="margin-top:8px">Sem respostas registradas neste site.</div>'}
-     ${r.ata?`<div class="row" style="margin-top:10px"><div></div><button class="btn ghost" data-ata="${i}">Baixar ata (PDF)</button></div><details><summary>Ver ata</summary>${ataHTML(r.ata)}</details>`:""}
-     ${respHTML(r)}${T.length?`<details><summary>Ver pauta (${T.length} tarefas)</summary>${gp.map(g=>`<div style="margin-top:10px"><b>${esc(g)}</b>`+T.filter(t=>t.g===g).map(t=>`<div style="margin:6px 0 0 6px">${t.n}. ${esc(t.t)}<ul style="margin:2px 0 0;padding-left:18px">${t.ax.map(a=>`<li class="sub">${esc(a)}</li>`).join("")}</ul></div>`).join("")+`</div>`).join("")}</details>`:""}</div>`}).join(""):'<div class="empty">Nenhuma rodada registrada.</div>';
-  document.querySelectorAll("[data-ata]").forEach(b=>b.onclick=()=>baixarAta(j.rodadas[b.dataset.ata].ata))}
+  HJ=await api("historico");$("#sub").textContent="Visão geral e reuniões anteriores";histor()}
+function histor(){
+  const rs=HJ.rodadas,v=$("#view");
+  const chips=`<div class="tabs" id="hc"><button data-r="geral" class="${HS==="geral"?"on":""}">Visão geral</button>`+rs.map(r=>`<button data-r="${esc(r.id)}" class="${HS===r.id?"on":""}">${esc(dcurta(r))}</button>`).join("")+`</div>`;
+  v.innerHTML=chips+'<div id="hb"></div>';
+  $("#hc").onclick=e=>{const k=e.target.dataset.r;if(k){HS=k;histor()}};
+  $("#hb").innerHTML=HS==="geral"?visaoGeral(rs):rodadaHTML(rs.find(r=>r.id===HS));
+  document.querySelectorAll("[data-ata]").forEach(b=>b.onclick=()=>baixarAta(rs.find(r=>r.id===b.dataset.ata).ata))}
+function pctDe(r){const c={f:0,t:0};(r.respostas||[]).forEach(x=>{if(x.status==="Sugestão")return;c.t++;if(x.status==="Feito")c.f++});return c}
+function visaoGeral(rs){
+  const com=rs.filter(r=>(r.respostas||[]).length).slice().sort((a,b)=>a.id<b.id?-1:1);
+  if(!com.length)return'<div class="empty">Ainda não há respostas registradas para gerar a visão geral.</div>';
+  const pend=x=>x.status==="Não feito"||x.status==="Outro";
+  /* tendência */
+  const tr=com.map(r=>{const c=pctDe(r),p=c.t?Math.round(c.f/c.t*100):0;return`<div style="flex:1;min-width:70px;text-align:center"><div class="bar" style="height:70px;flex-direction:column-reverse;width:34px;margin:0 auto"><i class="f" style="height:${p}%;width:100%"></i></div><b>${p}%</b><div class="sub">${esc(dcurta(r))}</div><div class="sub">${c.f}/${c.t}</div></div>`}).join("");
+  /* pendências por assunto */
+  const m={};com.forEach(r=>(r.respostas||[]).forEach(x=>{if(x.status==="Sugestão")return;const k=tkey(x),o=m[k]=m[k]||{g:x.grupo,t:String(x.tarefa).replace(/^\d+\.\s*/,""),rounds:{},tot:{}};o.tot[r.id]=1;if(pend(x))(o.rounds[r.id]=o.rounds[r.id]||[]).push(x)}));
+  const rep=Object.values(m).map(o=>({...o,n:Object.keys(o.rounds).length,de:Object.keys(o.tot).length})).filter(o=>o.n>=2).sort((a,b)=>b.n-a.n);
+  /* último retorno */
+  const ult=com[com.length-1],pu=(ult.respostas||[]).filter(pend).sort((a,b)=>(a.status==="Não feito"?0:1)-(b.status==="Não feito"?0:1));
+  /* pautas recorrentes */
+  const pm={};rs.forEach(r=>(r.pautas||[]).forEach(t=>{const k=N(t.g)+"|"+N(t.t),o=pm[k]=pm[k]||{g:t.g,t:t.t,r:{}};o.r[r.id]=1}));
+  const pr=Object.values(pm).map(o=>({...o,n:Object.keys(o.r).length})).filter(o=>o.n>=2).sort((a,b)=>b.n-a.n);
+  const sem=rs.filter(r=>r.status!=="ativa"&&!(r.respostas||[]).length);
+  const card=(cls,t,body)=>`<div class="al ${cls}"><b>${t}</b>${body}</div>`;
+  return`<div class="kp"><div class="k"><b>${rs.length}</b><span>reuniões registradas</span></div><div class="k f"><b>${pctDe(ult).t?Math.round(pctDe(ult).f/pctDe(ult).t*100):0}%</b><span>feito no último retorno (${esc(dcurta(ult))})</span></div><div class="k n"><b>${pu.length}</b><span>pendências abertas no último retorno</span></div><div class="k o"><b>${rep.length}</b><span>assuntos que se repetem sem resolver</span></div></div>
+  <h2>Andamento por reunião</h2><div class="card"><div style="display:flex;gap:6px;flex-wrap:wrap">${tr}</div><div class="sub" style="margin-top:8px">Percentual de ações marcadas como Feito em cada retorno.</div></div>
+  <h2>⚠ Assuntos que se repetem sem resolver (${rep.length})</h2>`+
+  (rep.length?rep.map(o=>{const ult2=Object.keys(o.rounds).sort().pop(),ex=o.rounds[ult2][0],ds=Object.keys(o.rounds).sort().map(id=>dcurta(rs.find(r=>r.id===id))).join(", ");
+    return card("",esc(o.t)+` <span class="p g">${esc(o.g)}</span>`,`<div class="sub">Em aberto em ${o.n} de ${o.de} retornos (${esc(ds)})</div>`+(ex.motivo?`<div class="m">💬 ${esc(ex.nome)}: ${esc(ex.motivo)}</div>`:`<div class="m">${esc(ex.acao)}</div>`))}).join(""):'<div class="empty">Nenhum assunto ficou em aberto em mais de uma reunião.</div>')+
+  `<h2>Ainda pendente no último retorno (${pu.length})</h2>`+
+  (pu.length?pu.slice(0,15).map(x=>card(x.status==="Outro"?"o":"",`<span class="p ${x.status==="Outro"?"o":"n"}">${esc(x.status)}</span> ${esc(x.nome)} <span class="sub">· ${esc(x.grupo)}</span>`,`<div class="sub">${esc(x.tarefa)}</div><div>${esc(x.acao)}</div>${x.motivo?`<div class="m">💬 ${esc(x.motivo)}</div>`:""}`)).join("")+(pu.length>15?`<div class="sub">+ ${pu.length-15} outras. Veja na reunião de ${esc(dcurta(ult))}.</div>`:""):'<div class="empty">Sem pendências no último retorno.</div>')+
+  `<h2>Pautas que voltam toda reunião (${pr.length})</h2>`+
+  (pr.length?pr.map(o=>card("s",esc(o.t)+` <span class="p g">${esc(o.g)}</span>`,`<div class="sub">Presente em ${o.n} pautas</div>`)).join(""):'<div class="empty">Nenhuma pauta se repetiu entre as reuniões registradas.</div>')+
+  (sem.length?`<h2>Sem respostas registradas</h2><div class="empty">${sem.map(r=>esc(dcurta(r))).join(", ")}: reuniões sem retorno guardado neste site.</div>`:"")}
+function rodadaHTML(r){
+  if(!r)return"";
+  const T=numerar(r.pautas||[]),gp=[...new Set(T.map(t=>t.g))],c=pctDe(r),an=r.anexos||[];
+  return`<div class="card"><div class="row"><div><h3>${esc(r.titulo||r.id)}</h3><div class="sub">Reunião de ${esc(r.data)}${r.prazo?" · prazo "+esc(r.prazo):""}</div></div><span class="p ${r.status==="ativa"?"f":"g"}">${r.status==="ativa"?"Ativa":"Arquivada"}</span></div>
+  <div class="sub" style="margin-top:8px">${c.t?`${c.f} de ${c.t} ações feitas (${Math.round(c.f/c.t*100)}%) · ${esc(String((r.resumo&&r.resumo.pessoas)||new Set((r.respostas||[]).map(x=>N(x.nome))).size))} pessoa(s) responderam`:"Sem respostas registradas neste site."}</div>
+  ${r.ata?`<div class="row" style="margin-top:10px"><div></div><button class="btn ghost" data-ata="${esc(r.id)}">Baixar ata (PDF)</button></div>`:""}</div>
+  ${r.ata?`<h2>Ata</h2><div class="card">${ataHTML(r.ata)}</div>`:""}
+  ${T.length?`<h2>Pautas (${T.length})</h2>`+gp.map(g=>`<div class="card"><b>${esc(g)}</b>`+T.filter(t=>t.g===g).map(t=>`<div style="margin:8px 0 0 4px">${t.n}. ${esc(t.t)}<ul style="margin:2px 0 0;padding-left:18px">${t.ax.map(a=>`<li class="sub">${esc(a)}</li>`).join("")}</ul></div>`).join("")+`</div>`).join(""):""}
+  ${an.length?`<h2>Anexos (${an.length})</h2><div class="card">${an.map(f=>`<div style="margin:4px 0">📎 <a href="${esc(f.link)}" target="_blank" rel="noopener">${esc(f.arquivo)}</a> <span class="sub">· ${esc(f.nome)} · ${esc(String(f.tarefa||"").replace(/^\d+\.\s*/,""))}</span></div>`).join("")}</div>`:""}
+  ${(r.respostas||[]).length?`<h2>Respostas</h2>${respHTML(r).replace("<details>","<details open>")}`:""}`}
 
 /* ---------- início ---------- */
 if(S.token&&S.user)iniciar();else telaLogin("");

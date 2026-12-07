@@ -3,8 +3,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Retorno da Reunião Solzão</title>
 <style>
-:root{--bg:#f4f6f9;--card:#fff;--tx:#1b2430;--mu:#667085;--bd:#e1e5ea;--pr:#0b5cab;--ok:#16a05a;--okb:#e3f5ea;--no:#d92d20;--nob:#fdeceb;--ot:#c98a00;--otb:#fff4d6;--sr:#d5dae1}
-@media (prefers-color-scheme:dark){:root{--bg:#12161c;--card:#1b222b;--tx:#e8edf3;--mu:#9aa6b5;--bd:#2c3642;--pr:#5aa5f0;--ok:#4fd08a;--okb:#14301f;--no:#ff8a80;--nob:#3a1b19;--ot:#f0c050;--otb:#3a2f10;--sr:#38424f}}
+:root{--bg:#fffdf6;--card:#fff;--tx:#231f20;--mu:#6e6a66;--bd:#efe9d8;--pr:#d3202f;--sun:#ffc928;--sunb:#fff3b8;--ok:#16a05a;--okb:#e3f5ea;--no:#d92d20;--nob:#fdeceb;--ot:#c98a00;--otb:#fff4d6;--sr:#d5dae1}
+@media (prefers-color-scheme:dark){:root{--bg:#17140f;--card:#211d16;--tx:#f4efe4;--mu:#b3ab9b;--bd:#3a3326;--pr:#ff6b73;--sun:#ffc928;--sunb:#3d3410;--ok:#4fd08a;--okb:#14301f;--no:#ff8a80;--nob:#3a1b19;--ot:#f0c050;--otb:#3a2f10;--sr:#38424f}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;padding-top:env(safe-area-inset-top,0px)}
 .w{max-width:960px;margin:0 auto;padding:16px 16px 48px}
@@ -20,7 +20,7 @@ textarea{margin-top:8px}
 .tabs button.on{background:var(--pr);color:#fff;border-color:var(--pr)}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:12px}
 .card h2{font-size:16px;margin:0 0 8px;display:flex;gap:8px;align-items:center}.card h3{font-size:15px;margin:0 0 4px}
-.n{background:var(--pr);color:#fff;border-radius:6px;font-size:12px;padding:1px 7px}
+.card h2 .n{border-radius:6px;font-size:12px;padding:1px 7px}
 .act{padding:10px 0;border-top:1px solid var(--bd)}.act:first-of-type{border-top:0}.lb{margin-bottom:6px}
 .seg{display:flex;gap:6px;flex-wrap:wrap}
 .seg button{padding:7px 14px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:20px;cursor:pointer}
@@ -43,6 +43,24 @@ a{color:var(--pr)}
 details{border:1px solid var(--bd);border-radius:10px;padding:10px 12px;margin-bottom:8px;background:var(--card)}summary{cursor:pointer;font-weight:600}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
 .ata h1{font-size:18px}.ata h3{font-size:14px;margin:14px 0 6px}.ata ul{margin:0;padding-left:20px}.ata li{margin-bottom:5px}.ata .at{border-top:1px solid var(--bd);margin-top:12px;padding-top:8px}
+
+.hd{background:linear-gradient(180deg,#fff9a8,#ffe45c);border-bottom:4px solid var(--pr);margin:0 -16px;padding:10px 16px 8px}
+.hd .in{max-width:960px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.hd img{height:54px;display:block;border-radius:10px;border:2px solid #fff;box-shadow:0 2px 6px rgba(120,80,0,.2)}
+.hd .who{color:#4a4338}.hd .who a{color:var(--pr);font-weight:600}
+.ttl{margin:16px 0 0}.ttl h1{font-size:20px}
+.tabs button.on{background:var(--sun);color:#231f20;border-color:var(--sun);font-weight:700}
+.tabs button:hover,.seg button:hover,.btn:hover{filter:brightness(.97);transform:translateY(-1px)}
+.tabs button,.seg button,.btn,.card{transition:all .15s}
+.card{box-shadow:0 1px 2px rgba(60,40,0,.05)}.card:hover{box-shadow:0 4px 14px rgba(60,40,0,.08)}
+@keyframes up{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+#view>*,#tp>.card,.k{animation:up .35s both}
+.card h2 .n{background:var(--sun);color:#231f20;font-weight:700}
+.k{border-top:3px solid var(--sun)}.k.f{border-top-color:var(--ok)}.k.n{border-top-color:var(--no)}.k.o{border-top-color:var(--ot)}
+.login{text-align:center}.login img{width:230px;max-width:80%;margin:0 auto;display:block;border-radius:12px;border:2px solid #fff;box-shadow:0 2px 6px rgba(120,80,0,.2)}
+.login .lg0{background:linear-gradient(180deg,#fff9a8,#ffe45c);border-radius:12px;padding:12px;margin-bottom:10px}
+.login input{text-align:left}.login .btn{font-weight:700}
+.prazo{display:inline-block;background:var(--sunb);color:var(--tx);border-radius:20px;padding:2px 10px;font-size:12px;font-weight:600}
 </style></head><body><div class="w" id="app"></div>
 <script>
 const API="https://script.google.com/macros/s/AKfycbygUzRGZ_IbdsZ35clMbedCvmYIW0Dt89eEXPHnkKE0_VMZuydJLrGYqL_OB2T4RxI/exec";
@@ -65,7 +83,7 @@ function netErr(e){return e instanceof SyntaxError||/fetch|network/i.test(e.mess
 function sair(expirou){
   S.token="";S.user=null;ls.del("sz_t");ls.del("sz_u");telaLogin(expirou?"Sessão expirada. Entre novamente.":"")}
 function telaLogin(aviso){
-  $("#app").innerHTML=`<div class="login card"><h1>Retorno da Reunião Solzão</h1><div class="sub">Entre com o seu usuário e senha.</div>
+  $("#app").innerHTML=`<div class="login card"><div class="lg0"><img src="logo.jpg" alt="Solzão Atacarejo"></div><h1>Retorno da Reunião</h1><div class="sub">Entre com o seu usuário e senha.</div>
   <label>Usuário</label><input type="text" id="lu" autocomplete="username" autocapitalize="none" autocorrect="off">
   <label>Senha</label><input type="password" id="lp" autocomplete="current-password">
   <button class="btn" id="lb" style="margin-top:16px;width:100%">Entrar</button><div class="ss ${aviso?"err":""}" id="lm">${esc(aviso||"")}</div></div>`;
@@ -77,8 +95,8 @@ function telaLogin(aviso){
   $("#lb").onclick=go;$("#lp").onkeydown=e=>{if(e.key==="Enter")go()};$("#lu").focus()}
 function iniciar(){
   const adm=S.user.papel==="admin";
-  $("#app").innerHTML=`<div class="top"><div><h1>Retorno da Reunião Solzão</h1><div class="sub" id="sub"></div></div>
-  <div class="who">${esc(S.user.nome)}<a id="sair">Sair</a></div></div>
+  $("#app").innerHTML=`<div class="hd"><div class="in"><img src="logo.jpg" alt="Solzão Atacarejo"><div class="who">${esc(S.user.nome)}<a id="sair">Sair</a></div></div></div>
+  <div class="ttl"><h1>Retorno da Reunião</h1><div class="sub" id="sub"></div></div>
   ${adm?`<div class="tabs" id="nav"><button data-v="responder">Responder</button><button data-v="painel">Painel</button><button data-v="historico">Histórico</button></div>`:'<div style="height:14px"></div>'}
   <div id="view"></div>`;
   $("#sair").onclick=()=>sair(false);
@@ -96,7 +114,7 @@ async function viewResponder(){
   const [p,m]=await Promise.all([api("pautas"),api("minhas")]);
   R=p;files={};old=m.anexos||[];me={ans:{},lojas:m.lojas||""};
   if(!p.rodada){$("#sub").textContent="";$("#view").innerHTML='<div class="empty">Ainda não há uma rodada aberta. Volte quando a reunião for publicada.</div>';return}
-  $("#sub").textContent=`${p.rodada.titulo} · prazo: ${p.rodada.prazo}`;
+  $("#sub").innerHTML=`${esc(p.rodada.titulo)} <span class="prazo">prazo: ${esc(p.rodada.prazo)}</span>`;
   p.tarefas.forEach(t=>t.ax.forEach((a,j)=>{const r=(m.respostas||[]).find(x=>x.acao===a);if(r)me.ans[aid(t,j)]={s:S2K[r.status],t:r.motivo||""}}));
   try{const d=JSON.parse(ls.get(dk())||"null");if(d){Object.assign(me.ans,d.ans||{});if(d.lojas)me.lojas=d.lojas}}catch(e){}
   desenhar()}
@@ -202,6 +220,11 @@ function painel(){
   $("#rf").onclick=()=>abrir();if($("#ata"))$("#ata").onclick=()=>baixarAta(r.ata);
   document.querySelectorAll("#gt button").forEach(b=>b.onclick=()=>{G=b.dataset.g;painel()})}
 
+function respHTML(r){
+  const rs=r.respostas||[],fs=r.anexos||[];if(!rs.length)return"";
+  const pes=[...new Set(rs.map(x=>x.nome))];
+  return`<details><summary>Ver respostas (${rs.length})</summary>`+pes.map(n=>{const mine=rs.filter(x=>x.nome===n),tt=[...new Set(mine.map(x=>x.tarefa))];
+    return`<div style="margin-top:12px"><b>${esc(n)}</b> <span class="p g">${esc(mine[0].grupo)}</span>`+tt.map(t=>`<div style="margin:8px 0 0 4px"><b class="sub">${esc(t)}</b>`+mine.filter(x=>x.tarefa===t).map(x=>`<div style="margin:4px 0"><span class="p ${x.status==="Feito"?"f":x.status==="Não feito"?"n":x.status==="Outro"?"o":"s"}">${esc(x.status)}</span> ${esc(x.acao)}${x.motivo?`<div class="sub" style="margin-left:6px">💬 ${esc(x.motivo)}</div>`:""}</div>`).join("")+fs.filter(f=>f.nome===n&&f.tarefa===t).map(f=>`<div>📎 <a href="${esc(f.link)}" target="_blank" rel="noopener">${esc(f.arquivo)}</a></div>`).join("")+`</div>`).join("")+`</div>`}).join("")+`</details>`}
 /* ---------- Histórico (admin) ---------- */
 async function viewHistorico(){
   const j=await api("historico");$("#sub").textContent="Rodadas anteriores, pautas e atas";
@@ -212,7 +235,7 @@ async function viewHistorico(){
     return`<div class="card"><div class="row"><div><h3>${esc(r.titulo||r.id)}</h3><div class="sub">Reunião de ${esc(r.data)}${r.prazo?" · prazo "+esc(r.prazo):""}</div></div><span class="p ${r.status==="ativa"?"f":"g"}">${r.status==="ativa"?"Ativa":"Arquivada"}</span></div>
      ${rs.total?`<div class="sub" style="margin-top:8px">${rs.pessoas} pessoa(s) responderam · ${F} de ${tot} ações feitas${tot?" ("+Math.round(F/tot*100)+"%)":""}</div>`:'<div class="sub" style="margin-top:8px">Sem respostas registradas neste site.</div>'}
      ${r.ata?`<div class="row" style="margin-top:10px"><div></div><button class="btn ghost" data-ata="${i}">Baixar ata (PDF)</button></div><details><summary>Ver ata</summary>${ataHTML(r.ata)}</details>`:""}
-     ${T.length?`<details><summary>Ver pauta (${T.length} tarefas)</summary>${gp.map(g=>`<div style="margin-top:10px"><b>${esc(g)}</b>`+T.filter(t=>t.g===g).map(t=>`<div style="margin:6px 0 0 6px">${t.n}. ${esc(t.t)}<ul style="margin:2px 0 0;padding-left:18px">${t.ax.map(a=>`<li class="sub">${esc(a)}</li>`).join("")}</ul></div>`).join("")+`</div>`).join("")}</details>`:""}</div>`}).join(""):'<div class="empty">Nenhuma rodada registrada.</div>';
+     ${respHTML(r)}${T.length?`<details><summary>Ver pauta (${T.length} tarefas)</summary>${gp.map(g=>`<div style="margin-top:10px"><b>${esc(g)}</b>`+T.filter(t=>t.g===g).map(t=>`<div style="margin:6px 0 0 6px">${t.n}. ${esc(t.t)}<ul style="margin:2px 0 0;padding-left:18px">${t.ax.map(a=>`<li class="sub">${esc(a)}</li>`).join("")}</ul></div>`).join("")+`</div>`).join("")}</details>`:""}</div>`}).join(""):'<div class="empty">Nenhuma rodada registrada.</div>';
   document.querySelectorAll("[data-ata]").forEach(b=>b.onclick=()=>baixarAta(j.rodadas[b.dataset.ata].ata))}
 
 /* ---------- início ---------- */

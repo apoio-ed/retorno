@@ -113,10 +113,10 @@ function iniciar(){
   const adm=S.user.papel==="admin";
   $("#app").innerHTML=`<div class="hd"><div class="in"><img src="logo.svg" alt="Solzão Atacarejo"><div class="who">${esc(S.user.nome)}<a id="trocar">Alterar senha</a><a id="sair">Sair</a></div></div></div>
   <div class="ttl"><h1>Retorno da Reunião</h1><div class="sub" id="sub"></div></div>
-  ${adm?`<div class="tabs" id="nav"><button data-v="responder">Responder</button><button data-v="painel">Painel</button><button data-v="historico">Histórico</button></div>`:'<div style="height:14px"></div>'}
+  <div class="tabs" id="nav"><button data-v="responder">Responder</button>${adm?'<button data-v="painel">Painel</button>':''}<button data-v="historico">Histórico</button></div>
   <div id="view"></div>`;
   $("#sair").onclick=()=>sair(false);$("#trocar").onclick=()=>telaTroca(false);
-  if(adm)$("#nav").onclick=e=>{const v=e.target.dataset.v;if(v){S.view=v;marcar();abrir()}};
+  $("#nav").onclick=e=>{const v=e.target.dataset.v;if(v){S.view=v;marcar();abrir()}};
   marcar();abrir()}
 function marcar(){document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===S.view))}
 function abrir(){const v=$("#view");v.innerHTML='<div class="empty">Carregando…</div>';
@@ -340,12 +340,12 @@ let HJ=null,HS="geral";
 const tkey=x=>N(x.grupo)+"|"+N(String(x.tarefa||x.t||"").replace(/^\d+\.\s*/,""));
 const dcurta=r=>String(r.data||"").slice(0,5);
 async function viewHistorico(){
-  HJ=await api("historico");$("#sub").textContent="Visão geral e reuniões anteriores";histor()}
+  HJ=await api("historico");if(S.user.papel!=="admin"&&HS==="geral")HS=(HJ.rodadas[0]||{}).id||"geral";$("#sub").textContent="Visão geral e reuniões anteriores";histor()}
 function histor(){
   const rs=HJ.rodadas,v=$("#view");
-  const ids=["geral",...rs.map(r=>r.id)],ix=ids.indexOf(HS);
-  const opt=r=>{const c=pctDe(r);return`<option value="${esc(r.id)}"${HS===r.id?" selected":""}>${esc(r.data)}${r.status==="ativa"?" (ativa)":""}${c.t?` · ${Math.round(c.f/c.t*100)}% feito`:" · sem respostas"}</option>`};
-  v.innerHTML=`<div class="hsel"><button id="hp" title="Reunião mais antiga"${ix>=ids.length-1?" disabled":""}>‹</button><select id="hs"><option value="geral"${HS==="geral"?" selected":""}>📊 Visão geral (todas as reuniões)</option>${rs.map(opt).join("")}</select><button id="hn" title="Reunião mais recente"${ix<=0?" disabled":""}>›</button></div><div id="hb"></div>`;
+  const ADM=S.user.papel==="admin";const ids=[...(ADM?["geral"]:[]),...rs.map(r=>r.id)],ix=ids.indexOf(HS);
+  const opt=r=>{const c=pctDe(r);return`<option value="${esc(r.id)}"${HS===r.id?" selected":""}>${esc(r.data)}${r.status==="ativa"?" (ativa)":""}${ADM?(c.t?` · ${Math.round(c.f/c.t*100)}% feito`:" · sem respostas"):""}</option>`};
+  v.innerHTML=`<div class="hsel"><button id="hp" title="Reunião mais antiga"${ix>=ids.length-1?" disabled":""}>‹</button><select id="hs">${ADM?`<option value="geral"${HS==="geral"?" selected":""}>📊 Visão geral (todas as reuniões)</option>`:""}${rs.map(opt).join("")}</select><button id="hn" title="Reunião mais recente"${ix<=0?" disabled":""}>›</button></div><div id="hb"></div>`;
   const ir=k=>{HS=k;histor()};
   $("#hs").onchange=e=>ir(e.target.value);$("#hp").onclick=()=>ir(ids[ix+1]);$("#hn").onclick=()=>ir(ids[ix-1]);
   $("#hb").innerHTML=HS==="geral"?visaoGeral(rs):rodadaHTML(rs.find(r=>r.id===HS));
@@ -423,7 +423,7 @@ function rodadaHTML(r){
   if(!r)return"";
   const T=numerar(r.pautas||[]),gp=[...new Set(T.map(t=>t.g))],c=pctDe(r),an=r.anexos||[];
   return`<div class="card"><div class="row"><div><h3>${esc(r.titulo||r.id)}</h3><div class="sub">Reunião de ${esc(r.data)}${r.prazo?" · prazo "+esc(r.prazo):""}</div></div><span class="p ${r.status==="ativa"?"f":"g"}">${r.status==="ativa"?"Ativa":"Arquivada"}</span></div>
-  <div class="sub" style="margin-top:8px">${c.t?`${c.f} de ${c.t} ações feitas (${Math.round(c.f/c.t*100)}%) · ${esc(String((r.resumo&&r.resumo.pessoas)||new Set((r.respostas||[]).map(x=>N(x.nome))).size))} pessoa(s) responderam`:"Sem respostas registradas neste site."}</div>
+  ${S.user.papel!=="admin"?"":`<div class="sub" style="margin-top:8px">${c.t?`${c.f} de ${c.t} ações feitas (${Math.round(c.f/c.t*100)}%) · ${esc(String((r.resumo&&r.resumo.pessoas)||new Set((r.respostas||[]).map(x=>N(x.nome))).size))} pessoa(s) responderam`:"Sem respostas registradas neste site."}</div>`}
   <div class="row" style="margin-top:10px"><div></div><div>${r.ata?`<button class="btn ghost" data-ata="${esc(r.id)}">📄 Ata do dia (PDF)</button> `:""}${(r.respostas||[]).length?`<button class="btn ghost" data-atr="${esc(r.id)}">✅ Ata resolutiva (PDF)</button>`:""}</div></div></div>
   ${r.ata?`<h2>Ata</h2><div class="card">${ataHTML(r.ata)}</div>`:""}
   ${T.length?`<h2>Pautas (${T.length})</h2>`+gp.map(g=>`<div class="card"><b>${esc(g)}</b>`+T.filter(t=>t.g===g).map(t=>`<div style="margin:8px 0 0 4px">${t.n}. ${esc(t.t)}<ul style="margin:2px 0 0;padding-left:18px">${t.ax.map(a=>`<li class="sub">${esc(a)}</li>`).join("")}</ul></div>`).join("")+`</div>`).join(""):""}

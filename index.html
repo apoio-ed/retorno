@@ -209,6 +209,46 @@ function baixarAta(a){
   d.write('<!doctype html><html><head><meta charset="utf-8"><title>'+esc(nome)+'</title><style>@page{size:A4;margin:2.2cm 2.4cm}body{font-family:Helvetica,Arial,sans-serif;font-size:11pt;line-height:1.4;color:#000}h1{font-size:18pt;margin:0 0 4pt}.d{font-size:10pt;margin-bottom:10pt}h3{font-size:13pt;margin:14pt 0 6pt}ul{margin:0;padding-left:16pt}li{margin-bottom:4pt}.at{border-top:1px solid #bbb;margin-top:12pt;padding-top:8pt}</style></head><body>'+ataHTML(a)+'</body></html>');
   d.close();setTimeout(()=>{f.contentWindow.focus();f.contentWindow.print();setTimeout(()=>f.remove(),3000)},300)}
 
+/* ---------- Ata resolutiva (o que foi resolvido ou pendente) ---------- */
+let LOGO_SVG=null;
+async function baixarResolutiva(r,users){
+  if(LOGO_SVG===null){try{LOGO_SVG=await fetch("logo.svg").then(x=>x.text())}catch(e){LOGO_SVG=""}}
+  const pn=n=>{const w=String(n||"").trim().split(/\s+/)[0]||"";return w.charAt(0).toUpperCase()+w.slice(1).toLowerCase()};
+  const T=numerar(r.pautas||[]),R0=(r.respostas||[]).filter(x=>x.status!=="Sugestão"),A=r.anexos||[];
+  const grupos=[...new Set(T.map(t=>t.g))];
+  const chip=k=>({F:'<i class="c f">✔</i>',N:'<i class="c n">✖</i>',O:'<i class="c o">●</i>',X:'<i class="c x">–</i>'})[k];
+  const K={"Feito":"F","Não feito":"N","Outro":"O"};
+  const tot={ok:0,par:0,no:0};let corpo="";
+  grupos.forEach(g=>{
+    const ts=T.filter(t=>t.g===g&&!t.txt);if(!ts.length)return;
+    let ps=(users||[]).filter(u=>u.grupo===g).map(u=>pn(u.nome));
+    if(!ps.length)ps=[...new Set(R0.filter(x=>x.grupo===g).map(x=>pn(x.nome)))];
+    if(!ps.length)ps=["—"];
+    const multi=ps.length>1;
+    corpo+=`<h2>${esc(g)}</h2><table><tr><th style="width:21%">Tarefa</th><th style="width:30%">Ação</th><th style="width:${multi?14:8}%">${multi?"Quem fez":"Resp."}</th><th style="width:11%">Situação</th><th>Observações</th></tr>`;
+    ts.forEach(t=>{
+      const lab=t.n+". "+t.t,nf=A.filter(f=>f.grupo===g&&f.tarefa===lab).length;
+      t.ax.forEach((a,j)=>{
+        const rs=R0.filter(x=>x.grupo===g&&x.tarefa===lab&&x.acao===a);
+        const st=ps.map(p=>{const x=rs.find(y=>pn(y.nome)===p);return x?K[x.status]||"O":"X"});
+        let k,l;
+        if(st.every(v=>v==="F")){k="ok";l="Resolvido"}
+        else if(st.some(v=>v==="F")){k="par";l="Parcial"}
+        else if(st.every(v=>v==="N"||v==="X")){k="no";l="Pendente"}
+        else{k="par";l="Em andamento"}
+        tot[k]++;
+        const quem=multi?st.map((v,i)=>`<span class="w">${chip(v)}<small>${esc(ps[i])}</small></span>`).join(""):chip(st[0]);
+        const obs=rs.filter(x=>x.motivo&&String(x.motivo).trim()&&String(x.motivo).trim()!==".").map(x=>(multi?esc(pn(x.nome))+": ":"")+esc(x.motivo)).join("<br>");
+        corpo+=`<tr><td class="t">${j===0?esc(t.t)+pzTag(t,r.prazo):""}</td><td>${esc(a)}</td><td>${quem}</td><td><b class="s ${k}">${l}</b></td><td class="ob">${obs}${j===0&&nf?` <span class="an">📎 ${nf} arquivo(s)</span>`:""}</td></tr>`})});
+    corpo+="</table>"});
+  const n=tot.ok+tot.par+tot.no;
+  const nome="Ata com resultados - Reunião "+String(r.data||"").replace(/\//g,"-");
+  const css='@page{size:A4;margin:10mm}*{box-sizing:border-box}body{font:9.2px/1.3 Arial,Helvetica,sans-serif;color:#222;margin:0}.hd{display:flex;align-items:center;gap:14px;border-bottom:3px solid #ffc928;padding-bottom:8px;margin-bottom:8px}.hd svg,.hd img{height:46px;width:auto}.hd h1{font-size:16px;margin:0}.hd p{margin:2px 0 0;color:#666;font-size:9.5px}.kp{display:flex;gap:8px;margin:8px 0}.kp div{flex:1;border-radius:8px;padding:6px 10px;border:1px solid #e5e5e0}.kp b{display:block;font-size:18px}.kp .a{background:#e7f6ec;border-color:#b9e2c7}.kp .b{background:#fff6d6;border-color:#f0dc8a}.kp .c2{background:#fde3e5;border-color:#f3b3b8}h2{font-size:11px;margin:9px 0 3px;color:#b3131f;text-transform:uppercase;letter-spacing:.5px}table{width:100%;border-collapse:collapse}th{background:#fbf6e4;text-align:left;font-size:8px;text-transform:uppercase;color:#777;padding:3px 5px}td{padding:3px 5px;border-bottom:1px solid #eee;vertical-align:top}tr{break-inside:avoid}td.t{font-weight:700}td.ob{color:#555;font-size:8.4px}.c{font-style:normal;display:inline-block;width:14px;height:14px;line-height:14px;text-align:center;border-radius:50%;color:#fff;font-size:8px}.c.f{background:#2e9e5b}.c.n{background:#d3202f}.c.o{background:#e0a800}.c.x{background:#bbb}.w{display:inline-block;margin-right:6px;white-space:nowrap}.w small{font-size:7.5px;color:#666;margin-left:2px}.s{font-size:8px;padding:1px 7px;border-radius:10px;white-space:nowrap}.s.ok{background:#e7f6ec;color:#1d7a43}.s.par{background:#fff3b8;color:#7a5d00}.s.no{background:#fde3e5;color:#b3131f}.an{display:inline-block;background:#f1f1ee;border-radius:8px;padding:0 6px;font-size:8px}.pz{display:block;font-size:7.5px;font-weight:600;color:#666;margin-top:2px}.pz.x{color:#b3131f}.lg{margin-top:8px;font-size:8px;color:#777}.lg .c{margin:0 2px 0 8px}';
+  const f=document.createElement("iframe");f.style.cssText="position:fixed;right:0;bottom:0;width:0;height:0;border:0";document.body.appendChild(f);
+  const d=f.contentWindow.document;d.open();
+  d.write('<!doctype html><html><head><meta charset="utf-8"><title>'+esc(nome)+'</title><style>'+css+'</style></head><body><div class="hd">'+LOGO_SVG+'<div><h1>Ata com resultados · Reunião '+esc(r.data||"")+'</h1><p>Retorno dos supervisores e gestores'+(r.prazo?' até '+esc(r.prazo):'')+' · o que foi resolvido e o que segue pendente</p></div></div><div class="kp"><div class="a"><b>'+tot.ok+'</b>resolvidas</div><div class="b"><b>'+tot.par+'</b>parciais / em andamento</div><div class="c2"><b>'+tot.no+'</b>pendentes</div><div><b>'+n+'</b>ações no total</div></div>'+corpo+'<div class="lg">Legenda: <i class="c f">✔</i> feito <i class="c o">●</i> outro / em andamento <i class="c n">✖</i> não feito <i class="c x">–</i> sem resposta · Resolvido = todos fizeram; Parcial = parte fez; Pendente = ninguém fez.</div></body></html>');
+  d.close();setTimeout(()=>{f.contentWindow.focus();f.contentWindow.print();setTimeout(()=>f.remove(),3000)},500)}
+
 /* ---------- Painel (admin) ---------- */
 let D=null,G="Todos";
 function pzTag(t,geral){const p=(t.p||'').trim();if(!p)return'';const x=geral&&p!==geral;return`<span class="pz${x?' x':''}">${x?'⏰ Prazo diferente: ':'Prazo: '}${esc(p)}</span>`}
@@ -222,7 +262,7 @@ function painel(){
   const tot=c["Feito"]+c["Não feito"]+c["Outro"];
   const us=D.usuarios.filter(u=>G==="Todos"||u.grupo===G),nomes=new Set(sel.map(x=>N(x.nome)));
   const respondeu=us.filter(u=>nomes.has(N(u.nome))).length;
-  const kp=`<div class="row" style="margin-top:12px"><div></div><div>${r.ata?'<button class="btn ghost" id="ata">Baixar ata (PDF)</button> ':""}<button class="btn" id="rf">Atualizar</button></div></div>
+  const kp=`<div class="row" style="margin-top:12px"><div></div><div>${r.ata?'<button class="btn ghost" id="ata">📄 Ata do dia (PDF)</button> ':""}<button class="btn ghost" id="atr">✅ Ata resolutiva (PDF)</button> <button class="btn" id="rf">Atualizar</button></div></div>
   <div class="kp"><div class="k"><b>${respondeu}/${us.length}</b><span>pessoas responderam</span></div>
   <div class="k f"><b>${c["Feito"]}</b><span>ações feitas${tot?" ("+Math.round(c["Feito"]/tot*100)+"%)":""}</span></div>
   <div class="k n"><b>${c["Não feito"]}</b><span>não feitas</span></div><div class="k o"><b>${c["Outro"]}</b><span>outras situações</span></div></div>
@@ -257,7 +297,7 @@ function painel(){
   const corpo=PV==="pessoa"?(pess||'<div class="empty">Nenhuma pessoa neste grupo.</div>'):PV==="anexo"?anx:(tarefas||'<div class="empty">Nenhuma tarefa neste grupo.</div>');
   $("#view").innerHTML=kp+`<h2>⚠ Precisa de atenção (${at.length})</h2>${att}<div class="tabs" id="pv" style="margin-top:20px"><button data-p="tarefa" class="${PV==="tarefa"?"on":""}">Por tarefa</button><button data-p="pessoa" class="${PV==="pessoa"?"on":""}">Por pessoa (${respondeu}/${us.length})</button><button data-p="anexo" class="${PV==="anexo"?"on":""}">Anexos (${allF.length})</button></div>${R0.length?"":'<div class="sub" style="margin-bottom:8px">Ainda não há respostas: assim que alguém enviar, os nomes aparecem aqui e podem ser abertos.</div>'}${corpo}`;
   $("#pv").onclick=e=>{const k=e.target.dataset.p;if(k){window.__pv=k;painel()}};
-  $("#rf").onclick=()=>abrir();if($("#ata"))$("#ata").onclick=()=>baixarAta(r.ata);
+  $("#rf").onclick=()=>abrir();if($("#ata"))$("#ata").onclick=()=>baixarAta(r.ata);$("#atr").onclick=()=>baixarResolutiva({data:r.data,prazo:r.prazo,pautas:D.tarefas,respostas:R0,anexos:D.anexos},D.usuarios);
   document.querySelectorAll("#gt button").forEach(b=>b.onclick=()=>{G=b.dataset.g;painel()})}
 
 function respHTML(r){
@@ -277,7 +317,8 @@ function histor(){
   v.innerHTML=chips+'<div id="hb"></div>';
   $("#hc").onclick=e=>{const k=e.target.dataset.r;if(k){HS=k;histor()}};
   $("#hb").innerHTML=HS==="geral"?visaoGeral(rs):rodadaHTML(rs.find(r=>r.id===HS));
-  document.querySelectorAll("[data-ata]").forEach(b=>b.onclick=()=>baixarAta(rs.find(r=>r.id===b.dataset.ata).ata))}
+  document.querySelectorAll("[data-ata]").forEach(b=>b.onclick=()=>baixarAta(rs.find(r=>r.id===b.dataset.ata).ata));
+  document.querySelectorAll("[data-atr]").forEach(b=>b.onclick=()=>baixarResolutiva(rs.find(r=>r.id===b.dataset.atr),HJ.usuarios))}
 function pctDe(r){const c={f:0,t:0};(r.respostas||[]).forEach(x=>{if(x.status==="Sugestão")return;c.t++;if(x.status==="Feito")c.f++});return c}
 function visaoGeral(rs){
   const com=rs.filter(r=>(r.respostas||[]).length).slice().sort((a,b)=>a.id<b.id?-1:1);
@@ -310,7 +351,7 @@ function rodadaHTML(r){
   const T=numerar(r.pautas||[]),gp=[...new Set(T.map(t=>t.g))],c=pctDe(r),an=r.anexos||[];
   return`<div class="card"><div class="row"><div><h3>${esc(r.titulo||r.id)}</h3><div class="sub">Reunião de ${esc(r.data)}${r.prazo?" · prazo "+esc(r.prazo):""}</div></div><span class="p ${r.status==="ativa"?"f":"g"}">${r.status==="ativa"?"Ativa":"Arquivada"}</span></div>
   <div class="sub" style="margin-top:8px">${c.t?`${c.f} de ${c.t} ações feitas (${Math.round(c.f/c.t*100)}%) · ${esc(String((r.resumo&&r.resumo.pessoas)||new Set((r.respostas||[]).map(x=>N(x.nome))).size))} pessoa(s) responderam`:"Sem respostas registradas neste site."}</div>
-  ${r.ata?`<div class="row" style="margin-top:10px"><div></div><button class="btn ghost" data-ata="${esc(r.id)}">Baixar ata (PDF)</button></div>`:""}</div>
+  <div class="row" style="margin-top:10px"><div></div><div>${r.ata?`<button class="btn ghost" data-ata="${esc(r.id)}">📄 Ata do dia (PDF)</button> `:""}${(r.respostas||[]).length?`<button class="btn ghost" data-atr="${esc(r.id)}">✅ Ata resolutiva (PDF)</button>`:""}</div></div></div>
   ${r.ata?`<h2>Ata</h2><div class="card">${ataHTML(r.ata)}</div>`:""}
   ${T.length?`<h2>Pautas (${T.length})</h2>`+gp.map(g=>`<div class="card"><b>${esc(g)}</b>`+T.filter(t=>t.g===g).map(t=>`<div style="margin:8px 0 0 4px">${t.n}. ${esc(t.t)}<ul style="margin:2px 0 0;padding-left:18px">${t.ax.map(a=>`<li class="sub">${esc(a)}</li>`).join("")}</ul></div>`).join("")+`</div>`).join(""):""}
   ${an.length?`<h2>Anexos (${an.length})</h2><div class="card">${an.map(f=>`<div style="margin:4px 0">📎 <a href="${esc(f.link)}" target="_blank" rel="noopener">${esc(f.arquivo)}</a> <span class="sub">· ${esc(f.nome)} · ${esc(String(f.tarefa||"").replace(/^\d+\.\s*/,""))}</span></div>`).join("")}</div>`:""}

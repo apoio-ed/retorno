@@ -249,7 +249,12 @@ function painel(){
   const pess=us.map(u=>{const rs=mine(u),pf=rs.filter(x=>x.status==="Feito").length;
     if(!rs.length)return`<div class="card" style="padding:10px 14px"><b>${esc(u.nome)}</b> <span class="p g">${esc(u.grupo)}</span> <span class="sub">· ainda não respondeu</span></div>`;
     return`<details class="pp0"><summary><b>${esc(u.nome)}</b> <span class="p g">${esc(u.grupo)}</span> <span class="sub">${rs[0].lojas?esc(rs[0].lojas)+" · ":""}${pf} de ${rs.filter(x=>x.status!=="Sugestão").length} feitas</span></summary>${persBody(u)}</details>`}).join("");
-  $("#view").innerHTML=kp+`<h2>⚠ Precisa de atenção (${at.length})</h2>${att}<h2>Andamento por tarefa <span class="sub">(toque para ver quem respondeu)</span></h2>${tarefas}<h2>Pessoas (${respondeu}/${us.length} responderam)</h2>${pess||'<div class="empty">Nenhuma resposta ainda.</div>'}`;
+  const allF=D.anexos.filter(f=>G==="Todos"||f.grupo===G),porT={};allF.forEach(f=>(porT[f.grupo+"|"+f.tarefa]=porT[f.grupo+"|"+f.tarefa]||[]).push(f));
+  const anx=Object.keys(porT).length?Object.keys(porT).map(k=>{const l=porT[k];return`<div class="card"><b>${esc(String(l[0].tarefa).replace(/^\d+\.\s*/,""))}</b> <span class="p g">${esc(l[0].grupo)}</span>`+l.map(f=>`<div style="margin-top:6px">📎 <a href="${esc(f.link)}" target="_blank" rel="noopener">${esc(f.arquivo)}</a> <span class="sub">· ${esc(f.nome)}</span></div>`).join("")+`</div>`}).join(""):'<div class="empty">Nenhum anexo enviado ainda.</div>';
+  const PV=window.__pv||"tarefa";
+  const corpo=PV==="pessoa"?(pess||'<div class="empty">Nenhuma pessoa neste grupo.</div>'):PV==="anexo"?anx:(tarefas||'<div class="empty">Nenhuma tarefa neste grupo.</div>');
+  $("#view").innerHTML=kp+`<h2>⚠ Precisa de atenção (${at.length})</h2>${att}<div class="tabs" id="pv" style="margin-top:20px"><button data-p="tarefa" class="${PV==="tarefa"?"on":""}">Por tarefa</button><button data-p="pessoa" class="${PV==="pessoa"?"on":""}">Por pessoa (${respondeu}/${us.length})</button><button data-p="anexo" class="${PV==="anexo"?"on":""}">Anexos (${allF.length})</button></div>${R0.length?"":'<div class="sub" style="margin-bottom:8px">Ainda não há respostas: assim que alguém enviar, os nomes aparecem aqui e podem ser abertos.</div>'}${corpo}`;
+  $("#pv").onclick=e=>{const k=e.target.dataset.p;if(k){window.__pv=k;painel()}};
   $("#rf").onclick=()=>abrir();if($("#ata"))$("#ata").onclick=()=>baixarAta(r.ata);
   document.querySelectorAll("#gt button").forEach(b=>b.onclick=()=>{G=b.dataset.g;painel()})}
 

@@ -15,6 +15,12 @@ textarea{margin-top:8px}
 .btn{padding:9px 16px;border:0;border-radius:8px;background:var(--pr);color:#fff;cursor:pointer}.btn.ghost{background:transparent;color:var(--pr);border:1px solid var(--pr)}.btn:disabled{opacity:.6}
 .top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .who{font-size:13px;color:var(--mu)}.who a{color:var(--pr);margin-left:8px;cursor:pointer}
+
+.hsel{display:flex;gap:8px;align-items:center;margin:14px 0;flex-wrap:wrap}.hsel select{flex:1;min-width:220px;max-width:420px;padding:10px 14px;border:1px solid var(--bd);border-radius:12px;background:var(--card);font-size:15px;color:var(--tx)}.hsel button{padding:9px 14px;border:1px solid var(--bd);background:var(--card);border-radius:12px;cursor:pointer;font-size:15px}.hsel button:disabled{opacity:.4;cursor:default}
+.tr{display:flex;align-items:center;gap:10px;padding:7px 4px;border-radius:8px;cursor:pointer}.tr:hover{background:#fff8dc}.tr .d{width:46px;font-weight:700}.tr .bb{flex:1;height:14px;background:#e6e8ec;border-radius:7px;overflow:hidden}.tr .bb i{display:block;height:100%;background:#18a058}.tr .tx{width:230px;font-size:13px;color:#444}
+.clk{cursor:pointer;transition:transform .08s,box-shadow .08s}.clk:hover{box-shadow:0 3px 10px rgba(0,0,0,.12);transform:translateY(-1px)}.clk::after{content:"Ver detalhes ›";display:block;font-size:11px;color:var(--pr);margin-top:4px;font-weight:600}
+#lado{position:fixed;inset:0;z-index:50}#lado .ov{position:absolute;inset:0;background:rgba(0,0,0,.35)}#lado aside{position:absolute;right:0;top:0;bottom:0;width:min(480px,100%);background:var(--bg);box-shadow:-6px 0 24px rgba(0,0,0,.25);display:flex;flex-direction:column;animation:sl .18s ease-out}@keyframes sl{from{transform:translateX(40px);opacity:0}}
+#lado .lh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px;border-bottom:3px solid var(--sun);background:#fff}#lado .lh .x{border:0;background:#f1f1ee;border-radius:50%;width:32px;height:32px;cursor:pointer;font-size:15px}#lado .lb2{padding:12px 16px 40px;overflow:auto}#lado h4{margin:14px 0 6px;color:var(--pr)}#lado .ac{border:1px solid var(--bd);background:#fff;border-radius:10px;padding:8px 10px;margin-bottom:8px}#lado .at2{font-weight:600;margin-bottom:4px}#lado .rw{margin:4px 0}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:2}
 .tabs button{padding:8px 16px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:20px;cursor:pointer}
 .tabs button.on{background:var(--pr);color:#fff;border-color:var(--pr)}
@@ -325,19 +331,62 @@ async function viewHistorico(){
   HJ=await api("historico");$("#sub").textContent="Visão geral e reuniões anteriores";histor()}
 function histor(){
   const rs=HJ.rodadas,v=$("#view");
-  const chips=`<div class="tabs" id="hc"><button data-r="geral" class="${HS==="geral"?"on":""}">Visão geral</button>`+rs.map(r=>`<button data-r="${esc(r.id)}" class="${HS===r.id?"on":""}">${esc(dcurta(r))}</button>`).join("")+`</div>`;
-  v.innerHTML=chips+'<div id="hb"></div>';
-  $("#hc").onclick=e=>{const k=e.target.dataset.r;if(k){HS=k;histor()}};
+  const ids=["geral",...rs.map(r=>r.id)],ix=ids.indexOf(HS);
+  const opt=r=>{const c=pctDe(r);return`<option value="${esc(r.id)}"${HS===r.id?" selected":""}>${esc(r.data)}${r.status==="ativa"?" (ativa)":""}${c.t?` · ${Math.round(c.f/c.t*100)}% feito`:" · sem respostas"}</option>`};
+  v.innerHTML=`<div class="hsel"><button id="hp" title="Reunião mais antiga"${ix>=ids.length-1?" disabled":""}>‹</button><select id="hs"><option value="geral"${HS==="geral"?" selected":""}>📊 Visão geral (todas as reuniões)</option>${rs.map(opt).join("")}</select><button id="hn" title="Reunião mais recente"${ix<=0?" disabled":""}>›</button></div><div id="hb"></div>`;
+  const ir=k=>{HS=k;histor()};
+  $("#hs").onchange=e=>ir(e.target.value);$("#hp").onclick=()=>ir(ids[ix+1]);$("#hn").onclick=()=>ir(ids[ix-1]);
   $("#hb").innerHTML=HS==="geral"?visaoGeral(rs):rodadaHTML(rs.find(r=>r.id===HS));
+  $("#hb").querySelectorAll("[data-go]").forEach(el=>el.onclick=()=>ir(el.dataset.go));
+  $("#hb").querySelectorAll("[data-ds]").forEach(el=>el.onclick=()=>abrirAssunto(el.dataset.ds));
+  $("#hb").querySelectorAll("[data-kpi]").forEach(el=>el.onclick=()=>abrirKpi(el.dataset.kpi));
   document.querySelectorAll("[data-ata]").forEach(b=>b.onclick=()=>baixarAta(rs.find(r=>r.id===b.dataset.ata).ata,acharAnterior(rs,b.dataset.ata)));
   document.querySelectorAll("[data-atr]").forEach(b=>b.onclick=()=>baixarResolutiva(rs.find(r=>r.id===b.dataset.atr),HJ.usuarios))}
+
+const clS=s=>s==="Feito"?"f":s==="Não feito"?"n":"o";
+function lado(titulo,html){
+  let o=document.getElementById("lado");if(o)o.remove();
+  o=document.createElement("div");o.id="lado";
+  o.innerHTML=`<div class="ov"></div><aside><div class="lh"><b>${titulo}</b><button class="x" aria-label="Fechar">✕</button></div><div class="lb2">${html}</div></aside>`;
+  document.body.appendChild(o);
+  const c=()=>{o.remove();document.removeEventListener("keydown",kd)},kd=e=>{if(e.key==="Escape")c()};
+  document.addEventListener("keydown",kd);o.querySelector(".ov").onclick=c;o.querySelector(".x").onclick=c;
+  o.querySelectorAll("[data-ds]").forEach(el=>el.onclick=()=>abrirAssunto(el.dataset.ds))}
+function abrirAssunto(k){
+  const rs=HJ.rodadas,com=rs.filter(r=>(r.respostas||[]).length).sort((a,b)=>a.id<b.id?1:-1);
+  const quem={};rs.forEach(r=>(r.respostas||[]).forEach(x=>{(quem[N(x.grupo)]=quem[N(x.grupo)]||{})[pnome(x.nome)]=1}));
+  let tit="",grp="",out="";
+  com.forEach(r=>{const xs=(r.respostas||[]).filter(x=>x.status!=="Sugestão"&&tkey(x)===k);if(!xs.length)return;
+    if(!tit){tit=String(xs[0].tarefa).replace(/^\d+\.\s*/,"");grp=xs[0].grupo}
+    const acoes=[...new Set(xs.map(x=>x.acao))],resp=new Set(xs.map(x=>pnome(x.nome)));
+    const falt=Object.keys(quem[N(xs[0].grupo)]||{}).filter(n=>!resp.has(n));
+    const fs=(r.anexos||[]).filter(f=>tkey(f)===k);
+    out+=`<h4>Reunião ${esc(dcurta(r))}</h4>`+acoes.map(a=>`<div class="ac"><div class="at2">${esc(a)}</div>`+xs.filter(x=>x.acao===a).map(x=>`<div class="rw"><span class="p ${clS(x.status)}">${esc(x.status)}</span> <b>${esc(pnome(x.nome))}</b>${x.motivo&&String(x.motivo).trim()!=="."?`<div class="m">💬 ${esc(x.motivo)}</div>`:""}</div>`).join("")+`</div>`).join("")+
+     (falt.length?`<div class="al s"><b>Não responderam:</b> ${esc(falt.join(", "))}</div>`:"")+
+     (fs.length?`<div class="sub" style="margin-top:6px">${fs.map(f=>`📎 <a href="${esc(f.link)}" target="_blank" rel="noopener">${esc(f.arquivo)}</a> <span class="sub">(${esc(pnome(f.nome))})</span>`).join("<br>")}</div>`:"")});
+  const pt=[];rs.forEach(r=>(r.pautas||[]).forEach(t=>{if(N(t.g)+"|"+N(t.t)===k)pt.push(dcurta(r))}));
+  lado(esc(tit||"Assunto")+(grp?` <span class="p g">${esc(grp)}</span>`:""),(pt.length?`<div class="sub">Esteve na pauta de: ${esc([...new Set(pt)].join(", "))}</div>`:"")+(out||'<div class="empty">Sem respostas registradas para este assunto.</div>'))}
+
+function abrirKpi(k){
+  const rs=HJ.rodadas,com=rs.filter(r=>(r.respostas||[]).length).sort((a,b)=>a.id<b.id?-1:1);if(!com.length)return;
+  const ult=com[com.length-1],pend=x=>x.status==="Não feito"||x.status==="Outro";
+  if(k==="feito"){
+    const por={};(ult.respostas||[]).forEach(x=>{if(x.status==="Sugestão")return;const n=pnome(x.nome),o=por[n]=por[n]||{f:0,t:0};o.t++;if(x.status==="Feito")o.f++});
+    lado("Feito por pessoa · "+esc(dcurta(ult)),Object.entries(por).sort((a,b)=>a[1].f/a[1].t-b[1].f/b[1].t).map(([n,o])=>{const p=Math.round(o.f/o.t*100);return`<div class="tr" style="cursor:default"><span class="d" style="width:90px">${esc(n)}</span><div class="bb"><i style="width:${p}%"></i></div><span class="tx" style="width:120px"><b>${p}%</b> · ${o.f}/${o.t}</span></div>`}).join("")+`<div class="sub" style="margin-top:10px">Ordenado de quem mais tem pendência para quem menos tem.</div>`)}
+  else if(k==="pend"){
+    const por={};(ult.respostas||[]).filter(pend).forEach(x=>{(por[pnome(x.nome)]=por[pnome(x.nome)]||[]).push(x)});
+    lado("Pendências abertas · "+esc(dcurta(ult)),Object.keys(por).sort().map(n=>`<h4>${esc(n)} (${por[n].length})</h4>`+por[n].map(x=>`<div class="al ${x.status==="Outro"?"o":""} clk" data-ds="${esc(tkey(x))}"><span class="p ${clS(x.status)}">${esc(x.status)}</span> <b>${esc(String(x.tarefa).replace(/^\d+\.\s*/,""))}</b><div>${esc(x.acao)}</div>${x.motivo&&String(x.motivo).trim()!=="."?`<div class="m">💬 ${esc(x.motivo)}</div>`:""}</div>`).join("")).join("")||'<div class="empty">Sem pendências.</div>')}
+  else{
+    const m={};com.forEach(r=>(r.respostas||[]).forEach(x=>{if(x.status==="Sugestão")return;const kk=tkey(x),o=m[kk]=m[kk]||{kk,g:x.grupo,t:String(x.tarefa).replace(/^\d+\.\s*/,""),r:{}};if(pend(x))o.r[r.id]=1}));
+    const rep=Object.values(m).filter(o=>Object.keys(o.r).length>=2).sort((a,b)=>Object.keys(b.r).length-Object.keys(a.r).length);
+    lado("Assuntos que se repetem sem resolver",rep.map(o=>`<div class="al clk" data-ds="${esc(o.kk)}"><b>${esc(o.t)}</b> <span class="p g">${esc(o.g)}</span><div class="sub">Em aberto em ${Object.keys(o.r).length} reuniões: ${esc(Object.keys(o.r).sort().map(id=>dcurta(rs.find(r=>r.id===id))).join(", "))}</div></div>`).join("")||'<div class="empty">Nenhum.</div>')}}
 function pctDe(r){const c={f:0,t:0};(r.respostas||[]).forEach(x=>{if(x.status==="Sugestão")return;c.t++;if(x.status==="Feito")c.f++});return c}
 function visaoGeral(rs){
   const com=rs.filter(r=>(r.respostas||[]).length).slice().sort((a,b)=>a.id<b.id?-1:1);
   if(!com.length)return'<div class="empty">Ainda não há respostas registradas para gerar a visão geral.</div>';
   const pend=x=>x.status==="Não feito"||x.status==="Outro";
   /* tendência */
-  const tr=com.map(r=>{const c=pctDe(r),p=c.t?Math.round(c.f/c.t*100):0;return`<div style="flex:1;min-width:70px;text-align:center"><div class="bar" style="height:70px;flex-direction:column-reverse;width:34px;margin:0 auto"><i class="f" style="height:${p}%;width:100%"></i></div><b>${p}%</b><div class="sub">${esc(dcurta(r))}</div><div class="sub">${c.f}/${c.t}</div></div>`}).join("");
+  const tr=com.slice(-10).map(r=>{const c=pctDe(r),p=c.t?Math.round(c.f/c.t*100):0;return`<div class="tr" data-go="${esc(r.id)}" title="Abrir a reunião"><span class="d">${esc(dcurta(r))}</span><div class="bb"><i style="width:${p}%"></i></div><span class="tx"><b>${p}%</b> · ${c.f} de ${c.t} ações feitas</span></div>`}).join("");
   /* pendências por assunto */
   const m={};com.forEach(r=>(r.respostas||[]).forEach(x=>{if(x.status==="Sugestão")return;const k=tkey(x),o=m[k]=m[k]||{g:x.grupo,t:String(x.tarefa).replace(/^\d+\.\s*/,""),rounds:{},tot:{}};o.tot[r.id]=1;if(pend(x))(o.rounds[r.id]=o.rounds[r.id]||[]).push(x)}));
   const rep=Object.values(m).map(o=>({...o,n:Object.keys(o.rounds).length,de:Object.keys(o.tot).length})).filter(o=>o.n>=2).sort((a,b)=>b.n-a.n);
@@ -348,15 +397,15 @@ function visaoGeral(rs){
   const pr=Object.values(pm).map(o=>({...o,n:Object.keys(o.r).length})).filter(o=>o.n>=2).sort((a,b)=>b.n-a.n);
   const sem=rs.filter(r=>r.status!=="ativa"&&!(r.respostas||[]).length);
   const card=(cls,t,body)=>`<div class="al ${cls}"><b>${t}</b>${body}</div>`;
-  return`<div class="kp"><div class="k"><b>${rs.length}</b><span>reuniões registradas</span></div><div class="k f"><b>${pctDe(ult).t?Math.round(pctDe(ult).f/pctDe(ult).t*100):0}%</b><span>feito no último retorno (${esc(dcurta(ult))})</span></div><div class="k n"><b>${pu.length}</b><span>pendências abertas no último retorno</span></div><div class="k o"><b>${rep.length}</b><span>assuntos que se repetem sem resolver</span></div></div>
-  <h2>Andamento por reunião</h2><div class="card"><div style="display:flex;gap:6px;flex-wrap:wrap">${tr}</div><div class="sub" style="margin-top:8px">Percentual de ações marcadas como Feito em cada retorno.</div></div>
+  return`<div class="kp"><div class="k"><b>${rs.length}</b><span>reuniões registradas</span></div><div class="k f clk" data-kpi="feito"><b>${pctDe(ult).t?Math.round(pctDe(ult).f/pctDe(ult).t*100):0}%</b><span>feito no último retorno (${esc(dcurta(ult))})</span></div><div class="k n clk" data-kpi="pend"><b>${pu.length}</b><span>pendências abertas no último retorno</span></div><div class="k o clk" data-kpi="rep"><b>${rep.length}</b><span>assuntos que se repetem sem resolver</span></div></div>
+  <h2>Andamento por reunião</h2><div class="card">${tr}<div class="sub" style="margin-top:8px">Cada linha é uma reunião: a barra mostra quantas das ações cobradas foram marcadas como Feito (ex.: 25 de 38 = 66%). Clique numa linha para abrir a reunião.</div></div>
   <h2>⚠ Assuntos que se repetem sem resolver (${rep.length})</h2>`+
   (rep.length?rep.map(o=>{const ult2=Object.keys(o.rounds).sort().pop(),ex=o.rounds[ult2][0],ds=Object.keys(o.rounds).sort().map(id=>dcurta(rs.find(r=>r.id===id))).join(", ");
-    return card("",esc(o.t)+` <span class="p g">${esc(o.g)}</span>`,`<div class="sub">Em aberto em ${o.n} de ${o.de} retornos (${esc(ds)})</div>`+(ex.motivo?`<div class="m">💬 ${esc(ex.nome)}: ${esc(ex.motivo)}</div>`:`<div class="m">${esc(ex.acao)}</div>`))}).join(""):'<div class="empty">Nenhum assunto ficou em aberto em mais de uma reunião.</div>')+
+    return card("clk\" data-ds=\""+esc(tkey({grupo:o.g,tarefa:o.t})),esc(o.t)+` <span class="p g">${esc(o.g)}</span>`,`<div class="sub">Em aberto em ${o.n} de ${o.de} retornos (${esc(ds)})</div>`+(ex.motivo?`<div class="m">💬 ${esc(ex.nome)}: ${esc(ex.motivo)}</div>`:`<div class="m">${esc(ex.acao)}</div>`))}).join(""):'<div class="empty">Nenhum assunto ficou em aberto em mais de uma reunião.</div>')+
   `<h2>Ainda pendente no último retorno (${pu.length})</h2>`+
-  (pu.length?pu.slice(0,15).map(x=>card(x.status==="Outro"?"o":"",`<span class="p ${x.status==="Outro"?"o":"n"}">${esc(x.status)}</span> ${esc(x.nome)} <span class="sub">· ${esc(x.grupo)}</span>`,`<div class="sub">${esc(x.tarefa)}</div><div>${esc(x.acao)}</div>${x.motivo?`<div class="m">💬 ${esc(x.motivo)}</div>`:""}`)).join("")+(pu.length>15?`<div class="sub">+ ${pu.length-15} outras. Veja na reunião de ${esc(dcurta(ult))}.</div>`:""):'<div class="empty">Sem pendências no último retorno.</div>')+
+  (pu.length?pu.slice(0,15).map(x=>card((x.status==="Outro"?"o":"")+" clk\" data-ds=\""+esc(tkey(x)),`<span class="p ${x.status==="Outro"?"o":"n"}">${esc(x.status)}</span> ${esc(x.nome)} <span class="sub">· ${esc(x.grupo)}</span>`,`<div class="sub">${esc(x.tarefa)}</div><div>${esc(x.acao)}</div>${x.motivo?`<div class="m">💬 ${esc(x.motivo)}</div>`:""}`)).join("")+(pu.length>15?`<div class="sub">+ ${pu.length-15} outras. Veja na reunião de ${esc(dcurta(ult))}.</div>`:""):'<div class="empty">Sem pendências no último retorno.</div>')+
   `<h2>Pautas que voltam toda reunião (${pr.length})</h2>`+
-  (pr.length?pr.map(o=>card("s",esc(o.t)+` <span class="p g">${esc(o.g)}</span>`,`<div class="sub">Presente em ${o.n} pautas</div>`)).join(""):'<div class="empty">Nenhuma pauta se repetiu entre as reuniões registradas.</div>')+
+  (pr.length?pr.map(o=>card("s clk\" data-ds=\""+esc(N(o.g)+"|"+N(o.t)),esc(o.t)+` <span class="p g">${esc(o.g)}</span>`,`<div class="sub">Presente em ${o.n} pautas</div>`)).join(""):'<div class="empty">Nenhuma pauta se repetiu entre as reuniões registradas.</div>')+
   (sem.length?`<h2>Sem respostas registradas</h2><div class="empty">${sem.map(r=>esc(dcurta(r))).join(", ")}: reuniões sem retorno guardado neste site.</div>`:"")}
 function rodadaHTML(r){
   if(!r)return"";

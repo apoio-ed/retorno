@@ -61,6 +61,14 @@ details{border:1px solid var(--bd);border-radius:10px;padding:10px 12px;margin-b
 .login .lg0{background:#ec2029;border-bottom:4px solid var(--sun);border-radius:12px;padding:14px;margin-bottom:12px}
 .login input{text-align:left}.login .btn{font-weight:700}
 .prazo{display:inline-block;background:var(--sunb);color:var(--tx);border-radius:20px;padding:2px 10px;font-size:12px;font-weight:600}
+
+details.tk{border:1px solid var(--bd);border-radius:12px;background:var(--card);padding:12px 14px;margin-bottom:10px}
+details.tk>summary{list-style:none}details.tk>summary::-webkit-details-marker{display:none}
+details.tk>summary:after{content:"▾";float:right;color:var(--mu)}details.tk[open]>summary:after{content:"▴"}
+details.tk[open]{box-shadow:0 4px 14px rgba(60,40,0,.08)}
+details.pp{border:0;border-top:1px solid var(--bd);border-radius:0;padding:6px 0;margin:0;background:transparent}details.pp summary{font-weight:400}
+details.pp .pb{background:var(--bg);border-radius:8px;padding:8px 12px;margin:6px 0 4px}
+details.pp0{padding:10px 14px}
 </style></head><body><div class="w" id="app"></div>
 <script>
 const API="https://script.google.com/macros/s/AKfycbygUzRGZ_IbdsZ35clMbedCvmYIW0Dt89eEXPHnkKE0_VMZuydJLrGYqL_OB2T4RxI/exec";
@@ -219,22 +227,29 @@ function painel(){
   <div class="tabs" id="gt">${["Todos",...GR].map(g=>`<button data-g="${g}" class="${g===G?"on":""}">${esc(g)}</button>`).join("")}</div>`;
   const at=sel.filter(x=>x.status==="Não feito"||x.status==="Outro").sort((a,b)=>(a.status==="Não feito"?0:1)-(b.status==="Não feito"?0:1));
   const att=at.length?at.map(x=>`<div class="al ${x.status==="Outro"?"o":""}"><span class="p ${x.status==="Outro"?"o":"n"}">${esc(x.status)}</span> <b>${esc(x.nome)}</b>${x.lojas?` <span class="sub">(${esc(x.lojas)})</span>`:""}<div class="sub">${esc(x.grupo)} · ${esc(x.tarefa)}</div><div>${esc(x.acao)}</div>${x.motivo?`<div class="m">💬 ${esc(x.motivo)}</div>`:""}</div>`).join(""):`<div class="empty">Nenhuma pendência registrada${R0.length?"":" – ainda não há respostas"}.</div>`;
-  const tarefas=T.filter(t=>G==="Todos"||t.g===G).map(t=>{
-    const base=D.usuarios.filter(u=>u.grupo===t.g).length,lab=t.n+". "+t.t;
-    if(t.txt){const sg=R0.filter(x=>x.grupo===t.g&&x.tarefa===lab&&x.motivo);
-      return`<div class="card"><h3>${esc(t.t)} <span class="sub">(sugestões)</span></h3><div class="sub">${esc(t.g)} · ${sg.length} sugestão(ões)</div><div style="margin-top:10px">`+(sg.length?sg.map(x=>`<div class="al s"><b>${esc(x.nome)}</b>${x.lojas?` <span class="sub">(${esc(x.lojas)})</span>`:""}<div class="m">${esc(x.motivo)}</div></div>`).join(""):'<div class="empty">Nenhuma sugestão ainda.</div>')+`</div></div>`}
-    return`<div class="card"><h3>${esc(t.t)}</h3><div class="sub">${esc(t.g)} · tarefa ${t.n}</div>`+t.ax.map(a=>{
-      const k={"Feito":0,"Não feito":0,"Outro":0};R0.forEach(x=>{if(x.grupo===t.g&&x.acao===a&&k[x.status]!=null)k[x.status]++});
-      const b=Math.max(base,k["Feito"]+k["Não feito"]+k["Outro"]),pc=v=>b?v/b*100:0,sem=b-k["Feito"]-k["Não feito"]-k["Outro"];
-      return`<div class="act"><div>${esc(a)}</div><div class="bar"><i class="f" style="width:${pc(k["Feito"])}%"></i><i class="n" style="width:${pc(k["Não feito"])}%"></i><i class="o" style="width:${pc(k["Outro"])}%"></i></div><div class="lg"><span>✔ Feito: ${k["Feito"]}</span><span>✖ Não feito: ${k["Não feito"]}</span><span>● Outro: ${k["Outro"]}</span><span>○ Sem resposta: ${sem}</span></div></div>`}).join("")+`</div>`}).join("");
-  const pess=us.map(u=>{const rs=R0.filter(x=>N(x.nome)===N(u.nome)&&x.grupo===u.grupo),pf=rs.filter(x=>x.status==="Feito").length;
-    const fs=D.anexos.filter(f=>N(f.nome)===N(u.nome)&&f.grupo===u.grupo);
-    if(!rs.length)return`<div class="card"><b>${esc(u.nome)}</b> <span class="p g">${esc(u.grupo)}</span> <span class="sub">· ainda não respondeu</span></div>`;
-    const body=T.filter(t=>t.g===u.grupo).map(t=>{const lab=t.n+". "+t.t,ls2=rs.filter(x=>x.tarefa===lab).map(x=>`<div style="margin:5px 0"><span class="p ${x.status==="Feito"?"f":x.status==="Não feito"?"n":x.status==="Outro"?"o":"s"}">${esc(x.status)}</span> ${esc(x.acao)}${x.motivo?`<div class="sub" style="margin-left:6px">💬 ${esc(x.motivo)}</div>`:""}</div>`).join(""),
+  const pcls=st=>st==="Feito"?"f":st==="Não feito"?"n":st==="Outro"?"o":"s";
+  const mine=u=>R0.filter(x=>N(x.nome)===N(u.nome)&&x.grupo===u.grupo);
+  const persBody=u=>{const rs=mine(u),fs=D.anexos.filter(f=>N(f.nome)===N(u.nome)&&f.grupo===u.grupo);
+    return T.filter(t=>t.g===u.grupo).map(t=>{const lab=t.n+". "+t.t,ls2=rs.filter(x=>x.tarefa===lab).map(x=>`<div style="margin:5px 0"><span class="p ${pcls(x.status)}">${esc(x.status)}</span> ${esc(x.acao)}${x.motivo?`<div class="sub" style="margin-left:6px">💬 ${esc(x.motivo)}</div>`:""}</div>`).join(""),
       af=fs.filter(f=>f.tarefa===lab).map(f=>`<div>📎 <a href="${esc(f.link)}" target="_blank" rel="noopener">${esc(f.arquivo)}</a></div>`).join("");
-      return ls2||af?`<div style="margin-top:10px"><b>${esc(t.t)}</b>${ls2}${af}</div>`:""}).join("");
-    return`<details><summary>${esc(u.nome)} <span class="p g">${esc(u.grupo)}</span> <span class="sub">${rs[0].lojas?esc(rs[0].lojas)+" · ":""}${pf} de ${rs.filter(x=>x.status!=="Sugestão").length} feitas</span></summary>${body}</details>`}).join("");
-  $("#view").innerHTML=kp+`<h2>⚠ Precisa de atenção (${at.length})</h2>${att}<h2>Andamento por tarefa</h2>${tarefas}<h2>Respostas por pessoa</h2>${pess||'<div class="empty">Nenhuma resposta ainda.</div>'}`;
+      return ls2||af?`<div style="margin-top:10px"><b>${esc(t.t)}</b>${ls2}${af}</div>`:""}).join("")};
+  const tarefas=T.filter(t=>G==="Todos"||t.g===G).map(t=>{
+    const gu=D.usuarios.filter(u=>u.grupo===t.g),base=gu.length,lab=t.n+". "+t.t;
+    if(t.txt){const sg=R0.filter(x=>x.grupo===t.g&&x.tarefa===lab&&x.motivo);
+      return`<details class="tk"><summary><b>${esc(t.t)}</b> <span class="p g">${esc(t.g)}</span> <span class="sub">· ${sg.length} sugestão(ões)</span></summary><div style="margin-top:10px">`+(sg.length?sg.map(x=>`<div class="al s"><b>${esc(x.nome)}</b>${x.lojas?` <span class="sub">(${esc(x.lojas)})</span>`:""}<div class="m">${esc(x.motivo)}</div></div>`).join(""):'<div class="empty">Nenhuma sugestão ainda.</div>')+`</div></details>`}
+    const tk={"Feito":0,"Não feito":0,"Outro":0};R0.forEach(x=>{if(x.grupo===t.g&&x.tarefa===lab&&tk[x.status]!=null)tk[x.status]++});
+    const tt=t.ax.length*Math.max(base,1),pt=v=>tt?v/tt*100:0;
+    const tfs=D.anexos.filter(f=>f.grupo===t.g&&f.tarefa===lab);
+    return`<details class="tk"><summary><b>${esc(t.t)}</b> <span class="p g">${esc(t.g)}</span><div class="bar" style="margin:8px 0 2px"><i class="f" style="width:${pt(tk["Feito"])}%"></i><i class="n" style="width:${pt(tk["Não feito"])}%"></i><i class="o" style="width:${pt(tk["Outro"])}%"></i></div><div class="lg"><span>✔ ${tk["Feito"]}</span><span>✖ ${tk["Não feito"]}</span><span>● ${tk["Outro"]}</span><span>${tfs.length?"📎 "+tfs.length+" anexo(s)":""}</span></div></summary>`+t.ax.map(a=>{
+      const rs=R0.filter(x=>x.grupo===t.g&&x.acao===a),resp=new Set(rs.map(x=>N(x.nome))),faltam=gu.filter(u=>!resp.has(N(u.nome)));
+      return`<div class="act"><div>${esc(a)}</div>`+rs.map(x=>{const u=gu.find(u=>N(u.nome)===N(x.nome))||{nome:x.nome,grupo:x.grupo};
+        return`<details class="pp"><summary><span class="p ${pcls(x.status)}">${esc(x.status)}</span> <b>${esc(x.nome)}</b>${x.lojas?` <span class="sub">(${esc(x.lojas)})</span>`:""}${x.motivo?` <span class="sub">· 💬 ${esc(x.motivo)}</span>`:""}</summary><div class="pb">${persBody(u)||'<div class="sub">Sem outras respostas.</div>'}</div></details>`}).join("")+
+        (faltam.length?`<div class="sub" style="margin-top:6px">○ Sem resposta: ${faltam.map(u=>esc(u.nome)).join(", ")}</div>`:"")+`</div>`}).join("")+
+      (tfs.length?`<div class="fl"><b>Anexos desta tarefa</b>${tfs.map(f=>`<div>📎 <a href="${esc(f.link)}" target="_blank" rel="noopener">${esc(f.arquivo)}</a> <span class="sub">· ${esc(f.nome)}</span></div>`).join("")}</div>`:"")+`</details>`}).join("");
+  const pess=us.map(u=>{const rs=mine(u),pf=rs.filter(x=>x.status==="Feito").length;
+    if(!rs.length)return`<div class="card" style="padding:10px 14px"><b>${esc(u.nome)}</b> <span class="p g">${esc(u.grupo)}</span> <span class="sub">· ainda não respondeu</span></div>`;
+    return`<details class="pp0"><summary><b>${esc(u.nome)}</b> <span class="p g">${esc(u.grupo)}</span> <span class="sub">${rs[0].lojas?esc(rs[0].lojas)+" · ":""}${pf} de ${rs.filter(x=>x.status!=="Sugestão").length} feitas</span></summary>${persBody(u)}</details>`}).join("");
+  $("#view").innerHTML=kp+`<h2>⚠ Precisa de atenção (${at.length})</h2>${att}<h2>Andamento por tarefa <span class="sub">(toque para ver quem respondeu)</span></h2>${tarefas}<h2>Pessoas (${respondeu}/${us.length} responderam)</h2>${pess||'<div class="empty">Nenhuma resposta ainda.</div>'}`;
   $("#rf").onclick=()=>abrir();if($("#ata"))$("#ata").onclick=()=>baixarAta(r.ata);
   document.querySelectorAll("#gt button").forEach(b=>b.onclick=()=>{G=b.dataset.g;painel()})}
 

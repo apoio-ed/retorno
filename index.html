@@ -90,22 +90,40 @@ function telaLogin(aviso){
   const go=async()=>{const u=$("#lu").value.trim(),p=$("#lp").value;if(!u||!p){$("#lm").className="ss err";$("#lm").textContent="Preencha usuário e senha.";return}
     $("#lb").disabled=true;$("#lm").className="ss";$("#lm").textContent="Entrando…";
     try{const j=await fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({a:"login",u,p})}).then(r=>r.json());
-      if(!j.ok)throw new Error(j.error);S.token=j.token;S.user=j.user;ls.set("sz_t",j.token);ls.set("sz_u",JSON.stringify(j.user));S.view="responder";iniciar()}
+      if(!j.ok)throw new Error(j.error);S.token=j.token;S.user=j.user;S.pw=p;ls.set("sz_t",j.token);ls.set("sz_u",JSON.stringify(j.user));S.view="responder";if(j.user.trocar){telaTroca(true)}else iniciar()}
     catch(e){$("#lm").className="ss err";$("#lm").textContent=netErr(e);$("#lb").disabled=false}};
   $("#lb").onclick=go;$("#lp").onkeydown=e=>{if(e.key==="Enter")go()};$("#lu").focus()}
 function iniciar(){
   const adm=S.user.papel==="admin";
-  $("#app").innerHTML=`<div class="hd"><div class="in"><img src="logo.svg" alt="Solzão Atacarejo"><div class="who">${esc(S.user.nome)}<a id="sair">Sair</a></div></div></div>
+  $("#app").innerHTML=`<div class="hd"><div class="in"><img src="logo.svg" alt="Solzão Atacarejo"><div class="who">${esc(S.user.nome)}<a id="trocar">Alterar senha</a><a id="sair">Sair</a></div></div></div>
   <div class="ttl"><h1>Retorno da Reunião</h1><div class="sub" id="sub"></div></div>
   ${adm?`<div class="tabs" id="nav"><button data-v="responder">Responder</button><button data-v="painel">Painel</button><button data-v="historico">Histórico</button></div>`:'<div style="height:14px"></div>'}
   <div id="view"></div>`;
-  $("#sair").onclick=()=>sair(false);
+  $("#sair").onclick=()=>sair(false);$("#trocar").onclick=()=>telaTroca(false);
   if(adm)$("#nav").onclick=e=>{const v=e.target.dataset.v;if(v){S.view=v;marcar();abrir()}};
   marcar();abrir()}
 function marcar(){document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===S.view))}
 function abrir(){const v=$("#view");v.innerHTML='<div class="empty">Carregando…</div>';
   (S.view==="painel"?viewPainel:S.view==="historico"?viewHistorico:viewResponder)().catch(e=>{v.innerHTML=`<div class="empty err">${esc(netErr(e))}</div>`})}
 
+/* ---------- trocar senha ---------- */
+function telaTroca(forcado){
+  $("#app").innerHTML=`<div class="login card"><div class="lg0"><img src="logo.svg" alt="Solzão Atacarejo"></div><h1>${forcado?"Crie sua senha":"Alterar senha"}</h1>
+  <div class="sub">${forcado?"Esse é o seu primeiro acesso. Escolha uma senha só sua (mínimo 4 caracteres).":"Informe a senha atual e escolha a nova."}</div>
+  ${forcado?"":'<label>Senha atual</label><input type="password" id="ta" autocomplete="current-password">'}
+  <label>Nova senha</label><input type="password" id="tn" autocomplete="new-password">
+  <label>Repita a nova senha</label><input type="password" id="tr" autocomplete="new-password">
+  <button class="btn" id="tb" style="margin-top:16px;width:100%">Salvar senha</button>
+  ${forcado?"":'<button class="btn ghost" id="tc" style="margin-top:8px;width:100%">Cancelar</button>'}
+  <div class="ss" id="tm"></div></div>`;
+  if(!forcado)$("#tc").onclick=()=>iniciar();
+  $("#tb").onclick=async()=>{const atual=forcado?S.pw:$("#ta").value,n=$("#tn").value,r=$("#tr").value,m=$("#tm");m.className="ss err";
+    if(n.length<4){m.textContent="A nova senha precisa ter pelo menos 4 caracteres.";return}
+    if(n!==r){m.textContent="As senhas não conferem.";return}
+    if(n===atual){m.textContent="Escolha uma senha diferente da atual.";return}
+    $("#tb").disabled=true;m.className="ss";m.textContent="Salvando…";
+    try{await api("senha",{atual,nova:n});S.pw="";S.user.trocar=false;ls.set("sz_u",JSON.stringify(S.user));iniciar()}
+    catch(e){m.className="ss err";m.textContent=netErr(e);$("#tb").disabled=false}}}
 /* ---------- Responder ---------- */
 let R=null,me={ans:{},lojas:""},files={},old=[];
 const dk=()=>"sz_draft_"+S.user.usuario+"_"+(R&&R.rodada?R.rodada.id:"");

@@ -283,7 +283,7 @@ async function baixarResolutiva(r,users){
 let D=null,G="Todos";
 function pzTag(t,geral){const p=(t.p||'').trim();if(!p)return'';const x=geral&&p!==geral;return`<span class="pz${x?' x':''}">${x?'⏰ Prazo diferente: ':'Prazo: '}${esc(p)}</span>`}
 function numerar(p){const c={};return p.map(t=>({...t,n:c[t.g]=(c[t.g]||0)+1}))}
-async function viewPainel(){D=await api("painel");G="Todos";painel()}
+async function viewPainel(){D=await api("painel");if(D.usuarios)D.usuarios=D.usuarios.filter(u=>u.grupo!=="Teste");G="Todos";painel()}
 function painel(){
   if(!D.rodada){$("#sub").textContent="";$("#view").innerHTML='<div class="empty">Ainda não há uma rodada aberta.</div>';return}
   const r=D.rodada,T=numerar(D.tarefas),R0=D.respostas,GR=[...new Set(T.map(t=>t.g))];

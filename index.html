@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Retorno da Reunião Solzão</title>
+<title>Retorno semanal</title>
 <style>
 :root{--bg:#fffdf6;--card:#fff;--tx:#231f20;--mu:#6e6a66;--bd:#efe9d8;--pr:#d3202f;--sun:#ffc928;--sunb:#fff3b8;--ok:#16a05a;--okb:#e3f5ea;--no:#d92d20;--nob:#fdeceb;--ot:#c98a00;--otb:#fff4d6;--sr:#d5dae1}
 @media (prefers-color-scheme:dark){:root{--bg:#17140f;--card:#211d16;--tx:#f4efe4;--mu:#b3ab9b;--bd:#3a3326;--pr:#ff6b73;--sun:#ffc928;--sunb:#3d3410;--ok:#4fd08a;--okb:#14301f;--no:#ff8a80;--nob:#3a1b19;--ot:#f0c050;--otb:#3a2f10;--sr:#38424f}}
@@ -44,10 +44,10 @@ details{border:1px solid var(--bd);border-radius:10px;padding:10px 12px;margin-b
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
 .ata h1{font-size:18px}.ata h3{font-size:14px;margin:14px 0 6px}.ata ul{margin:0;padding-left:20px}.ata li{margin-bottom:5px}.ata .at{border-top:1px solid var(--bd);margin-top:12px;padding-top:8px}
 
-.hd{background:linear-gradient(180deg,#fff9a8,#ffe45c);border-bottom:4px solid var(--pr);margin:0 -16px;padding:10px 16px 8px}
+.hd{background:linear-gradient(180deg,#e0303c,#c71a29);border-bottom:4px solid var(--sun);margin:0 -16px;padding:10px 16px 8px}
 .hd .in{max-width:960px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-.hd img{height:54px;display:block;border-radius:10px;border:2px solid #fff;box-shadow:0 2px 6px rgba(120,80,0,.2)}
-.hd .who{color:#4a4338}.hd .who a{color:var(--pr);font-weight:600}
+.hd img{height:52px;display:block}
+.hd .who{color:#fff}.hd .who a{color:var(--sun);font-weight:700}
 .ttl{margin:16px 0 0}.ttl h1{font-size:20px}
 .tabs button.on{background:var(--sun);color:#231f20;border-color:var(--sun);font-weight:700}
 .tabs button:hover,.seg button:hover,.btn:hover{filter:brightness(.97);transform:translateY(-1px)}
@@ -57,8 +57,8 @@ details{border:1px solid var(--bd);border-radius:10px;padding:10px 12px;margin-b
 #view>*,#tp>.card,.k{animation:up .35s both}
 .card h2 .n{background:var(--sun);color:#231f20;font-weight:700}
 .k{border-top:3px solid var(--sun)}.k.f{border-top-color:var(--ok)}.k.n{border-top-color:var(--no)}.k.o{border-top-color:var(--ot)}
-.login{text-align:center}.login img{width:230px;max-width:80%;margin:0 auto;display:block;border-radius:12px;border:2px solid #fff;box-shadow:0 2px 6px rgba(120,80,0,.2)}
-.login .lg0{background:linear-gradient(180deg,#fff9a8,#ffe45c);border-radius:12px;padding:12px;margin-bottom:10px}
+.login{text-align:center}.login img{width:250px;max-width:85%;margin:0 auto;display:block}
+.login .lg0{background:linear-gradient(180deg,#e0303c,#c71a29);border-bottom:4px solid var(--sun);border-radius:12px;padding:14px;margin-bottom:12px}
 .login input{text-align:left}.login .btn{font-weight:700}
 .prazo{display:inline-block;background:var(--sunb);color:var(--tx);border-radius:20px;padding:2px 10px;font-size:12px;font-weight:600}
 </style></head><body><div class="w" id="app"></div>
@@ -83,7 +83,7 @@ function netErr(e){return e instanceof SyntaxError||/fetch|network/i.test(e.mess
 function sair(expirou){
   S.token="";S.user=null;ls.del("sz_t");ls.del("sz_u");telaLogin(expirou?"Sessão expirada. Entre novamente.":"")}
 function telaLogin(aviso){
-  $("#app").innerHTML=`<div class="login card"><div class="lg0"><img src="logo.jpg" alt="Solzão Atacarejo"></div><h1>Retorno da Reunião</h1><div class="sub">Entre com o seu usuário e senha.</div>
+  $("#app").innerHTML=`<div class="login card"><div class="lg0"><img src="logo.svg" alt="Solzão Atacarejo"></div><h1>Retorno da Reunião</h1><div class="sub">Entre com o seu usuário e senha.</div>
   <label>Usuário</label><input type="text" id="lu" autocomplete="username" autocapitalize="none" autocorrect="off">
   <label>Senha</label><input type="password" id="lp" autocomplete="current-password">
   <button class="btn" id="lb" style="margin-top:16px;width:100%">Entrar</button><div class="ss ${aviso?"err":""}" id="lm">${esc(aviso||"")}</div></div>`;
@@ -95,7 +95,7 @@ function telaLogin(aviso){
   $("#lb").onclick=go;$("#lp").onkeydown=e=>{if(e.key==="Enter")go()};$("#lu").focus()}
 function iniciar(){
   const adm=S.user.papel==="admin";
-  $("#app").innerHTML=`<div class="hd"><div class="in"><img src="logo.jpg" alt="Solzão Atacarejo"><div class="who">${esc(S.user.nome)}<a id="sair">Sair</a></div></div></div>
+  $("#app").innerHTML=`<div class="hd"><div class="in"><img src="logo.svg" alt="Solzão Atacarejo"><div class="who">${esc(S.user.nome)}<a id="sair">Sair</a></div></div></div>
   <div class="ttl"><h1>Retorno da Reunião</h1><div class="sub" id="sub"></div></div>
   ${adm?`<div class="tabs" id="nav"><button data-v="responder">Responder</button><button data-v="painel">Painel</button><button data-v="historico">Histórico</button></div>`:'<div style="height:14px"></div>'}
   <div id="view"></div>`;

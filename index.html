@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Retorno da Reunião Solzão</title>
+<style>
+:root{--bg:#f4f6f9;--card:#fff;--tx:#1b2430;--mu:#667085;--bd:#e1e5ea;--pr:#0b5cab;--ok:#16a05a;--okb:#e3f5ea;--no:#d92d20;--nob:#fdeceb;--ot:#c98a00;--otb:#fff4d6;--sr:#d5dae1}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--card:#1b222b;--tx:#e8edf3;--mu:#9aa6b5;--bd:#2c3642;--pr:#5aa5f0;--ok:#4fd08a;--okb:#14301f;--no:#ff8a80;--nob:#3a1b19;--ot:#f0c050;--otb:#3a2f10;--sr:#38424f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;padding-top:env(safe-area-inset-top,0px)}
+.w{max-width:960px;margin:0 auto;padding:16px 16px 48px}
+h1{font-size:20px;margin:0}h2{font-size:17px;margin:26px 0 10px}.sub,.mu{color:var(--mu);font-size:13px}
+button,input,textarea,select{font:inherit}
+input[type=text],input[type=password],textarea{width:100%;padding:9px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx)}
+textarea{margin-top:8px}
+.btn{padding:9px 16px;border:0;border-radius:8px;background:var(--pr);color:#fff;cursor:pointer}.btn.ghost{background:transparent;color:var(--pr);border:1px solid var(--pr)}.btn:disabled{opacity:.6}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.who{font-size:13px;color:var(--mu)}.who a{color:var(--pr);margin-left:8px;cursor:pointer}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:2}
+.tabs button{padding:8px 16px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:20px;cursor:pointer}
+.tabs button.on{background:var(--pr);color:#fff;border-color:var(--pr)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:12px}
+.card h2{font-size:16px;margin:0 0 8px;display:flex;gap:8px;align-items:center}.card h3{font-size:15px;margin:0 0 4px}
+.n{background:var(--pr);color:#fff;border-radius:6px;font-size:12px;padding:1px 7px}
+.act{padding:10px 0;border-top:1px solid var(--bd)}.act:first-of-type{border-top:0}.lb{margin-bottom:6px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{padding:7px 14px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:20px;cursor:pointer}
+.seg button.f.on{background:var(--okb);color:var(--ok);border-color:var(--ok);font-weight:600}.seg button.n.on{background:var(--nob);color:var(--no);border-color:var(--no);font-weight:600}.seg button.o.on{background:var(--otb);color:var(--ot);border-color:var(--ot);font-weight:600}
+.fl{margin-top:10px;padding-top:10px;border-top:1px dashed var(--bd);font-size:13px}.tag{font-size:11px;padding:1px 7px;border-radius:10px;background:var(--otb);color:var(--ot)}
+.up{display:inline-block;margin-top:6px;padding:6px 12px;border:1px dashed var(--pr);color:var(--pr);border-radius:8px;cursor:pointer;font-size:13px}
+a{color:var(--pr)}
+.bar0{height:8px;background:var(--bd);border-radius:6px;overflow:hidden;margin:10px 0 2px}.bar0 i{display:block;height:100%;background:var(--ok);width:0;transition:width .3s}
+.send{width:100%;padding:12px;border:0;border-radius:10px;background:var(--ok);color:#fff;font-weight:600;font-size:16px;cursor:pointer}.send:disabled{opacity:.6}
+.ss{margin-top:10px;text-align:center;font-size:13px;color:var(--mu)}.ss.err,.err{color:var(--no)}.ss.okk{color:var(--ok);font-weight:600}
+.login{max-width:380px;margin:12vh auto 0}.login label{display:block;margin:12px 0 4px;font-size:13px;color:var(--mu)}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
+.k{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px 14px}.k b{display:block;font-size:28px;line-height:1.1}.k span{font-size:13px;color:var(--mu)}
+.k.f b{color:var(--ok)}.k.n b{color:var(--no)}.k.o b{color:var(--ot)}
+.bar{display:flex;height:10px;border-radius:6px;overflow:hidden;background:var(--sr);margin:6px 0 4px}.bar i{display:block;height:100%;padding:0;border-radius:0}.bar .f{background:var(--ok)}.bar .n{background:var(--no)}.bar .o{background:var(--ot)}
+.lg{font-size:12px;color:var(--mu);display:flex;gap:12px;flex-wrap:wrap}
+.p{padding:1px 9px;border-radius:10px;font-size:12px;font-weight:600;white-space:nowrap}.p.f{background:var(--okb);color:var(--ok)}.p.n{background:var(--nob);color:var(--no)}.p.o{background:var(--otb);color:var(--ot)}.p.s{border:1px solid var(--pr);color:var(--pr)}.p.g{background:var(--sr);color:var(--mu)}
+.al{border-left:4px solid var(--no);padding:8px 12px;background:var(--card);border-radius:8px;border:1px solid var(--bd);border-left-width:4px;margin-bottom:8px}.al.o{border-left-color:var(--ot)}.al.s{border-left-color:var(--pr)}.al .m{margin-top:4px;font-size:14px}
+.empty{color:var(--mu);padding:14px;background:var(--card);border:1px dashed var(--bd);border-radius:10px}
+details{border:1px solid var(--bd);border-radius:10px;padding:10px 12px;margin-bottom:8px;background:var(--card)}summary{cursor:pointer;font-weight:600}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.ata h1{font-size:18px}.ata h3{font-size:14px;margin:14px 0 6px}.ata ul{margin:0;padding-left:20px}.ata li{margin-bottom:5px}.ata .at{border-top:1px solid var(--bd);margin-top:12px;padding-top:8px}
+</style></head><body><div class="w" id="app"></div>
+<script>
+const API="https://script.google.com/macros/s/AKfycbygUzRGZ_IbdsZ35clMbedCvmYIW0Dt89eEXPHnkKE0_VMZuydJLrGYqL_OB2T4RxI/exec";
+const MAXMB=8,LBL={f:"Feito",n:"Não feito",o:"Outro"},K2S={f:"Feito",n:"Não feito",o:"Outro",t:"Sugestão"},S2K={"Feito":"f","Não feito":"n","Outro":"o","Sugestão":"t"};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const N=s=>String(s).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/\s+/g," ").trim();
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+let S={token:ls.get("sz_t")||"",user:JSON.parse(ls.get("sz_u")||"null"),view:"responder"};
+
+async function api(a,extra){
+  const r=await fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({a,t:S.token,...(extra||{})})});
+  const j=await r.json();
+  if(j.auth){sair(true);throw new Error(j.error)}
+  if(!j.ok)throw new Error(j.error||"erro");
+  return j}
+function netErr(e){return e instanceof SyntaxError||/fetch|network/i.test(e.message)?"Sem conexão ou o servidor não respondeu. Tente de novo.":e.message}
+
+/* ---------- entrada / saída ---------- */
+function sair(expirou){
+  S.token="";S.user=null;ls.del("sz_t");ls.del("sz_u");telaLogin(expirou?"Sessão expirada. Entre novamente.":"")}
+function telaLogin(aviso){
+  $("#app").innerHTML=`<div class="login card"><h1>Retorno da Reunião Solzão</h1><div class="sub">Entre com o seu usuário e senha.</div>
+  <label>Usuário</label><input type="text" id="lu" autocomplete="username" autocapitalize="none" autocorrect="off">
+  <label>Senha</label><input type="password" id="lp" autocomplete="current-password">
+  <button class="btn" id="lb" style="margin-top:16px;width:100%">Entrar</button><div class="ss ${aviso?"err":""}" id="lm">${esc(aviso||"")}</div></div>`;
+  const go=async()=>{const u=$("#lu").value.trim(),p=$("#lp").value;if(!u||!p){$("#lm").className="ss err";$("#lm").textContent="Preencha usuário e senha.";return}
+    $("#lb").disabled=true;$("#lm").className="ss";$("#lm").textContent="Entrando…";
+    try{const j=await fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({a:"login",u,p})}).then(r=>r.json());
+      if(!j.ok)throw new Error(j.error);S.token=j.token;S.user=j.user;ls.set("sz_t",j.token);ls.set("sz_u",JSON.stringify(j.user));S.view="responder";iniciar()}
+    catch(e){$("#lm").className="ss err";$("#lm").textContent=netErr(e);$("#lb").disabled=false}};
+  $("#lb").onclick=go;$("#lp").onkeydown=e=>{if(e.key==="Enter")go()};$("#lu").focus()}
+function iniciar(){
+  const adm=S.user.papel==="admin";
+  $("#app").innerHTML=`<div class="top"><div><h1>Retorno da Reunião Solzão</h1><div class="sub" id="sub"></div></div>
+  <div class="who">${esc(S.user.nome)}<a id="sair">Sair</a></div></div>
+  ${adm?`<div class="tabs" id="nav"><button data-v="responder">Responder</button><button data-v="painel">Painel</button><button data-v="historico">Histórico</button></div>`:'<div style="height:14px"></div>'}
+  <div id="view"></div>`;
+  $("#sair").onclick=()=>sair(false);
+  if(adm)$("#nav").onclick=e=>{const v=e.target.dataset.v;if(v){S.view=v;marcar();abrir()}};
+  marcar();abrir()}
+function marcar(){document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===S.view))}
+function abrir(){const v=$("#view");v.innerHTML='<div class="empty">Carregando…</div>';
+  (S.view==="painel"?viewPainel:S.view==="historico"?viewHistorico:viewResponder)().catch(e=>{v.innerHTML=`<div class="empty err">${esc(netErr(e))}</div>`})}
+
+/* ---------- Responder ---------- */
+let R=null,me={ans:{},lojas:""},files={},old=[];
+const dk=()=>"sz_draft_"+S.user.usuario+"_"+(R&&R.rodada?R.rodada.id:"");
+function aid(t,j){return"t"+t.n+"a"+j}
+async function viewResponder(){
+  const [p,m]=await Promise.all([api("pautas"),api("minhas")]);
+  R=p;files={};old=m.anexos||[];me={ans:{},lojas:m.lojas||""};
+  if(!p.rodada){$("#sub").textContent="";$("#view").innerHTML='<div class="empty">Ainda não há uma rodada aberta. Volte quando a reunião for publicada.</div>';return}
+  $("#sub").textContent=`${p.rodada.titulo} · prazo: ${p.rodada.prazo}`;
+  p.tarefas.forEach(t=>t.ax.forEach((a,j)=>{const r=(m.respostas||[]).find(x=>x.acao===a);if(r)me.ans[aid(t,j)]={s:S2K[r.status],t:r.motivo||""}}));
+  try{const d=JSON.parse(ls.get(dk())||"null");if(d){Object.assign(me.ans,d.ans||{});if(d.lojas)me.lojas=d.lojas}}catch(e){}
+  desenhar()}
+function salvaRascunho(){ls.set(dk(),JSON.stringify({ans:me.ans,lojas:me.lojas}))}
+function desenhar(){
+  const adm=S.user.papel==="admin";
+  $("#view").innerHTML=`<div class="card"><b>Responsável: ${esc(S.user.nome)}</b> <span class="p g">${esc(S.user.grupo)}</span>
+   <div class="sub" style="margin-top:6px">Marque cada ação como Feito, Não feito ou Outro, explique o motivo quando precisar e clique em Enviar no final. Você pode voltar depois e editar.</div>
+   <b style="display:block;margin-top:10px">Lojas / seções</b><input type="text" id="lojas" placeholder="Ex.: lojas 14, 15, 18" value="${esc(me.lojas)}"></div>
+   <div class="bar0"><i id="pb"></i></div><div class="sub" id="pt"></div><div style="height:10px"></div><div id="tp"></div>
+   <button class="send" id="sd">Enviar respostas</button><div class="ss" id="ss"></div>`;
+  $("#lojas").oninput=e=>{me.lojas=e.target.value;salvaRascunho()};
+  cartoes();prog();
+  $("#tp").onclick=e=>{
+    const rm=e.target.dataset?.rm;if(rm){e.preventDefault();const[n,k]=rm.split(":");files[n].splice(k,1);cartoes();return}
+    const b=e.target.closest(".seg button");if(!b)return;const id=b.parentNode.dataset.id;
+    me.ans[id]={...(me.ans[id]||{}),s:b.dataset.k};salvaRascunho();cartoes();prog()};
+  $("#tp").oninput=e=>{const id=e.target.dataset.id;if(!id)return;
+    if(e.target.dataset.txt){const v=e.target.value;me.ans[id]=v.trim()?{s:"t",t:v}:{};salvaRascunho();prog();return}
+    me.ans[id].t=e.target.value;salvaRascunho()};
+  $("#tp").onchange=async e=>{const n=e.target.dataset.t;if(n==null)return;
+    for(const f of e.target.files){
+      if(f.size>MAXMB*1048576){msg(f.name+" passa de "+MAXMB+" MB.","err");continue}
+      const b64=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result.split(",")[1]);r.onerror=rej;r.readAsDataURL(f)});
+      (files[n]=files[n]||[]).push({name:f.name,type:f.type||"application/octet-stream",b64})}
+    cartoes()};
+  $("#sd").onclick=enviar}
+function cartoes(){
+  $("#tp").innerHTML=R.tarefas.map(t=>`<div class="card"><h2><span class="n">${t.n}</span>${esc(t.t)}</h2>`+
+   t.ax.map((a,j)=>{const id=aid(t,j),r=me.ans[id]||{};
+    if(t.txt)return`<div class="act"><div class="lb">${esc(a)}</div><textarea rows="4" data-id="${id}" data-txt="1" placeholder="Escreva sua sugestão (opcional)">${esc(r.t||"")}</textarea></div>`;
+    return`<div class="act"><div class="lb">${esc(a)}</div><div class="seg" data-id="${id}">`+["f","n","o"].map(k=>`<button class="${k}${r.s===k?" on":""}" data-k="${k}">${LBL[k]}</button>`).join("")+`</div>`+
+     (r.s==="n"||r.s==="o"?`<textarea rows="2" data-id="${id}" placeholder="${r.s==="o"?"Explique (obrigatório): o que aconteceu / qual a causa":"Por quê? (opcional)"}">${esc(r.t||"")}</textarea>`:"")+`</div>`}).join("")+
+   (t.an?`<div class="fl"><b>Anexos</b> ${t.req?'<span class="tag">esperado</span>':""}<div class="mu">${esc(t.an)} (até ${MAXMB} MB por arquivo)</div>`+
+    old.filter(f=>f.tarefa===t.n+". "+t.t).map(f=>`<div>📎 <a href="${esc(f.link)}" target="_blank" rel="noopener">${esc(f.arquivo)}</a> <span class="mu">(já enviado)</span></div>`).join("")+
+    (files[t.n]||[]).map((f,k)=>`<div>📎 ${esc(f.name)} <a href="#" data-rm="${t.n}:${k}">remover</a></div>`).join("")+
+    `<label class="up">+ Adicionar arquivo<input type="file" multiple hidden data-t="${t.n}"></label></div>`:"")+`</div>`).join("");
+  prog()}
+function prog(){const A=[];R.tarefas.forEach(t=>{if(!t.txt)t.ax.forEach((a,j)=>A.push(aid(t,j)))});const d=A.filter(i=>me.ans[i]?.s).length;
+  $("#pb").style.width=(A.length?d/A.length*100:0)+"%";$("#pt").textContent=d+" de "+A.length+" ações respondidas"}
+function msg(m,c){const s=$("#ss");if(s){s.textContent=m;s.className="ss "+(c||"")}}
+async function enviar(){
+  const ans=[],bad=[];
+  R.tarefas.forEach(t=>t.ax.forEach((a,j)=>{const r=me.ans[aid(t,j)];if(!r||!r.s)return;
+    if(r.s==="o"&&!(r.t||"").trim())bad.push(a);ans.push({acao:a,status:K2S[r.s],motivo:r.t||""})}));
+  if(bad.length){msg("Explique o motivo em “Outro”: "+bad[0],"err");return}
+  const fl=[];R.tarefas.forEach(t=>(files[t.n]||[]).forEach(f=>fl.push({tarefa:t.t,...f})));
+  if(!ans.length&&!fl.length){msg("Responda ao menos uma ação.","err");return}
+  $("#sd").disabled=true;msg("Enviando…");
+  try{await api("enviar",{lojas:me.lojas.trim(),ans,files:fl});
+    ls.del(dk());files={};const m=await api("minhas");old=m.anexos||[];cartoes();
+    msg("✔ Respostas enviadas! Para editar depois, entre de novo no site com o seu usuário.","okk")}
+  catch(e){msg("Não foi possível enviar: "+netErr(e)+" Suas respostas continuam neste aparelho, tente novamente.","err")}
+  $("#sd").disabled=false}
+
+/* ---------- ata ---------- */
+function ataHTML(a){
+  return`<div class="ata"><h1>${esc(a.titulo||"ATA SIMPLIFICADA – REUNIÃO SOLZÃO")}</h1><div class="d"><b>Data:</b> ${esc(a.data||"")}</div>`+
+  (a.secoes||[]).map(s=>`<h3>${esc(s.titulo)}</h3><ul>`+(s.itens||[]).map(i=>`<li><b>${esc(i.rotulo)}</b> ${esc(i.texto)}</li>`).join("")+`</ul>`).join("")+
+  (a.atencao?`<div class="at"><b>Pontos de atenção:</b> ${esc(a.atencao)}</div>`:"")+`</div>`}
+function baixarAta(a){
+  const f=document.createElement("iframe");f.style.cssText="position:fixed;right:0;bottom:0;width:0;height:0;border:0";document.body.appendChild(f);
+  const nome="Ata Simplificada - Reunião Solzão "+String(a.data||"").replace(/\//g,"-");
+  const d=f.contentWindow.document;d.open();
+  d.write('<!doctype html><html><head><meta charset="utf-8"><title>'+esc(nome)+'</title><style>@page{size:A4;margin:2.2cm 2.4cm}body{font-family:Helvetica,Arial,sans-serif;font-size:11pt;line-height:1.4;color:#000}h1{font-size:18pt;margin:0 0 4pt}.d{font-size:10pt;margin-bottom:10pt}h3{font-size:13pt;margin:14pt 0 6pt}ul{margin:0;padding-left:16pt}li{margin-bottom:4pt}.at{border-top:1px solid #bbb;margin-top:12pt;padding-top:8pt}</style></head><body>'+ataHTML(a)+'</body></html>');
+  d.close();setTimeout(()=>{f.contentWindow.focus();f.contentWindow.print();setTimeout(()=>f.remove(),3000)},300)}
+
+/* ---------- Painel (admin) ---------- */
+let D=null,G="Todos";
+function numerar(p){const c={};return p.map(t=>({...t,n:c[t.g]=(c[t.g]||0)+1}))}
+async function viewPainel(){D=await api("painel");G="Todos";painel()}
+function painel(){
+  if(!D.rodada){$("#sub").textContent="";$("#view").innerHTML='<div class="empty">Ainda não há uma rodada aberta.</div>';return}
+  const r=D.rodada,T=numerar(D.tarefas),R0=D.respostas,GR=[...new Set(T.map(t=>t.g))];
+  $("#sub").textContent=`${r.titulo} · prazo: ${r.prazo} · atualizado às ${new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})}`;
+  const sel=R0.filter(x=>G==="Todos"||x.grupo===G),c={"Feito":0,"Não feito":0,"Outro":0};sel.forEach(x=>{if(c[x.status]!=null)c[x.status]++});
+  const tot=c["Feito"]+c["Não feito"]+c["Outro"];
+  const us=D.usuarios.filter(u=>G==="Todos"||u.grupo===G),nomes=new Set(sel.map(x=>N(x.nome)));
+  const respondeu=us.filter(u=>nomes.has(N(u.nome))).length;
+  const kp=`<div class="row" style="margin-top:12px"><div></div><div>${r.ata?'<button class="btn ghost" id="ata">Baixar ata (PDF)</button> ':""}<button class="btn" id="rf">Atualizar</button></div></div>
+  <div class="kp"><div class="k"><b>${respondeu}/${us.length}</b><span>pessoas responderam</span></div>
+  <div class="k f"><b>${c["Feito"]}</b><span>ações feitas${tot?" ("+Math.round(c["Feito"]/tot*100)+"%)":""}</span></div>
+  <div class="k n"><b>${c["Não feito"]}</b><span>não feitas</span></div><div class="k o"><b>${c["Outro"]}</b><span>outras situações</span></div></div>
+  <div class="tabs" id="gt">${["Todos",...GR].map(g=>`<button data-g="${g}" class="${g===G?"on":""}">${esc(g)}</button>`).join("")}</div>`;
+  const at=sel.filter(x=>x.status==="Não feito"||x.status==="Outro").sort((a,b)=>(a.status==="Não feito"?0:1)-(b.status==="Não feito"?0:1));
+  const att=at.length?at.map(x=>`<div class="al ${x.status==="Outro"?"o":""}"><span class="p ${x.status==="Outro"?"o":"n"}">${esc(x.status)}</span> <b>${esc(x.nome)}</b>${x.lojas?` <span class="sub">(${esc(x.lojas)})</span>`:""}<div class="sub">${esc(x.grupo)} · ${esc(x.tarefa)}</div><div>${esc(x.acao)}</div>${x.motivo?`<div class="m">💬 ${esc(x.motivo)}</div>`:""}</div>`).join(""):`<div class="empty">Nenhuma pendência registrada${R0.length?"":" – ainda não há respostas"}.</div>`;
+  const tarefas=T.filter(t=>G==="Todos"||t.g===G).map(t=>{
+    const base=D.usuarios.filter(u=>u.grupo===t.g).length,lab=t.n+". "+t.t;
+    if(t.txt){const sg=R0.filter(x=>x.grupo===t.g&&x.tarefa===lab&&x.motivo);
+      return`<div class="card"><h3>${esc(t.t)} <span class="sub">(sugestões)</span></h3><div class="sub">${esc(t.g)} · ${sg.length} sugestão(ões)</div><div style="margin-top:10px">`+(sg.length?sg.map(x=>`<div class="al s"><b>${esc(x.nome)}</b>${x.lojas?` <span class="sub">(${esc(x.lojas)})</span>`:""}<div class="m">${esc(x.motivo)}</div></div>`).join(""):'<div class="empty">Nenhuma sugestão ainda.</div>')+`</div></div>`}
+    return`<div class="card"><h3>${esc(t.t)}</h3><div class="sub">${esc(t.g)} · tarefa ${t.n}</div>`+t.ax.map(a=>{
+      const k={"Feito":0,"Não feito":0,"Outro":0};R0.forEach(x=>{if(x.grupo===t.g&&x.acao===a&&k[x.status]!=null)k[x.status]++});
+      const b=Math.max(base,k["Feito"]+k["Não feito"]+k["Outro"]),pc=v=>b?v/b*100:0,sem=b-k["Feito"]-k["Não feito"]-k["Outro"];
+      return`<div class="act"><div>${esc(a)}</div><div class="bar"><i class="f" style="width:${pc(k["Feito"])}%"></i><i class="n" style="width:${pc(k["Não feito"])}%"></i><i class="o" style="width:${pc(k["Outro"])}%"></i></div><div class="lg"><span>✔ Feito: ${k["Feito"]}</span><span>✖ Não feito: ${k["Não feito"]}</span><span>● Outro: ${k["Outro"]}</span><span>○ Sem resposta: ${sem}</span></div></div>`}).join("")+`</div>`}).join("");
+  const pess=us.map(u=>{const rs=R0.filter(x=>N(x.nome)===N(u.nome)&&x.grupo===u.grupo),pf=rs.filter(x=>x.status==="Feito").length;
+    const fs=D.anexos.filter(f=>N(f.nome)===N(u.nome)&&f.grupo===u.grupo);
+    if(!rs.length)return`<div class="card"><b>${esc(u.nome)}</b> <span class="p g">${esc(u.grupo)}</span> <span class="sub">· ainda não respondeu</span></div>`;
+    const body=T.filter(t=>t.g===u.grupo).map(t=>{const lab=t.n+". "+t.t,ls2=rs.filter(x=>x.tarefa===lab).map(x=>`<div style="margin:5px 0"><span class="p ${x.status==="Feito"?"f":x.status==="Não feito"?"n":x.status==="Outro"?"o":"s"}">${esc(x.status)}</span> ${esc(x.acao)}${x.motivo?`<div class="sub" style="margin-left:6px">💬 ${esc(x.motivo)}</div>`:""}</div>`).join(""),
+      af=fs.filter(f=>f.tarefa===lab).map(f=>`<div>📎 <a href="${esc(f.link)}" target="_blank" rel="noopener">${esc(f.arquivo)}</a></div>`).join("");
+      return ls2||af?`<div style="margin-top:10px"><b>${esc(t.t)}</b>${ls2}${af}</div>`:""}).join("");
+    return`<details><summary>${esc(u.nome)} <span class="p g">${esc(u.grupo)}</span> <span class="sub">${rs[0].lojas?esc(rs[0].lojas)+" · ":""}${pf} de ${rs.filter(x=>x.status!=="Sugestão").length} feitas</span></summary>${body}</details>`}).join("");
+  $("#view").innerHTML=kp+`<h2>⚠ Precisa de atenção (${at.length})</h2>${att}<h2>Andamento por tarefa</h2>${tarefas}<h2>Respostas por pessoa</h2>${pess||'<div class="empty">Nenhuma resposta ainda.</div>'}`;
+  $("#rf").onclick=()=>abrir();if($("#ata"))$("#ata").onclick=()=>baixarAta(r.ata);
+  document.querySelectorAll("#gt button").forEach(b=>b.onclick=()=>{G=b.dataset.g;painel()})}
+
+/* ---------- Histórico (admin) ---------- */
+async function viewHistorico(){
+  const j=await api("historico");$("#sub").textContent="Rodadas anteriores, pautas e atas";
+  $("#view").innerHTML=j.rodadas.length?j.rodadas.map((r,i)=>{
+    const rs=r.resumo||{porGrupo:{},pessoas:0,total:0},gs=Object.keys(rs.porGrupo||{});
+    const tot=gs.reduce((s,g)=>s+["Feito","Não feito","Outro"].reduce((a,k)=>a+(rs.porGrupo[g][k]||0),0),0),F=gs.reduce((s,g)=>s+(rs.porGrupo[g]["Feito"]||0),0);
+    const T=numerar(r.pautas||[]),gp=[...new Set(T.map(t=>t.g))];
+    return`<div class="card"><div class="row"><div><h3>${esc(r.titulo||r.id)}</h3><div class="sub">Reunião de ${esc(r.data)}${r.prazo?" · prazo "+esc(r.prazo):""}</div></div><span class="p ${r.status==="ativa"?"f":"g"}">${r.status==="ativa"?"Ativa":"Arquivada"}</span></div>
+     ${rs.total?`<div class="sub" style="margin-top:8px">${rs.pessoas} pessoa(s) responderam · ${F} de ${tot} ações feitas${tot?" ("+Math.round(F/tot*100)+"%)":""}</div>`:'<div class="sub" style="margin-top:8px">Sem respostas registradas neste site.</div>'}
+     ${r.ata?`<div class="row" style="margin-top:10px"><div></div><button class="btn ghost" data-ata="${i}">Baixar ata (PDF)</button></div><details><summary>Ver ata</summary>${ataHTML(r.ata)}</details>`:""}
+     ${T.length?`<details><summary>Ver pauta (${T.length} tarefas)</summary>${gp.map(g=>`<div style="margin-top:10px"><b>${esc(g)}</b>`+T.filter(t=>t.g===g).map(t=>`<div style="margin:6px 0 0 6px">${t.n}. ${esc(t.t)}<ul style="margin:2px 0 0;padding-left:18px">${t.ax.map(a=>`<li class="sub">${esc(a)}</li>`).join("")}</ul></div>`).join("")+`</div>`).join("")}</details>`:""}</div>`}).join(""):'<div class="empty">Nenhuma rodada registrada.</div>';
+  document.querySelectorAll("[data-ata]").forEach(b=>b.onclick=()=>baixarAta(j.rodadas[b.dataset.ata].ata))}
+
+/* ---------- início ---------- */
+if(S.token&&S.user)iniciar();else telaLogin("");
+</script></body></html>

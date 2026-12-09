@@ -85,30 +85,38 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const N=s=>String(s).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/\s+/g," ").trim();
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const cred={ler(){try{const v=ls.get("sz_c");return v?JSON.parse(decodeURIComponent(escape(atob(v)))):null}catch(e){return null}},gravar(u,p){ls.set("sz_c",btoa(unescape(encodeURIComponent(JSON.stringify({u,p})))))},apagar(){ls.del("sz_c")}};
 let S={token:ls.get("sz_t")||"",user:JSON.parse(ls.get("sz_u")||"null"),view:"responder"};
 
-async function api(a,extra){
+async function api(a,extra,_retry){
   const r=await fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({a,t:S.token,...(extra||{})})});
   const j=await r.json();
-  if(j.auth){sair(true);throw new Error(j.error)}
+  if(j.auth){if(!_retry&&await reentrar())return api(a,extra,true);sair(true);throw new Error(j.error)}
   if(!j.ok)throw new Error(j.error||"erro");
   return j}
+/* entra sozinho com o usuario e a senha salvos neste aparelho (caixa "Manter conectado") */
+async function reentrar(){const c=cred.ler();if(!c)return false;
+  try{const j=await fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({a:"login",u:c.u,p:c.p})}).then(r=>r.json());
+    if(!j.ok||j.user.trocar){cred.apagar();return false}
+    S.token=j.token;S.user=j.user;ls.set("sz_t",j.token);ls.set("sz_u",JSON.stringify(j.user));return true}
+  catch(e){return false}}
 function netErr(e){return e instanceof SyntaxError||/fetch|network/i.test(e.message)?"Sem conexão ou o servidor não respondeu. Tente de novo.":e.message}
 
 /* ---------- entrada / saída ---------- */
 function sair(expirou){
-  S.token="";S.user=null;ls.del("sz_t");ls.del("sz_u");telaLogin(expirou?"Sessão expirada. Entre novamente.":"")}
+  S.token="";S.user=null;ls.del("sz_t");ls.del("sz_u");if(!expirou)cred.apagar();telaLogin(expirou?"Sessão expirada. Entre novamente.":"")}
 function telaLogin(aviso){
   $("#app").innerHTML=`<div class="login card"><div class="lg0"><img src="logo.svg" alt="Solzão Atacarejo"></div><h1>Retorno da Reunião</h1><div class="sub">Entre com o seu usuário e senha.</div>
-  <label>Usuário</label><input type="text" id="lu" autocomplete="username" autocapitalize="none" autocorrect="off">
-  <label>Senha</label><input type="password" id="lp" autocomplete="current-password">
-  <button class="btn" id="lb" style="margin-top:16px;width:100%">Entrar</button><div class="ss ${aviso?"err":""}" id="lm">${esc(aviso||"")}</div></div>`;
+  <form id="lf" autocomplete="on"><label>Usuário</label><input type="text" id="lu" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" value="${esc((cred.ler()||{}).u||ls.get("sz_lu")||"")}">
+  <label>Senha</label><input type="password" id="lp" name="password" autocomplete="current-password">
+  <label class="lk" style="display:flex;gap:8px;align-items:center;justify-content:center;margin-top:14px;font-size:13px;color:var(--mu)"><input type="checkbox" id="lk" style="width:auto;margin:0"${cred.ler()||ls.get("sz_k")!=="0"?" checked":""}> Manter conectado neste aparelho</label>
+  <button class="btn" id="lb" type="submit" style="margin-top:16px;width:100%">Entrar</button></form><div class="ss ${aviso?"err":""}" id="lm">${esc(aviso||"")}</div></div>`;
   const go=async()=>{const u=$("#lu").value.trim(),p=$("#lp").value;if(!u||!p){$("#lm").className="ss err";$("#lm").textContent="Preencha usuário e senha.";return}
     $("#lb").disabled=true;$("#lm").className="ss";$("#lm").textContent="Entrando…";
     try{const j=await fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({a:"login",u,p})}).then(r=>r.json());
-      if(!j.ok)throw new Error(j.error);S.token=j.token;S.user=j.user;S.pw=p;ls.set("sz_t",j.token);ls.set("sz_u",JSON.stringify(j.user));S.view="responder";if(j.user.trocar){telaTroca(true)}else iniciar()}
+      if(!j.ok)throw new Error(j.error);S.token=j.token;S.user=j.user;S.pw=p;ls.set("sz_t",j.token);ls.set("sz_u",JSON.stringify(j.user));S.view="responder";ls.set("sz_lu",u);if($("#lk").checked){cred.gravar(u,p);ls.set("sz_k","1")}else{cred.apagar();ls.set("sz_k","0")}if(j.user.trocar){telaTroca(true)}else iniciar()}
     catch(e){$("#lm").className="ss err";$("#lm").textContent=netErr(e);$("#lb").disabled=false}};
-  $("#lb").onclick=go;$("#lp").onkeydown=e=>{if(e.key==="Enter")go()};$("#lu").focus()}
+  $("#lf").onsubmit=e=>{e.preventDefault();go()};($("#lu").value?$("#lp"):$("#lu")).focus()}
 function iniciar(){
   const adm=S.user.papel==="admin";
   $("#app").innerHTML=`<div class="hd"><div class="in"><img src="logo.svg" alt="Solzão Atacarejo"><div class="who">${esc(S.user.nome)}<a id="trocar">Alterar senha</a><a id="sair">Sair</a></div></div></div>
@@ -138,7 +146,7 @@ function telaTroca(forcado){
     if(n!==r){m.textContent="As senhas não conferem.";return}
     if(n===atual){m.textContent="Escolha uma senha diferente da atual.";return}
     $("#tb").disabled=true;m.className="ss";m.textContent="Salvando…";
-    try{await api("senha",{atual,nova:n});S.pw="";S.user.trocar=false;ls.set("sz_u",JSON.stringify(S.user));iniciar()}
+    try{await api("senha",{atual,nova:n});S.pw="";{const c=cred.ler();if(c)cred.gravar(c.u,n)}S.user.trocar=false;ls.set("sz_u",JSON.stringify(S.user));iniciar()}
     catch(e){m.className="ss err";m.textContent=netErr(e);$("#tb").disabled=false}}}
 /* ---------- Responder ---------- */
 let R=null,me={ans:{},lojas:""},files={},old=[];
@@ -431,5 +439,10 @@ function rodadaHTML(r){
   ${(r.respostas||[]).length?`<h2>Respostas</h2>${respHTML(r).replace("<details>","<details open>")}`:""}`}
 
 /* ---------- início ---------- */
-if(S.token&&S.user)iniciar();else telaLogin("");
+/* Painel: atualiza sozinho a cada 60 s (só com o Painel aberto, a aba visível e nenhum item expandido) */
+setInterval(async()=>{if(S.view!=="painel"||!S.user||document.hidden||!$("#rf")||document.querySelector("#view details[open]"))return;
+  try{const d=await api("painel");if(d.usuarios)d.usuarios=d.usuarios.filter(u=>u.grupo!=="Teste");D=d;painel()}catch(e){}},60000);
+if(S.token&&S.user)iniciar();
+else if(cred.ler()){$("#app").innerHTML='<div class="empty">Entrando…</div>';reentrar().then(ok=>{if(ok){S.view="responder";iniciar()}else telaLogin("")})}
+else telaLogin("");
 </script></body></html>

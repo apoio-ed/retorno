@@ -153,23 +153,31 @@ function telaTroca(forcado){
 let R=null,me={ans:{},lojas:""},files={},old=[];
 const dk=()=>"sz_draft_"+S.user.usuario+"_"+(R&&R.rodada?R.rodada.id:"");
 function aid(t,j){return"t"+t.n+"a"+j}
+/* modo "Ver como": so o usuario edlin, so visualiza (nada e enviado nem guardado) */
+let VG=null,PRE=false;
+const GRUPOS=["Supervisores","Edlin","Thalita","Thais","Salan"];
 async function viewResponder(){
-  const [p,m]=await Promise.all([api("pautas"),api("minhas")]);
+  const ehEd=(S.user.usuario||"").toLowerCase()==="edlin";
+  PRE=ehEd&&!!VG&&VG!==S.user.grupo;
+  const [p,m]=await Promise.all([api("pautas",PRE?{grupo:VG}:{}),PRE?Promise.resolve({anexos:[],lojas:"",respostas:[]}):api("minhas")]);
   R=p;files={};old=m.anexos||[];me={ans:{},lojas:m.lojas||""};
   if(!p.rodada){$("#sub").textContent="";$("#view").innerHTML='<div class="empty">Ainda não há uma rodada aberta. Volte quando a reunião for publicada.</div>';return}
   $("#sub").innerHTML=`${esc(p.rodada.titulo)} <span class="prazo">prazo: ${esc(p.rodada.prazo)}</span>`;
   p.tarefas.forEach(t=>t.ax.forEach((a,j)=>{const r=(m.respostas||[]).find(x=>x.acao===a);if(r)me.ans[aid(t,j)]={s:S2K[r.status],t:r.motivo||""}}));
-  try{const d=JSON.parse(ls.get(dk())||"null");if(d){Object.assign(me.ans,d.ans||{});if(d.lojas)me.lojas=d.lojas}}catch(e){}
+  if(!PRE)try{const d=JSON.parse(ls.get(dk())||"null");if(d){Object.assign(me.ans,d.ans||{});if(d.lojas)me.lojas=d.lojas}}catch(e){}
   desenhar()}
-function salvaRascunho(){ls.set(dk(),JSON.stringify({ans:me.ans,lojas:me.lojas}))}
+function salvaRascunho(){if(PRE)return;ls.set(dk(),JSON.stringify({ans:me.ans,lojas:me.lojas}))}
 function desenhar(){
-  const adm=S.user.papel==="admin";
-  $("#view").innerHTML=`<div class="card"><b>Responsável: ${esc(S.user.nome)}</b> <span class="p g">${esc(S.user.grupo)}</span>
+  const adm=S.user.papel==="admin",ehEd=(S.user.usuario||"").toLowerCase()==="edlin";
+  const verComo=ehEd?`<div class="card" style="border:1px dashed #1f8a4c;background:#f3faf6"><b>👁 Ver como</b> <select id="vg" style="width:auto;margin-left:6px">${GRUPOS.map(g=>`<option value="${g}"${(PRE?VG:S.user.grupo)===g?" selected":""}>${g}</option>`).join("")}</select>${PRE?`<div class="sub" style="margin-top:6px">Modo visualização: é assim que o grupo <b>${esc(VG)}</b> vê esta tela. Nada é enviado nem guardado.</div>`:`<div class="sub" style="margin-top:6px">Escolha um grupo para ver a tela como ele vê (só visualização).</div>`}</div>`:"";
+  $("#view").innerHTML=verComo+`<div class="card"><b>Responsável: ${esc(PRE?"("+VG+")":S.user.nome)}</b> <span class="p g">${esc(PRE?VG:S.user.grupo)}</span>
    <div class="sub" style="margin-top:6px">Marque cada ação como Feito, Não feito ou Outro, explique o motivo quando precisar e clique em Enviar no final. Você pode voltar depois e editar.</div>
    <b style="display:block;margin-top:10px">Lojas / seções</b><input type="text" id="lojas" placeholder="Ex.: lojas 14, 15, 18" value="${esc(me.lojas)}"></div>
    <div class="bar0"><i id="pb"></i></div><div class="sub" id="pt"></div><div style="height:10px"></div><div id="tp"></div>
    <button class="send" id="sd">Enviar respostas</button><div class="ss" id="ss"></div>`;
   $("#lojas").oninput=e=>{me.lojas=e.target.value;salvaRascunho()};
+  if($("#vg"))$("#vg").onchange=e=>{VG=e.target.value;viewResponder()};
+  if(PRE){$("#sd").disabled=true;$("#sd").textContent="Envio desativado (modo visualização)"}
   cartoes();prog();
   $("#tp").onclick=e=>{
     const rm=e.target.dataset?.rm;if(rm){e.preventDefault();const[n,k]=rm.split(":");files[n].splice(k,1);cartoes();return}
@@ -200,6 +208,7 @@ function prog(){const A=[];R.tarefas.forEach(t=>{if(!t.txt)t.ax.forEach((a,j)=>A
   $("#pb").style.width=(A.length?d/A.length*100:0)+"%";$("#pt").textContent=d+" de "+A.length+" ações respondidas"}
 function msg(m,c){const s=$("#ss");if(s){s.textContent=m;s.className="ss "+(c||"")}}
 async function enviar(){
+  if(PRE)return;
   const ans=[],bad=[];
   R.tarefas.forEach(t=>t.ax.forEach((a,j)=>{const r=me.ans[aid(t,j)];if(!r||!r.s)return;
     if(r.s==="o"&&!(r.t||"").trim())bad.push(a);ans.push({acao:a,status:K2S[r.s],motivo:r.t||""})}));

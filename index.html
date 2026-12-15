@@ -154,13 +154,14 @@ let R=null,me={ans:{},lojas:""},files={},old=[];
 const dk=()=>"sz_draft_"+S.user.usuario+"_"+(R&&R.rodada?R.rodada.id:"");
 function aid(t,j){return"t"+t.n+"a"+j}
 /* modo "Ver como": so o usuario edlin, so visualiza (nada e enviado nem guardado) */
-let VG=null,PRE=false;
+let VG=null,PRE=false,LST=null;
 const GRUPOS=["Supervisores","Edlin","Thalita","Thais","Salan"];
 async function viewResponder(){
   const ehEd=(S.user.usuario||"").toLowerCase()==="edlin";
   PRE=ehEd&&!!VG&&VG!==S.user.grupo;
   const [p,m]=await Promise.all([api("pautas",PRE?{grupo:VG}:{}),PRE?Promise.resolve({anexos:[],lojas:"",respostas:[]}):api("minhas")]);
   R=p;files={};old=m.anexos||[];me={ans:{},lojas:m.lojas||""};
+  LST=null;if((p.tarefas||[]).some(t=>t.lk)){try{const l=await api("listas",PRE?{u:VG==="Supervisores"?"aroldo":"edlin"}:{});LST=l.lista||null}catch(e){LST=null}}
   if(!p.rodada){$("#sub").textContent="";$("#view").innerHTML='<div class="empty">Ainda não há uma rodada aberta. Volte quando a reunião for publicada.</div>';return}
   $("#sub").innerHTML=`${esc(p.rodada.titulo)} <span class="prazo">prazo: ${esc(p.rodada.prazo)}</span>`;
   p.tarefas.forEach(t=>t.ax.forEach((a,j)=>{const r=(m.respostas||[]).find(x=>x.acao===a);if(r)me.ans[aid(t,j)]={s:S2K[r.status],t:r.motivo||""}}));
@@ -194,7 +195,7 @@ function desenhar(){
     cartoes()};
   $("#sd").onclick=enviar}
 function cartoes(){
-  $("#tp").innerHTML=R.tarefas.map(t=>`<div class="card"><h2><span class="n">${t.n}</span>${esc(t.t)}${pzTag(t,R.rodada.prazo)}</h2>`+(t.lk?`<div class="fl"><a class="mk" style="margin:0;text-decoration:none;display:inline-block" href="${esc(String(t.lk).replace("{u}",PRE?(VG==="Supervisores"?"aroldo":"edlin"):String(S.user.usuario||"").toLowerCase()))}" target="_blank" rel="noopener">📋 ${esc(t.lkn||"Baixar a lista para preenchimento")}</a></div>`:"")+
+  $("#tp").innerHTML=R.tarefas.map(t=>`<div class="card"><h2><span class="n">${t.n}</span>${esc(t.t)}${pzTag(t,R.rodada.prazo)}</h2>`+(t.lk?`<div class="fl"><a class="mk" style="margin:0;text-decoration:none;display:inline-block" href="${esc(LST&&LST.link?LST.link:String(t.lk).replace("{u}",PRE?(VG==="Supervisores"?"aroldo":"edlin"):String(S.user.usuario||"").toLowerCase()))}" target="_blank" rel="noopener">📋 ${esc(t.lkn||"Baixar a lista para preenchimento")}</a>${LST?`<div class="sub" style="margin-top:6px">Lista atualizada em ${esc(LST.em)} · vendas de ${esc(LST.periodo)} · preço de etiqueta de ${esc(LST.preco)}. Se os preços mudarem, a lista é atualizada: baixe de novo.</div>`:""}</div>`:"")+
    t.ax.map((a,j)=>{const id=aid(t,j),r=me.ans[id]||{};
     if(t.txt)return`<div class="act"><div class="lb">${esc(a)}</div><textarea rows="4" data-id="${id}" data-txt="1" placeholder="Escreva sua sugestão (opcional)">${esc(r.t||"")}</textarea></div>`;
     return`<div class="act"><div class="lb">${esc(a)}</div><div class="seg" data-id="${id}">`+["f","n","o"].map(k=>`<button class="${k}${r.s===k?" on":""}" data-k="${k}">${LBL[k]}</button>`).join("")+`</div>`+

@@ -296,8 +296,8 @@ async function viewPainel(){D=await api("painel");if(D.usuarios)D.usuarios=D.usu
 function painel(){
   if(!D.rodada){$("#sub").textContent="";$("#view").innerHTML='<div class="empty">Ainda não há uma rodada aberta.</div>';return}
   const r=D.rodada,T=numerar(D.tarefas),R0=D.respostas,GR=[...new Set(T.map(t=>t.g))];
-  /* registro pela chefia: so o usuario edlin marca "Ja feito" por quem nao respondeu */
-  const ED=(S.user.usuario||"").toLowerCase()==="edlin",CH=x=>String(x.motivo||"").indexOf("Registrado pela chefia")===0;
+  /* confirmacao pelo Edlin: so o usuario edlin marca "Ja feito" por quem nao respondeu */
+  const ED=(S.user.usuario||"").toLowerCase()==="edlin",CH=x=>String(x.motivo||"").indexOf("Confirmado por Edlin")===0;D.respostas.forEach(x=>{x.motivo=String(x.motivo||"").replace(/^Registrado pela chefia/,"Confirmado por Edlin")});
   const jd=o=>esc(JSON.stringify(o));
   const faltaDe=(u,t)=>t.txt?[]:t.ax.filter(a=>!R0.some(x=>x.grupo===t.g&&x.acao===a&&N(x.nome)===N(u.nome))).map(a=>({nome:u.nome,grupo:t.g,tarefa:t.n+". "+t.t,acao:a}));
   const faltaTudo=u=>T.filter(t=>t.g===u.grupo).flatMap(t=>faltaDe(u,t));
@@ -334,9 +334,9 @@ function painel(){
       (tfs.length?`<div class="fl"><b>Anexos desta tarefa</b>${tfs.map(f=>`<div>📎 <a href="${esc(f.link)}" target="_blank" rel="noopener">${esc(f.arquivo)}</a> <span class="sub">· ${esc(f.nome)}</span></div>`).join("")}</div>`:"")+`</details>`}).join("");
   const pess=us.map(u=>{const rs=mine(u),pf=rs.filter(x=>x.status==="Feito").length,ft=faltaTudo(u),nch=rs.filter(CH).length,
       bt=ED&&ft.length?`<button class="mk" data-mk="${jd(ft)}">✓ Marcar ${ft.length} pendente(s) como feito</button>`:"",
-      bu=ED&&nch?`<button class="mk un" data-un="${jd(rs.filter(CH).map(x=>({nome:x.nome,grupo:x.grupo,tarefa:x.tarefa,acao:x.acao})))}">desfazer ${nch} da chefia</button>`:"";
+      bu=ED&&nch?`<button class="mk un" data-un="${jd(rs.filter(CH).map(x=>({nome:x.nome,grupo:x.grupo,tarefa:x.tarefa,acao:x.acao})))}">desfazer ${nch} confirmação(ões)</button>`:"";
     if(!rs.length)return`<div class="card" style="padding:10px 14px"><b>${esc(u.nome)}</b> <span class="p g">${esc(u.grupo)}</span> <span class="sub">· ainda não respondeu</span>${bt}</div>`;
-    return`<details class="pp0"><summary><b>${esc(u.nome)}</b> <span class="p g">${esc(u.grupo)}</span> <span class="sub">${rs[0].lojas?esc(rs[0].lojas)+" · ":""}${pf} de ${rs.filter(x=>x.status!=="Sugestão").length} feitas${nch?" ("+nch+" registradas pela chefia)":""}</span>${bt}${bu}</summary>${persBody(u)}</details>`}).join("");
+    return`<details class="pp0"><summary><b>${esc(u.nome)}</b> <span class="p g">${esc(u.grupo)}</span> <span class="sub">${rs[0].lojas?esc(rs[0].lojas)+" · ":""}${pf} de ${rs.filter(x=>x.status!=="Sugestão").length} feitas${nch?" ("+nch+" confirmadas por Edlin)":""}</span>${bt}${bu}</summary>${persBody(u)}</details>`}).join("");
   const allF=D.anexos.filter(f=>G==="Todos"||f.grupo===G),porT={};allF.forEach(f=>(porT[f.grupo+"|"+f.tarefa]=porT[f.grupo+"|"+f.tarefa]||[]).push(f));
   const anx=Object.keys(porT).length?Object.keys(porT).map(k=>{const l=porT[k];return`<div class="card"><b>${esc(String(l[0].tarefa).replace(/^\d+\.\s*/,""))}</b> <span class="p g">${esc(l[0].grupo)}</span>`+l.map(f=>`<div style="margin-top:6px">📎 <a href="${esc(f.link)}" target="_blank" rel="noopener">${esc(f.arquivo)}</a> <span class="sub">· ${esc(f.nome)}</span></div>`).join("")+`</div>`}).join(""):'<div class="empty">Nenhum anexo enviado ainda.</div>';
   const PV=window.__pv||"tarefa";
@@ -346,7 +346,7 @@ function painel(){
   $("#view").onclick=async e=>{const b=e.target.closest&&e.target.closest("button[data-mk],button[data-un]");if(!b)return;e.preventDefault();e.stopPropagation();
     const des=!!b.dataset.un,itens=JSON.parse(b.dataset.mk||b.dataset.un);
     if(!des&&itens.length>1&&!confirm("Marcar "+itens.length+" ações como FEITAS em nome de "+itens[0].nome+"?"))return;
-    if(des&&!confirm("Desfazer "+itens.length+" registro(s) feito(s) pela chefia?"))return;
+    if(des&&!confirm("Desfazer "+itens.length+" confirmação(ões) feita(s) por Edlin?"))return;
     b.disabled=true;b.textContent="…";
     try{await api("marcar",{itens,desfazer:des});const n=await api("painel");if(n.usuarios)n.usuarios=n.usuarios.filter(u=>u.grupo!=="Teste");D=n;painel()}
     catch(er){b.disabled=false;b.textContent="erro";alert("Não foi possível registrar: "+netErr(er))}};

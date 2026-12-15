@@ -77,6 +77,7 @@ details.tk[open]{box-shadow:0 4px 14px rgba(60,40,0,.08)}
 details.pp{border:0;border-top:1px solid var(--bd);border-radius:0;padding:6px 0;margin:0;background:transparent}details.pp summary{font-weight:400}
 details.pp .pb{background:var(--bg);border-radius:8px;padding:8px 12px;margin:6px 0 4px}
 details.pp0{padding:10px 14px}
+.mk{font:inherit;font-size:12px;padding:3px 10px;border:1px solid #1f8a4c;color:#1f8a4c;background:#fff;border-radius:999px;cursor:pointer;margin-left:6px}.mk:hover{background:#e8f6ee}.mk.un{border-color:#999;color:#666}.mk:disabled{opacity:.5}
 </style></head><body><div class="w" id="app"></div>
 <script>
 const API="https://script.google.com/macros/s/AKfycbygUzRGZ_IbdsZ35clMbedCvmYIW0Dt89eEXPHnkKE0_VMZuydJLrGYqL_OB2T4RxI/exec";
@@ -295,10 +296,15 @@ async function viewPainel(){D=await api("painel");if(D.usuarios)D.usuarios=D.usu
 function painel(){
   if(!D.rodada){$("#sub").textContent="";$("#view").innerHTML='<div class="empty">Ainda não há uma rodada aberta.</div>';return}
   const r=D.rodada,T=numerar(D.tarefas),R0=D.respostas,GR=[...new Set(T.map(t=>t.g))];
+  /* registro pela chefia: so o usuario edlin marca "Ja feito" por quem nao respondeu */
+  const ED=(S.user.usuario||"").toLowerCase()==="edlin",CH=x=>String(x.motivo||"").indexOf("Registrado pela chefia")===0;
+  const jd=o=>esc(JSON.stringify(o));
+  const faltaDe=(u,t)=>t.txt?[]:t.ax.filter(a=>!R0.some(x=>x.grupo===t.g&&x.acao===a&&N(x.nome)===N(u.nome))).map(a=>({nome:u.nome,grupo:t.g,tarefa:t.n+". "+t.t,acao:a}));
+  const faltaTudo=u=>T.filter(t=>t.g===u.grupo).flatMap(t=>faltaDe(u,t));
   $("#sub").textContent=`${r.titulo} · prazo: ${r.prazo} · atualizado às ${new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})}`;
   const sel=R0.filter(x=>G==="Todos"||x.grupo===G),c={"Feito":0,"Não feito":0,"Outro":0};sel.forEach(x=>{if(c[x.status]!=null)c[x.status]++});
   const tot=c["Feito"]+c["Não feito"]+c["Outro"];
-  const us=D.usuarios.filter(u=>G==="Todos"||u.grupo===G),nomes=new Set(sel.map(x=>N(x.nome)));
+  const us=D.usuarios.filter(u=>G==="Todos"||u.grupo===G),nomes=new Set(sel.filter(x=>!CH(x)).map(x=>N(x.nome)));
   const respondeu=us.filter(u=>nomes.has(N(u.nome))).length;
   const kp=`<div class="row" style="margin-top:12px"><div></div><div>${r.ata?'<button class="btn ghost" id="ata">📄 Ata do dia (PDF)</button> ':""}<button class="btn ghost" id="atr">✅ Ata resolutiva (PDF)</button> <button class="btn" id="rf">Atualizar</button></div></div>
   <div class="kp"><div class="k"><b>${respondeu}/${us.length}</b><span>pessoas responderam</span></div>
@@ -323,18 +329,27 @@ function painel(){
     return`<details class="tk"><summary><b>${esc(t.t)}</b> <span class="p g">${esc(t.g)}</span>${pzTag(t,r.prazo)}<div class="bar" style="margin:8px 0 2px"><i class="f" style="width:${pt(tk["Feito"])}%"></i><i class="n" style="width:${pt(tk["Não feito"])}%"></i><i class="o" style="width:${pt(tk["Outro"])}%"></i></div><div class="lg"><span>✔ ${tk["Feito"]}</span><span>✖ ${tk["Não feito"]}</span><span>● ${tk["Outro"]}</span><span>${tfs.length?"📎 "+tfs.length+" anexo(s)":""}</span></div></summary>`+t.ax.map(a=>{
       const rs=R0.filter(x=>x.grupo===t.g&&x.acao===a),resp=new Set(rs.map(x=>N(x.nome))),faltam=gu.filter(u=>!resp.has(N(u.nome)));
       return`<div class="act"><div>${esc(a)}</div>`+rs.map(x=>{const u=gu.find(u=>N(u.nome)===N(x.nome))||{nome:x.nome,grupo:x.grupo};
-        return`<details class="pp"><summary><span class="p ${pcls(x.status)}">${esc(x.status)}</span> <b>${esc(x.nome)}</b>${x.lojas?` <span class="sub">(${esc(x.lojas)})</span>`:""}${x.motivo?` <span class="sub">· 💬 ${esc(x.motivo)}</span>`:""}</summary><div class="pb">${persBody(u)||'<div class="sub">Sem outras respostas.</div>'}</div></details>`}).join("")+
-        (faltam.length?`<div class="sub" style="margin-top:6px">○ Sem resposta: ${faltam.map(u=>esc(u.nome)).join(", ")}</div>`:"")+`</div>`}).join("")+
+        return`<details class="pp"><summary><span class="p ${pcls(x.status)}">${esc(x.status)}</span> <b>${esc(x.nome)}</b>${x.lojas?` <span class="sub">(${esc(x.lojas)})</span>`:""}${x.motivo?` <span class="sub">· 💬 ${esc(x.motivo)}</span>`:""}${ED&&CH(x)?`<button class="mk un" data-un="${jd([{nome:x.nome,grupo:x.grupo,tarefa:x.tarefa,acao:x.acao}])}">desfazer</button>`:""}</summary><div class="pb">${persBody(u)||'<div class="sub">Sem outras respostas.</div>'}</div></details>`}).join("")+
+        (faltam.length?`<div class="sub" style="margin-top:6px">○ Sem resposta: ${faltam.map(u=>esc(u.nome)+(ED?`<button class="mk" data-mk="${jd([{nome:u.nome,grupo:t.g,tarefa:lab,acao:a}])}">✓ Já feito</button>`:"")).join(", ")}</div>`:"")+`</div>`}).join("")+
       (tfs.length?`<div class="fl"><b>Anexos desta tarefa</b>${tfs.map(f=>`<div>📎 <a href="${esc(f.link)}" target="_blank" rel="noopener">${esc(f.arquivo)}</a> <span class="sub">· ${esc(f.nome)}</span></div>`).join("")}</div>`:"")+`</details>`}).join("");
-  const pess=us.map(u=>{const rs=mine(u),pf=rs.filter(x=>x.status==="Feito").length;
-    if(!rs.length)return`<div class="card" style="padding:10px 14px"><b>${esc(u.nome)}</b> <span class="p g">${esc(u.grupo)}</span> <span class="sub">· ainda não respondeu</span></div>`;
-    return`<details class="pp0"><summary><b>${esc(u.nome)}</b> <span class="p g">${esc(u.grupo)}</span> <span class="sub">${rs[0].lojas?esc(rs[0].lojas)+" · ":""}${pf} de ${rs.filter(x=>x.status!=="Sugestão").length} feitas</span></summary>${persBody(u)}</details>`}).join("");
+  const pess=us.map(u=>{const rs=mine(u),pf=rs.filter(x=>x.status==="Feito").length,ft=faltaTudo(u),nch=rs.filter(CH).length,
+      bt=ED&&ft.length?`<button class="mk" data-mk="${jd(ft)}">✓ Marcar ${ft.length} pendente(s) como feito</button>`:"",
+      bu=ED&&nch?`<button class="mk un" data-un="${jd(rs.filter(CH).map(x=>({nome:x.nome,grupo:x.grupo,tarefa:x.tarefa,acao:x.acao})))}">desfazer ${nch} da chefia</button>`:"";
+    if(!rs.length)return`<div class="card" style="padding:10px 14px"><b>${esc(u.nome)}</b> <span class="p g">${esc(u.grupo)}</span> <span class="sub">· ainda não respondeu</span>${bt}</div>`;
+    return`<details class="pp0"><summary><b>${esc(u.nome)}</b> <span class="p g">${esc(u.grupo)}</span> <span class="sub">${rs[0].lojas?esc(rs[0].lojas)+" · ":""}${pf} de ${rs.filter(x=>x.status!=="Sugestão").length} feitas${nch?" ("+nch+" registradas pela chefia)":""}</span>${bt}${bu}</summary>${persBody(u)}</details>`}).join("");
   const allF=D.anexos.filter(f=>G==="Todos"||f.grupo===G),porT={};allF.forEach(f=>(porT[f.grupo+"|"+f.tarefa]=porT[f.grupo+"|"+f.tarefa]||[]).push(f));
   const anx=Object.keys(porT).length?Object.keys(porT).map(k=>{const l=porT[k];return`<div class="card"><b>${esc(String(l[0].tarefa).replace(/^\d+\.\s*/,""))}</b> <span class="p g">${esc(l[0].grupo)}</span>`+l.map(f=>`<div style="margin-top:6px">📎 <a href="${esc(f.link)}" target="_blank" rel="noopener">${esc(f.arquivo)}</a> <span class="sub">· ${esc(f.nome)}</span></div>`).join("")+`</div>`}).join(""):'<div class="empty">Nenhum anexo enviado ainda.</div>';
   const PV=window.__pv||"tarefa";
   const corpo=PV==="pessoa"?(pess||'<div class="empty">Nenhuma pessoa neste grupo.</div>'):PV==="anexo"?anx:(tarefas||'<div class="empty">Nenhuma tarefa neste grupo.</div>');
   $("#view").innerHTML=kp+`<h2>⚠ Precisa de atenção (${at.length})</h2>${att}<div class="tabs" id="pv" style="margin-top:20px"><button data-p="tarefa" class="${PV==="tarefa"?"on":""}">Por tarefa</button><button data-p="pessoa" class="${PV==="pessoa"?"on":""}">Por pessoa (${respondeu}/${us.length})</button><button data-p="anexo" class="${PV==="anexo"?"on":""}">Anexos (${allF.length})</button></div>${R0.length?"":'<div class="sub" style="margin-bottom:8px">Ainda não há respostas: assim que alguém enviar, os nomes aparecem aqui e podem ser abertos.</div>'}${corpo}`;
   $("#pv").onclick=e=>{const k=e.target.dataset.p;if(k){window.__pv=k;painel()}};
+  $("#view").onclick=async e=>{const b=e.target.closest&&e.target.closest("button[data-mk],button[data-un]");if(!b)return;e.preventDefault();e.stopPropagation();
+    const des=!!b.dataset.un,itens=JSON.parse(b.dataset.mk||b.dataset.un);
+    if(!des&&itens.length>1&&!confirm("Marcar "+itens.length+" ações como FEITAS em nome de "+itens[0].nome+"?"))return;
+    if(des&&!confirm("Desfazer "+itens.length+" registro(s) feito(s) pela chefia?"))return;
+    b.disabled=true;b.textContent="…";
+    try{await api("marcar",{itens,desfazer:des});const n=await api("painel");if(n.usuarios)n.usuarios=n.usuarios.filter(u=>u.grupo!=="Teste");D=n;painel()}
+    catch(er){b.disabled=false;b.textContent="erro";alert("Não foi possível registrar: "+netErr(er))}};
   $("#rf").onclick=()=>abrir();if($("#ata"))$("#ata").onclick=async()=>{let rp=null;try{const h=await api("historico");rp=acharAnterior(h.rodadas,r.id)}catch(e){}baixarAta(r.ata,rp,D.tarefas)};$("#atr").onclick=()=>baixarResolutiva({data:r.data,prazo:r.prazo,pautas:D.tarefas,respostas:R0,anexos:D.anexos},D.usuarios);
   document.querySelectorAll("#gt button").forEach(b=>b.onclick=()=>{G=b.dataset.g;painel()})}
 

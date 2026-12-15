@@ -186,7 +186,7 @@ function desenhar(){
     cartoes()};
   $("#sd").onclick=enviar}
 function cartoes(){
-  $("#tp").innerHTML=R.tarefas.map(t=>`<div class="card"><h2><span class="n">${t.n}</span>${esc(t.t)}${pzTag(t,R.rodada.prazo)}</h2>`+
+  $("#tp").innerHTML=R.tarefas.map(t=>`<div class="card"><h2><span class="n">${t.n}</span>${esc(t.t)}${pzTag(t,R.rodada.prazo)}</h2>`+(t.lk?`<div class="fl"><a class="mk" style="margin:0;text-decoration:none;display:inline-block" href="${esc(t.lk)}" target="_blank" rel="noopener">📋 ${esc(t.lkn||"Baixar a lista para preenchimento")}</a></div>`:"")+
    t.ax.map((a,j)=>{const id=aid(t,j),r=me.ans[id]||{};
     if(t.txt)return`<div class="act"><div class="lb">${esc(a)}</div><textarea rows="4" data-id="${id}" data-txt="1" placeholder="Escreva sua sugestão (opcional)">${esc(r.t||"")}</textarea></div>`;
     return`<div class="act"><div class="lb">${esc(a)}</div><div class="seg" data-id="${id}">`+["f","n","o"].map(k=>`<button class="${k}${r.s===k?" on":""}" data-k="${k}">${LBL[k]}</button>`).join("")+`</div>`+
@@ -295,7 +295,7 @@ function numerar(p){const c={};return p.map(t=>({...t,n:c[t.g]=(c[t.g]||0)+1}))}
 async function viewPainel(){D=await api("painel");if(D.usuarios)D.usuarios=D.usuarios.filter(u=>u.grupo!=="Teste");G="Todos";painel()}
 function painel(){
   if(!D.rodada){$("#sub").textContent="";$("#view").innerHTML='<div class="empty">Ainda não há uma rodada aberta.</div>';return}
-  const r=D.rodada,T=numerar(D.tarefas),R0=D.respostas,GR=[...new Set(T.map(t=>t.g))];
+  const r=D.rodada,T=numerar(D.tarefas),R0=D.respostas.filter(x=>D.tarefas.some(t=>t.g===x.grupo&&(t.ax||[]).indexOf(x.acao)>=0||t.g===x.grupo&&t.txt)),GR=[...new Set([...T.map(t=>t.g),...(D.usuarios||[]).map(u=>u.grupo)])];
   /* confirmacao pelo Edlin: so o usuario edlin marca "Ja feito" por quem nao respondeu */
   const ED=(S.user.usuario||"").toLowerCase()==="edlin",CH=x=>String(x.motivo||"").indexOf("Confirmado por Edlin")===0;D.respostas.forEach(x=>{x.motivo=String(x.motivo||"").replace(/^Registrado pela chefia/,"Confirmado por Edlin")});
   const jd=o=>esc(JSON.stringify(o));

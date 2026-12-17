@@ -2,7 +2,7 @@
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="only light"><meta name="supported-color-schemes" content="light">
-<title>Retorno semanal</title>
+<title>Acompanhamento Solzão</title>
 <link rel="icon" type="image/svg+xml" href="favicon-2.svg"><link rel="icon" type="image/png" href="icon-2.png"><link rel="apple-touch-icon" href="icon-2.png">
 <style>
 :root{color-scheme:only light;--bg:#fffdf6;--card:#fff;--tx:#231f20;--mu:#6e6a66;--bd:#efe9d8;--pr:#d3202f;--sun:#ffc928;--sunb:#fff3b8;--ok:#16a05a;--okb:#e3f5ea;--no:#d92d20;--nob:#fdeceb;--ot:#c98a00;--otb:#fff4d6;--sr:#d5dae1}
@@ -78,6 +78,35 @@ details.pp{border:0;border-top:1px solid var(--bd);border-radius:0;padding:6px 0
 details.pp .pb{background:var(--bg);border-radius:8px;padding:8px 12px;margin:6px 0 4px}
 details.pp0{padding:10px 14px}
 .mk{font:inherit;font-size:12px;padding:3px 10px;border:1px solid #1f8a4c;color:#1f8a4c;background:#fff;border-radius:999px;cursor:pointer;margin-left:6px}.mk:hover{background:#e8f6ee}.mk.un{border-color:#999;color:#666}.mk:disabled{opacity:.5}
+</style><style>:root{--bg:#f5f5f5;--card:#fff;--tx:#1b1b1b;--mu:#5d5d5d;--bd:#e1e1e1}
+body,button,input,select,textarea{font-family:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif!important}
+body{font-size:14px;color:var(--tx)}
+h1,h2,h3{font-family:"Segoe UI Variable Display","Segoe UI",sans-serif;font-weight:600;color:var(--tx);letter-spacing:-.01em}
+h1{font-size:24px}
+h2{font-size:20px}
+h3{font-size:16px}
+body.comside #side{background:#ebebeb;border-right:1px solid #dcdcdc;padding:16px 8px}
+#side h3{padding:0 12px;color:#d3202f}
+#side button{border:0;border-radius:6px;background:transparent;margin-bottom:2px;padding:9px 12px;position:relative;font-weight:600}
+#side button small{font-weight:400}
+#side button:hover{background:#e2e2e2}
+#side button.on{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+#side button.on:before{content:"";position:absolute;left:0;top:11px;bottom:11px;width:3px;border-radius:3px;background:#d3202f}
+#side .pv{margin:12px 4px 0}
+body.comside #app .hd{border-radius:8px;border:0;border-bottom:3px solid #ffc928;padding:8px 18px}
+body.comside #app .hd img{height:52px}
+body .tabs{display:flex;gap:4px;border-bottom:1px solid var(--bd);margin-bottom:14px;flex-wrap:wrap}
+body .tabs button,body .tabs button.on{border:0;border-bottom:3px solid transparent;border-radius:0;background:transparent;color:var(--mu);margin:0 0 -1px;padding:9px 14px;font-weight:600}
+body .tabs button.on{color:var(--tx);border-bottom-color:#d3202f}
+body .tabs button:hover{background:#eaeaea;color:var(--tx)}
+body .btn,body select{border-radius:5px}
+body .btn{font-weight:600}
+body .card{border-radius:8px}
+body.comside{padding-left:220px}#side{display:none;position:fixed;left:0;top:0;bottom:0;width:220px;z-index:30}body.comside #side{display:block}
+body.comside #app{max-width:none;margin:0;padding:16px 28px 48px}body.comside #app .hd{margin:0}body.comside #app .hd .in{max-width:none}
+#side h3{margin:0 0 14px;font-size:20px}#side button{display:block;width:100%;text-align:left;cursor:pointer;color:var(--tx)}#side button small{display:block;color:var(--mu)}
+#fc{padding:16px 28px 48px}#app[hidden],#fc[hidden]{display:none}
+@media(max-width:760px){body.comside{padding-left:0}body.comside #side{position:static;width:auto}}
 </style></head><body><div class="w" id="app"></div>
 <script>
 const API="https://script.google.com/macros/s/AKfycbygUzRGZ_IbdsZ35clMbedCvmYIW0Dt89eEXPHnkKE0_VMZuydJLrGYqL_OB2T4RxI/exec";
@@ -107,7 +136,7 @@ function netErr(e){return e instanceof SyntaxError||/fetch|network/i.test(e.mess
 function sair(expirou){
   S.token="";S.user=null;ls.del("sz_t");ls.del("sz_u");if(!expirou)cred.apagar();telaLogin(expirou?"Sessão expirada. Entre novamente.":"")}
 function telaLogin(aviso){
-  $("#app").innerHTML=`<div class="login card"><div class="lg0"><img src="logo.svg" alt="Solzão Atacarejo"></div><h1>Retorno da Reunião</h1><div class="sub">Entre com o seu usuário e senha.</div>
+  $("#app").innerHTML=`<div class="login card"><div class="lg0"><img src="logo.svg" alt="Solzão Atacarejo"></div><h1>Acompanhamento Solzão</h1><div class="sub">Entre com o seu usuário e senha.</div>
   <form id="lf" autocomplete="on"><label>Usuário</label><input type="text" id="lu" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" value="${esc((cred.ler()||{}).u||ls.get("sz_lu")||"")}">
   <label>Senha</label><input type="password" id="lp" name="password" autocomplete="current-password">
   <label class="lk" style="display:flex;gap:8px;align-items:center;justify-content:center;margin-top:14px;font-size:13px;color:var(--mu)"><input type="checkbox" id="lk" style="width:auto;margin:0"${cred.ler()||ls.get("sz_k")!=="0"?" checked":""}> Manter conectado neste aparelho</label>
@@ -470,4 +499,10 @@ setInterval(async()=>{if(S.view!=="painel"||!S.user||document.hidden||!$("#rf")|
 if(S.token&&S.user)iniciar();
 else if(cred.ler()){$("#app").innerHTML='<div class="empty">Entrando…</div>';reentrar().then(ok=>{if(ok){S.view="responder";iniciar()}else telaLogin("")})}
 else telaLogin("");
-</script></body></html>
+</script><nav id="side"><h3>Solzão</h3><button data-m="r" class="on">Reunião semanal<small>Responder, painel, histórico</small></button><button data-m="c">Fidelidade / Carrinho<small>Pesquisa e fotos</small></button></nav><div id="fc" hidden><h2>Fidelidade / Carrinho</h2><div class="card">Em preparação. A pesquisa de preços e as fotos do carrinho entram aqui em breve.</div></div>
+<script>(function(){const app=document.getElementById("app"),fc=document.getElementById("fc");
+const menu=m=>{document.querySelectorAll("#side button").forEach(b=>b.classList.toggle("on",b.dataset.m==m));fc.hidden=m!="c";app.hidden=m=="c"};
+document.querySelectorAll("#side button").forEach(b=>b.onclick=()=>menu(b.dataset.m));
+let antes=null;const porta=()=>{const ok=!!document.querySelector("#app #nav")&&!!S.user&&/^(edlin|thalita|salan)\b/i.test(S.user.nome||"");if(ok===antes)return;antes=ok;document.body.classList.toggle("comside",ok);menu("r")};
+new MutationObserver(porta).observe(app,{childList:true,subtree:true});porta()})();</script>
+</body></html>

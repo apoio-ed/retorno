@@ -895,7 +895,7 @@ else if(!ps.length)h+='<div class="card">Ainda não há dados.</div>';
 else{h+=barra();
 if(T=="f")h+=telaFotos();
 else if(w<0)h+=sem;
-else{if(!W[w].abas[a])a="Consolidado";h+='<div class="nota">Entrega toda quarta. Pesquisa de todos os itens da fidelidade; no carrinho, cada loja escolhe os seus itens.</div>'+grafico()+'<div class="t2">'+Object.keys(W[w].abas).map(n=>'<button data-a="'+n+'" class="'+(n==a?"on":"")+'">'+n+"</button>").join("")+"</div>"+tabela(W[w].abas[a])+(a=="Cobertura por loja"?cobPesquisa():"")}}
+else{if(!W[w].abas[a])a="Consolidado";h+='<div class="nota">Entrega toda quarta. Pesquisa de todos os itens da fidelidade; no carrinho, cada loja escolhe os seus itens.</div>'+grafico()+cobPesquisa()+'<div class="t2">'+Object.keys(W[w].abas).map(n=>'<button data-a="'+n+'" class="'+(n==a?"on":"")+'">'+n+"</button>").join("")+"</div>"+tabela(W[w].abas[a])}}
 C.innerHTML=h;qa(".cpy").forEach(b=>b.onclick=()=>{const z=b.previousElementSibling;z.select();try{navigator.clipboard.writeText(z.value)}catch(e){document.execCommand("copy")}b.textContent="Copiada ✓"});
 qa("[data-t]").forEach(b=>b.onclick=()=>{T=b.dataset.t;render()});
 if(AVISO||!ps.length)return;

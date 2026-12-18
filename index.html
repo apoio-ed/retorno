@@ -86,7 +86,7 @@ h1{font-size:24px}
 h2{font-size:20px}
 h3{font-size:16px}
 body.comside #side{background:#ebebeb;border-right:1px solid #dcdcdc;padding:16px 8px}
-#side h3{padding:0 12px;color:#d3202f}#side .sbl{background:#ec2029;border-bottom:4px solid #ffc928;border-radius:8px;padding:8px 10px;margin:0 0 16px;text-align:center}#side .smas{position:fixed;left:30px;bottom:110px;width:160px;pointer-events:none}@media(max-height:620px),(max-width:760px){#side .smas{display:none}}#side .sbl img{height:50px;display:inline-block}
+#side h3{padding:0 12px;color:#d3202f}#side .sbl{background:#ffc928;color:#d3202f;border-radius:8px;padding:10px 10px 8px;margin:0 0 16px;text-align:center;font-weight:800;font-size:19px;letter-spacing:2px;line-height:1.1}#side .sbl small{display:block;color:#8a1a22;font-size:11px;font-weight:600;letter-spacing:.5px;margin-top:3px}#side .smas{position:fixed;left:30px;bottom:110px;width:160px;pointer-events:none}@media(max-height:620px),(max-width:760px){#side .smas{display:none}}#side .sbl img{height:50px;display:inline-block}
 #side button{border:0;border-radius:6px;background:transparent;margin-bottom:2px;padding:9px 12px;position:relative;font-weight:600}
 #side button small{font-weight:400}
 #side button:hover{background:#e2e2e2}
@@ -725,7 +725,7 @@ function apresentarReuniao(r,tarefas,respostas,usuarios,anexos){
   apresentar("Retorno da Reunião · "+(r.data||""),S0)}
 
 const anexoDe=t=>t.an||(t.txt?"":/simplifica/i.test(t.t)?"Saída dos itens precificados, para acompanhar a venda":(S.user&&S.user.papel==="admin"?"Anexo opcional":""));
-</script><nav id="side"><div class="sbl"><img src="logo.svg" alt="Solzão Atacarejo"></div><button data-m="r" class="on">Reunião semanal<small>Responder, painel, histórico</small></button><button data-m="c">Fidelidade / Carrinho<small>Pesquisa e fotos</small></button><img class="smas" src="mascote.webp" alt="Mascote Solzão"></nav><div id="sidef"><div class="mu">usuário <b id="sun"></b></div><div class="r2"><button id="at">Atualizar</button><button id="sa">Sair</button></div></div><div id="fc" hidden></div>
+</script><nav id="side"><div class="sbl">ATACAREJO<small>Acompanhamento</small></div><button data-m="r" class="on">Reunião semanal<small>Responder, painel, histórico</small></button><button data-m="c">Fidelidade / Carrinho<small>Pesquisa e fotos</small></button><img class="smas" src="mascote.webp" alt="Mascote Solzão"></nav><div id="sidef"><div class="mu">usuário <b id="sun"></b></div><div class="r2"><button id="at">Atualizar</button><button id="sa">Sair</button></div></div><div id="fc" hidden></div>
 <script>(function(){const LOJAS=["Acará","Alça","Boa Vista","Bragança","Cametá","Curralinho","Ig. Miri","Mocajuba","Oeiras","Ponta de Pedras","Tailândia"];const SUP=[["Aroldo",["Boa Vista","Curralinho","Oeiras","Ponta de Pedras"]],["Leandro",["Acará","Bragança","Tailândia"]],["Fabrício",["Ig. Miri","Mocajuba"]],["Manoel",["Cametá"]],["Alça",["Alça"]]];let W=[],E={p:["17 a 26/12"],d:{}},CARREGOU=false,LE=false,AVISO="";const FOTO={},ABERTO={};
 let T="p",w=0,a="Consolidado";const C=document.getElementById("fc"),q=s=>C.querySelector(s),qa=s=>C.querySelectorAll(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const fmt=([t,v])=>t=="m"?v.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2}):t=="p"?(v*100).toFixed(1).replace(".",",")+"%":v;

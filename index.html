@@ -171,8 +171,10 @@ html.escuro{filter:invert(1) hue-rotate(180deg);background:#fff}html.escuro img,
 #fc .th button{position:absolute;top:-4px;right:-4px;border:0;border-radius:50%;width:20px;height:20px;background:#231f20;color:#fff;cursor:pointer}
 #fc .th em{color:#6e6a66}
 #fc .up{border:1px dashed var(--pr);color:var(--pr);border-radius:8px;padding:8px;text-align:center;cursor:pointer}
-#fc .zm{position:fixed;inset:0;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;z-index:99;cursor:zoom-out}
-#fc .zm img{max-width:92vw;max-height:92vh}
+#fc .zm{position:fixed;inset:0;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;z-index:99;overflow:hidden;touch-action:none}
+#fc .zm img{max-width:92vw;max-height:88vh;cursor:grab;user-select:none;transform-origin:center center;will-change:transform}
+#fc .zb{position:absolute;top:14px;right:18px;display:flex;gap:6px}#fc .zb button{position:static;width:auto;height:auto;min-width:40px;padding:8px 12px;border:0;border-radius:8px;background:#fff;color:#222;font-size:18px;font-weight:700;cursor:pointer}
+#fc .zd{position:absolute;bottom:12px;left:0;right:0;text-align:center;color:#ddd;font-size:12px;pointer-events:none}
 #fc .th small{display:block;font-size:11px;color:#333;text-align:center}
 #fc .t1,#fc .t2{display:flex;gap:4px;border-bottom:1px solid var(--bd);margin-bottom:14px;flex-wrap:wrap}
 #fc .t1 button,#fc .t2 button,#fc .t1 button.on,#fc .t2 button.on{border:0;border-bottom:3px solid transparent;border-radius:0;background:transparent;color:var(--mu);margin:0 0 -1px;padding:9px 14px;font-weight:600}
@@ -781,6 +783,21 @@ linhas+="<tr><td>"+s+"</td><td>"+l+"</td><td>"+sel.map(i=>esc(i.n)).join("<br>")
 const rank=Object.entries(cont).sort((a,b)=>b[1]-a[1]),n=LOJAS.filter(l=>((f[l]||{}).itens||[]).length).length;
 return "<h3>Resumo dos carrinhos do período</h3>"+(linhas?'<div class="wr"><table><tr>'+["Supervisão","Loja","Itens escolhidos","Total fidelidade (3 un)","Total concorrente","Economia","Observação"].map(x=>"<th>"+x+"</th>").join("")+"</tr>"+linhas+'</table></div>':'<div class="nota">Marque os itens em cada loja para montar o resumo.</div>')}
 const reduz=file=>new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,1100/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=im.width*k;c.height=im.height*k;c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL("image/jpeg",.75))};im.onerror=no;im.src=u});
+function abreZoom(src){const z=document.createElement("div");z.className="zm";
+ z.innerHTML='<img src="'+src+'" draggable="false"><div class="zb"><button data-z="+" title="Aproximar">+</button><button data-z="-" title="Afastar">−</button><button data-z="0" title="Tamanho original da tela">100%</button><button data-z="x" title="Fechar (Esc)">✕</button></div><div class="zd">Roda do mouse = zoom · arraste para mover · duplo clique = aproximar</div>';
+ const im=z.querySelector("img");let s=1,x=0,y=0,mov=false,ax=0,ay=0,fim=0;
+ const ap=()=>{im.style.transform="translate("+x+"px,"+y+"px) scale("+s+")"},fecha=()=>{z.remove();document.removeEventListener("keydown",kd,true)};
+ const zoom=(f,cx,cy)=>{const n=Math.min(8,Math.max(1,s*f));const r=n/s;const b=im.getBoundingClientRect(),ox=(cx==null?b.left+b.width/2:cx)-(b.left+b.width/2),oy=(cy==null?b.top+b.height/2:cy)-(b.top+b.height/2);x-=ox*(r-1);y-=oy*(r-1);s=n;if(s==1){x=0;y=0}ap()};
+ const kd=e=>{if(e.key==="Escape"){e.stopPropagation();fecha()}else if(e.key==="+"||e.key==="=")zoom(1.4);else if(e.key==="-")zoom(1/1.4)};document.addEventListener("keydown",kd,true);
+ z.addEventListener("wheel",e=>{e.preventDefault();zoom(e.deltaY<0?1.25:1/1.25,e.clientX,e.clientY)},{passive:false});
+ im.addEventListener("pointerdown",e=>{mov=true;fim=0;ax=e.clientX-x;ay=e.clientY-y;im.setPointerCapture(e.pointerId)});
+ im.addEventListener("pointermove",e=>{if(!mov)return;const nx=e.clientX-ax,ny=e.clientY-ay;if(Math.abs(nx-x)+Math.abs(ny-y)>2)fim=1;if(s>1){x=nx;y=ny;ap()}});
+ im.addEventListener("pointerup",()=>{mov=false});
+ im.addEventListener("dblclick",e=>{if(s>1){s=1;x=0;y=0;ap()}else zoom(3,e.clientX,e.clientY)});
+ z.addEventListener("click",e=>{const b=e.target.closest("button[data-z]");if(b){const k=b.dataset.z;if(k==="x")fecha();else if(k==="0"){s=1;x=0;y=0;ap()}else zoom(k==="+"?1.5:1/1.5);return}if(e.target===z)fecha()});
+ let d0=0;z.addEventListener("touchstart",e=>{if(e.touches.length==2)d0=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY)},{passive:true});
+ z.addEventListener("touchmove",e=>{if(e.touches.length==2&&d0){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);zoom(d/d0,(e.touches[0].clientX+e.touches[1].clientX)/2,(e.touches[0].clientY+e.touches[1].clientY)/2);d0=d}},{passive:true});
+ C.appendChild(z)}
 async function mostraFotos(){for(const im of [...qa("img[data-id]")]){const id=im.dataset.id;try{if(!FOTO[id])FOTO[id]=(await fc("verFoto",{id:id})).img;im.src=FOTO[id]}catch(e){im.alt="não carregou"}}}
 const nrm=s=>String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().replace(/[^A-Z0-9]+/g," ");
 const IGNORA=/^(CX|FD|PET|TP1|T1|TIPO|DE|COM|SEM|UN|GR|ML|KG|NE|INT|PC|BDJ|AERO|DES|\d.*|.{1,2})$/;
@@ -801,7 +818,7 @@ det.querySelectorAll("input").forEach(cb=>cb.onchange=()=>{const v=[...det.query
 c.querySelector("select").onchange=e=>marca(l,{s:e.target.value});
 c.querySelector("input[type=text]").onchange=e=>marca(l,{o:e.target.value});
 c.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>{if(confirm("Remover esta foto de "+l+"?"))acao("apagarFoto",{per:PER,loja:l,id:b.dataset.x})});
-c.querySelectorAll("img").forEach(im=>im.onclick=()=>{if(!im.src)return;const z=document.createElement("div");z.className="zm";z.innerHTML='<img src="'+im.src+'">';z.onclick=()=>z.remove();C.appendChild(z)})});
+c.querySelectorAll("img").forEach(im=>im.onclick=()=>{if(im.src)abreZoom(im.src)})});
 q("#cp").onclick=()=>{q("#msg").select();document.execCommand("copy");q("#cp").textContent="Copiada"};mostraFotos()}
 /* ---------- Modo apresentação: preços e fotos ---------- */
 const periodos=()=>[...W.map(s=>s.nome),...E.p.filter(p=>!W.some(s=>s.nome==p))];

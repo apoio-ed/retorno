@@ -691,14 +691,14 @@ function apresentarReuniao(r,tarefas,respostas,usuarios,anexos){
   if(naoResp.length)fr.push('Ainda sem resposta: <b>'+esc(naoResp.map(u=>pnome(u.nome)).join(", "))+'</b>.');
   S0.push({html:'<h1>Panorama da semana</h1>'+apK([[tot.ok,"resolvidas","f"],[tot.par,"parciais / em andamento","o"],[tot.no,"pendentes","n"],[respondeu+"/"+us.length,"pessoas responderam",""]])+apP(fr)});
   const chip=x=>'<span class="apc '+x.k+'">'+x.l+'</span>';
-  const ln=(s,w)=>Math.max(1,Math.ceil(String(s||"").length/w)),pagina=(arr,custo,orc)=>{const r=[];let cur=[],u=0;arr.forEach(x=>{const c=custo(x);if(cur.length&&u+c>orc){r.push(cur);cur=[];u=0}cur.push(x);u+=c});if(cur.length)r.push(cur);return r};
-  GS.forEach(g=>{const parts=pagina(g.linhas,x=>Math.max(ln(x.a,46),ln(x.obs,52))+0.6,15);parts.forEach((p,pi)=>{
+  const ln=(s,w)=>Math.max(1,Math.ceil(String(s||"").length/w)),pagina=(arr,custo,orc)=>{const tot=arr.reduce((s,x)=>s+custo(x),0),n=Math.max(1,Math.ceil(tot/orc)),alvo=tot/n*1.12,r=[];let cur=[],u=0;arr.forEach(x=>{const c=custo(x);if(cur.length&&u+c>alvo&&r.length<n-1){r.push(cur);cur=[];u=0}cur.push(x);u+=c});if(cur.length)r.push(cur);return r};
+  GS.forEach(g=>{const parts=pagina(g.linhas,x=>Math.max(ln(x.a,60),ln(x.obs,70))+0.7,21);parts.forEach((p,pi)=>{
     const rows=p.map((x,i)=>{const ant=i&&p[i-1].t===x.t;let span=1;if(!ant)while(p[i+span]&&p[i+span].t===x.t)span++;
       return '<tr>'+(ant?'':'<td rowspan="'+span+'"><b>'+esc(x.t)+'</b></td>')+'<td>'+esc(x.a)+'</td><td>'+chip(x)+'</td><td>'+esc(x.obs)+'</td></tr>'});
     S0.push({html:'<h1>'+esc(g.g)+(parts.length>1?' <small>('+(pi+1)+'/'+parts.length+')</small>':'')+'</h1><div class="apcmp">'+apTab(["Tarefa","Ação","Situação","Observação"],rows,["25%","30%","12%","33%"])+'</div>'})})});
   const pp={};R0.filter(x=>x.status==="Não feito"||x.status==="Outro").forEach(x=>{(pp[pnome(x.nome)]=pp[pnome(x.nome)]||[]).push(x)});
   const pes=Object.entries(pp).sort((a,b)=>b[1].length-a[1].length).map(([nm,xs])=>({nm,xs,c:1.6+xs.reduce((s,x)=>s+ln((String(x.tarefa||"").replace(/^\d+\.\s*/,""))+": "+x.acao+(x.motivo?" – "+x.motivo:""),95),0)}));
-  pagina(pes,x=>x.c,15).forEach((p,pi,all)=>S0.push({html:'<h1>Pontos de atenção'+(all.length>1?' <small>('+(pi+1)+'/'+all.length+')</small>':'')+'</h1><div class="apcmp">'+p.map(x=>'<div class="appe"><b>'+esc(x.nm)+'</b> <span class="apc o">'+x.xs.length+' ponto(s)</span><ul>'+x.xs.map(y=>'<li>'+esc(String(y.tarefa||"").replace(/^\d+\.\s*/,""))+': '+esc(y.acao)+' <i>('+(y.status==="Outro"?"em andamento":"não feito")+(y.motivo&&String(y.motivo).trim()!=="."?" – "+esc(y.motivo):"")+')</i></li>').join("")+'</ul></div>').join("")+'</div>'}));
+  pagina(pes,x=>x.c,19).forEach((p,pi,all)=>S0.push({html:'<h1>Pontos de atenção'+(all.length>1?' <small>('+(pi+1)+'/'+all.length+')</small>':'')+'</h1><div class="apcmp">'+p.map(x=>'<div class="appe"><b>'+esc(x.nm)+'</b> <span class="apc o">'+x.xs.length+' ponto(s)</span><ul>'+x.xs.map(y=>'<li>'+esc(String(y.tarefa||"").replace(/^\d+\.\s*/,""))+': '+esc(y.acao)+' <i>('+(y.status==="Outro"?"em andamento":"não feito")+(y.motivo&&String(y.motivo).trim()!=="."?" – "+esc(y.motivo):"")+')</i></li>').join("")+'</ul></div>').join("")+'</div>'}));
   const an=(anexos||[]),dest=[];
   dest.push('<b>'+tot.no+'</b> ação(ões) pendente(s) e <b>'+tot.par+'</b> em andamento ou parcial(is).');
   if(an.length)dest.push('<b>'+an.length+'</b> anexo(s) recebido(s) nesta rodada.');

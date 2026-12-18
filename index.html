@@ -546,6 +546,8 @@ function histor(){
   $("#hs").onchange=e=>ir(e.target.value);$("#hp").onclick=()=>ir(ids[ix+1]);$("#hn").onclick=()=>ir(ids[ix-1]);
   $("#hb").innerHTML=HS==="geral"?visaoGeral(rs):rodadaHTML(rs.find(r=>r.id===HS));
   $("#hb").querySelectorAll("[data-go]").forEach(el=>el.onclick=()=>ir(el.dataset.go));
+  $("#hb").querySelectorAll("[data-rs]").forEach(el=>el.onclick=()=>{const nx=el.nextElementSibling,aberto=nx&&nx.classList.contains("rsm");document.querySelectorAll("#hb .rsm").forEach(z=>z.remove());if(aberto)return;
+    const r=rs.find(x=>x.id===el.dataset.rs);el.insertAdjacentHTML("afterend",resumoRodada(r));el.nextElementSibling.querySelector("[data-go2]").onclick=()=>ir(r.id)});
   $("#hb").querySelectorAll("[data-ds]").forEach(el=>el.onclick=()=>abrirAssunto(el.dataset.ds));
   $("#hb").querySelectorAll("[data-kpi]").forEach(el=>el.onclick=()=>abrirKpi(el.dataset.kpi));
   document.querySelectorAll("[data-ata]").forEach(b=>b.onclick=()=>baixarAta(rs.find(r=>r.id===b.dataset.ata).ata,acharAnterior(rs,b.dataset.ata),rs.find(r=>r.id===b.dataset.ata).pautas));
@@ -590,12 +592,20 @@ function abrirKpi(k){
     const rep=Object.values(m).filter(o=>Object.keys(o.r).length>=2).sort((a,b)=>Object.keys(b.r).length-Object.keys(a.r).length);
     lado("Assuntos que se repetem sem resolver",rep.map(o=>`<div class="al clk" data-ds="${esc(o.kk)}"><b>${esc(o.t)}</b> <span class="p g">${esc(o.g)}</span><div class="sub">Em aberto em ${Object.keys(o.r).length} reuniões: ${esc(Object.keys(o.r).sort().map(id=>dcurta(rs.find(r=>r.id===id))).join(", "))}</div></div>`).join("")||'<div class="empty">Nenhum.</div>')}}
 function pctDe(r){const c={f:0,t:0};(r.respostas||[]).forEach(x=>{if(x.status==="Sugestão")return;c.t++;if(x.status==="Feito")c.f++});return c}
+function resumoRodada(r){
+  const rs=(r.respostas||[]).filter(x=>x.status!=="Sugestão"),c={Feito:0,"Não feito":0,Outro:0};rs.forEach(x=>{if(c[x.status]!=null)c[x.status]++});
+  const pes=[...new Set(rs.map(x=>pnome(x.nome)))],pend=rs.filter(x=>x.status==="Não feito"||x.status==="Outro"),por={};pend.forEach(x=>{(por[pnome(x.nome)]=por[pnome(x.nome)]||[]).push(x)});
+  const pl=Object.entries(por).sort((a,b)=>b[1].length-a[1].length);
+  return `<div class="rsm card" style="margin:4px 0 10px;padding:12px 14px"><div><b>${esc(r.data||dcurta(r))}</b> · <span class="p f">${c.Feito} feitas</span> <span class="p n">${c["Não feito"]} não feitas</span> <span class="p o">${c.Outro} outras</span></div>
+  <div class="sub" style="margin:6px 0">${pes.length} pessoa(s) responderam: ${esc(pes.join(", ")||"—")} · ${(r.pautas||[]).length} pauta(s) · ${(r.anexos||[]).length} anexo(s)</div>
+  ${pl.length?`<div style="margin-top:6px"><b>Pendências</b>`+pl.slice(0,5).map(([n,xs])=>`<div class="sub" style="margin:3px 0"><b>${esc(n)}</b> (${xs.length}): ${esc(xs.slice(0,2).map(x=>String(x.tarefa).replace(/^\d+\.\s*/,"")).join("; "))}${xs.length>2?" e mais "+(xs.length-2):""}</div>`).join("")+(pl.length>5?`<div class="sub">e mais ${pl.length-5} pessoa(s)</div>`:"")+`</div>`:'<div class="sub">Sem pendências. 🎉</div>'}
+  <div style="margin-top:8px"><button class="btn ghost" data-go2="${esc(r.id)}">Abrir a reunião completa →</button></div></div>`}
 function visaoGeral(rs){
   const com=rs.filter(r=>(r.respostas||[]).length).slice().sort((a,b)=>a.id<b.id?-1:1);
   if(!com.length)return'<div class="empty">Ainda não há respostas registradas para gerar a visão geral.</div>';
   const pend=x=>x.status==="Não feito"||x.status==="Outro";
   /* tendência */
-  const tr=com.slice(-10).map(r=>{const c=pctDe(r),p=c.t?Math.round(c.f/c.t*100):0;return`<div class="tr" data-go="${esc(r.id)}" title="Abrir a reunião"><span class="d">${esc(dcurta(r))}</span><div class="bb"><i style="width:${p}%"></i></div><span class="tx"><b>${p}%</b> · ${c.f} de ${c.t} ações feitas</span></div>`}).join("");
+  const tr=com.slice(-10).map(r=>{const c=pctDe(r),p=c.t?Math.round(c.f/c.t*100):0;return`<div class="tr" data-rs="${esc(r.id)}" title="Ver o resumo do dia"><span class="d">${esc(dcurta(r))}</span><div class="bb"><i style="width:${p}%"></i></div><span class="tx"><b>${p}%</b> · ${c.f} de ${c.t} ações feitas</span></div>`}).join("");
   /* pendências por assunto */
   const m={};com.forEach(r=>(r.respostas||[]).forEach(x=>{if(x.status==="Sugestão")return;const k=tkey(x),o=m[k]=m[k]||{g:x.grupo,t:String(x.tarefa).replace(/^\d+\.\s*/,""),rounds:{},tot:{}};o.tot[r.id]=1;if(pend(x))(o.rounds[r.id]=o.rounds[r.id]||[]).push(x)}));
   const rep=Object.values(m).map(o=>({...o,n:Object.keys(o.rounds).length,de:Object.keys(o.tot).length})).filter(o=>o.n>=2).sort((a,b)=>b.n-a.n);
@@ -607,7 +617,7 @@ function visaoGeral(rs){
   const sem=rs.filter(r=>r.status!=="ativa"&&!(r.respostas||[]).length);
   const card=(cls,t,body)=>`<div class="al ${cls}"><b>${t}</b>${body}</div>`;
   return`<div class="kp"><div class="k"><b>${rs.length}</b><span>reuniões registradas</span></div><div class="k f clk" data-kpi="feito"><b>${pctDe(ult).t?Math.round(pctDe(ult).f/pctDe(ult).t*100):0}%</b><span>feito no último retorno (${esc(dcurta(ult))})</span></div><div class="k n clk" data-kpi="pend"><b>${pu.length}</b><span>pendências abertas no último retorno</span></div><div class="k o clk" data-kpi="rep"><b>${rep.length}</b><span>assuntos que se repetem sem resolver</span></div></div>
-  <h2>Andamento por reunião</h2><div class="card">${tr}<div class="sub" style="margin-top:8px">Cada linha é uma reunião: a barra mostra quantas das ações cobradas foram marcadas como Feito (ex.: 25 de 38 = 66%). Clique numa linha para abrir a reunião.</div></div>
+  <h2>Andamento por reunião</h2><div class="card">${tr}<div class="sub" style="margin-top:8px">Cada linha é uma reunião: a barra mostra quantas das ações cobradas foram marcadas como Feito (ex.: 25 de 38 = 66%). Clique numa linha para ver o resumo do dia; para ver a reunião completa, escolha o dia no filtro.</div></div>
   <h2>⚠ Assuntos que se repetem sem resolver (${rep.length})</h2>`+
   (rep.length?rep.map(o=>{const ult2=Object.keys(o.rounds).sort().pop(),ex=o.rounds[ult2][0],ds=Object.keys(o.rounds).sort().map(id=>dcurta(rs.find(r=>r.id===id))).join(", ");
     return card("clk\" data-ds=\""+esc(tkey({grupo:o.g,tarefa:o.t})),esc(o.t)+` <span class="p g">${esc(o.g)}</span>`,`<div class="sub">Em aberto em ${o.n} de ${o.de} retornos (${esc(ds)})</div>`+(ex.motivo?`<div class="m">💬 ${esc(ex.nome)}: ${esc(ex.motivo)}</div>`:`<div class="m">${esc(ex.acao)}</div>`))}).join(""):'<div class="empty">Nenhum assunto ficou em aberto em mais de uma reunião.</div>')+

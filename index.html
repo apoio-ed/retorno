@@ -192,6 +192,28 @@ body.comside #app{max-width:none;margin:0;padding:16px 28px 48px}body.comside #a
 #fc tr:nth-child(even){background:#f4f4f4}
 #fc .th small{display:block;font-size:11px;color:#333;text-align:center}
 #fc .th small{display:block;font-size:11px;color:#333;text-align:center}
+#apz{position:fixed;inset:0;z-index:99999;background:#111;display:flex;align-items:center;justify-content:center;overflow:hidden;font-family:"Segoe UI",system-ui,Arial,sans-serif;color:#222}
+#apz *{box-sizing:border-box}
+#apz .apst{width:1280px;height:720px;flex:none;background:#fff;display:flex;flex-direction:column;transform-origin:center center}
+#apz .aphd{height:62px;flex:none;background:#d9232d;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 40px;font-size:21px;border-bottom:6px solid #ffc928}
+#apz .apbd{flex:1;padding:24px 48px 8px;overflow:hidden;font-size:24px;min-height:0}
+#apz .apft{height:52px;flex:none;display:flex;align-items:center;justify-content:center;gap:16px;background:#f5f5f5;border-top:1px solid #ddd}
+#apz .apb{background:#fff;border:1px solid #ccc;border-radius:6px;width:46px;height:34px;font-size:20px;cursor:pointer;color:#333}
+#apz .apd{display:flex;gap:6px}#apz .apd i{width:9px;height:9px;border-radius:50%;background:#ccc}#apz .apd i.on{background:#d9232d}
+#apz h1{font-size:38px;font-weight:600;margin:0 0 14px;color:#222}#apz h1 small{font-size:22px;color:#888;font-weight:400}
+#apz .apcv{height:100%;display:flex;flex-direction:column;justify-content:center;padding-bottom:30px}#apz .apl1{font-size:64px;font-weight:700;color:#d9232d}#apz .apl2{font-size:38px;margin-top:10px}#apz .apl3{font-size:26px;color:#666;margin-top:8px}
+#apz .ak{display:flex;gap:18px;margin:4px 0 18px}#apz .ak>div{flex:1;background:#f5f5f5;border-radius:10px;padding:12px 20px;border-left:8px solid #bbb;font-size:19px;color:#444}#apz .ak b{display:block;font-size:50px;color:#222;line-height:1.1}
+#apz .ak .f{border-color:#2e9e5b;background:#e7f6ec}#apz .ak .n{border-color:#d3202f;background:#fde3e5}#apz .ak .o{border-color:#e0a800;background:#fff6d6}
+#apz .apl{margin:0;padding-left:28px;font-size:25px;line-height:1.45}#apz .apl li{margin-bottom:8px}
+#apz .apnt{font-size:19px;color:#555;margin:10px 0}
+#apz table.apt{width:100%;border-collapse:collapse;font-size:19px;table-layout:fixed}#apz .apt th{background:#f0f0f0;text-align:left;padding:8px 10px;border-bottom:3px solid #d9232d;font-size:15px;text-transform:uppercase;color:#555}
+#apz .apt td{padding:8px 10px;border-bottom:1px solid #ddd;vertical-align:top;overflow-wrap:anywhere}#apz .apt td.g{background:#c5e0b4}#apz .apt td.o{background:#f4b183}#apz .apt td.y{background:#ffe699}#apz .apt td.r{background:#ff7c80}
+#apz .apc{display:inline-block;padding:2px 12px;border-radius:12px;font-size:17px;font-weight:600;white-space:nowrap}
+#apz .apc.ok,#apz .apc.f{background:#e7f6ec;color:#1d7a43}#apz .apc.par,#apz .apc.y{background:#fff3b8;color:#7a5d00}#apz .apc.no,#apz .apc.n{background:#fde3e5;color:#b3131f}#apz .apc.o{background:#fde3c8;color:#8a4b00}
+#apz .apr{display:grid;grid-template-columns:430px 1fr 100px;gap:4px 12px;align-items:center;margin:7px 0;font-size:20px}#apz .apr .t{height:20px;background:#f2f2f2;border-radius:4px;position:relative}#apz .apr .t i{position:absolute;left:0;top:0;bottom:0;border-radius:4px}#apz .apr b{text-align:right}#apz .apr em{grid-column:2/4;font-style:normal;font-size:16px;color:#666}
+#apz .aps{display:flex;gap:10px;align-items:center;margin:9px 0;font-size:21px;flex-wrap:wrap}#apz .aps>b{width:130px}
+#apz .apfs{display:flex;gap:16px;height:470px}#apz .apfs figure{margin:0;flex:1;min-width:0;display:flex;flex-direction:column}#apz .apfs img{flex:1;min-height:0;object-fit:contain;background:#f5f5f5;border-radius:8px;width:100%}#apz .apfs figcaption{font-size:19px;padding-top:6px}
+#fc .fbarra{display:flex;gap:8px;align-items:center;margin:0 0 12px;flex-wrap:wrap}#fc td.rl{background:#f8c4c4;color:#222}#fc .bt.ap{background:#fff;color:#d9232d;border:1px solid #d9232d}
 #fc details.it[open]{max-height:220px;overflow:auto}#fc details.it summary{position:sticky;top:-6px;background:#fff;padding:2px 0}#fc .ler{border:1px solid var(--pr);color:var(--pr);background:#fff;border-radius:5px;padding:4px 10px;margin-top:6px;cursor:pointer}#fc .cards{align-items:start}#fc .imp{display:inline-block;margin:16px 0 0;background:none;color:#666;border:0;padding:0;font-weight:400;font-size:12px;text-decoration:underline;cursor:pointer}#fc details.it{border:1px solid var(--bd);border-radius:6px;padding:6px 8px;font-size:12px;background:#fff;margin:0}#fc details.it summary{cursor:pointer;font-weight:600}#fc details.it label{display:block;padding:2px 0}
 #fc .rk{display:flex;gap:8px;align-items:center;font-size:12px;padding:2px 0}#fc .rk span{width:300px;flex:none}#fc .rk i{height:12px;background:#2a78d6;border-radius:0 4px 4px 0}
 @media(max-width:760px){#fc .ln{grid-template-columns:110px 1fr}#fc .rk span{width:140px}}</style></head><body><div class="w" id="app"></div>
@@ -290,7 +312,7 @@ function desenhar(){
   $("#view").innerHTML=verComo+`<div class="card"><b>Responsável: ${esc(PRE?"("+VG+")":S.user.nome)}</b> <span class="p g">${esc(PRE?VG:S.user.grupo)}</span>
    <div class="sub" style="margin-top:6px">Marque cada ação como Feito, Não feito ou Outro, explique o motivo quando precisar e clique em Enviar no final. Você pode voltar depois e editar.</div>
    <b style="display:block;margin-top:10px">Lojas / seções</b><input type="text" id="lojas" placeholder="Ex.: lojas 14, 15, 18" value="${esc(me.lojas)}"></div>
-   <div class="bar0"><i id="pb"></i></div><div class="sub" id="pt"></div><div style="height:10px"></div><div id="tp"></div>
+   <div class="fbarra"><i id="pb"></i></div><div class="sub" id="pt"></div><div style="height:10px"></div><div id="tp"></div>
    <button class="send" id="sd">Enviar respostas</button><div class="ss" id="ss"></div>`;
   $("#lojas").oninput=e=>{me.lojas=e.target.value;salvaRascunho()};
   if($("#vg"))$("#vg").onchange=e=>{VG=e.target.value;viewResponder()};
@@ -316,7 +338,7 @@ function cartoes(){
     if(t.txt)return`<div class="act"><div class="lb">${esc(a)}</div><textarea rows="4" data-id="${id}" data-txt="1" placeholder="Escreva sua sugestão (opcional)">${esc(r.t||"")}</textarea></div>`;
     return`<div class="act"><div class="lb">${esc(a)}</div><div class="seg" data-id="${id}">`+["f","n","o"].map(k=>`<button class="${k}${r.s===k?" on":""}" data-k="${k}">${LBL[k]}</button>`).join("")+`</div>`+
      (r.s==="n"||r.s==="o"?`<textarea rows="2" data-id="${id}" placeholder="${r.s==="o"?"Explique (obrigatório): o que aconteceu / qual a causa":"Por quê? (opcional)"}">${esc(r.t||"")}</textarea>`:"")+`</div>`}).join("")+
-   (t.an?`<div class="fl"><b>Anexos</b> ${t.req?'<span class="tag">esperado</span>':""}<div class="mu">${esc(t.an)} (até ${MAXMB} MB por arquivo)</div>`+
+   (anexoDe(t)?`<div class="fl"><b>Anexos</b> ${t.req?'<span class="tag">esperado</span>':""}<div class="mu">${esc(anexoDe(t))} (até ${MAXMB} MB por arquivo)</div>`+
     old.filter(f=>f.tarefa===t.n+". "+t.t).map(f=>`<div>📎 <a href="${esc(f.link)}" target="_blank" rel="noopener">${esc(f.arquivo)}</a> <span class="mu">(já enviado)</span></div>`).join("")+
     (files[t.n]||[]).map((f,k)=>`<div>📎 ${esc(f.name)} <a href="#" data-rm="${t.n}:${k}">remover</a></div>`).join("")+
     `<label class="up">+ Adicionar arquivo<input type="file" multiple hidden data-t="${t.n}"></label></div>`:"")+`</div>`).join("");
@@ -432,7 +454,7 @@ function painel(){
   const tot=c["Feito"]+c["Não feito"]+c["Outro"];
   const us=D.usuarios.filter(u=>G==="Todos"||u.grupo===G),nomes=new Set(sel.filter(x=>!CH(x)).map(x=>N(x.nome)));
   const respondeu=us.filter(u=>nomes.has(N(u.nome))).length;
-  const kp=`<div class="row" style="margin-top:12px"><div></div><div>${r.ata?'<button class="btn ghost" id="ata">📄 Ata do dia (PDF)</button> ':""}<button class="btn ghost" id="atr">✅ Ata resolutiva (PDF)</button> <button class="btn" id="rf">Atualizar</button></div></div>
+  const kp=`<div class="row" style="margin-top:12px"><div></div><div>${r.ata?'<button class="btn ghost" id="ata">📄 Ata do dia (PDF)</button> ':""}<button class="btn ghost" id="apr">▶ Modo apresentação</button> <button class="btn ghost" id="atr">✅ Ata resolutiva (PDF)</button> <button class="btn" id="rf">Atualizar</button></div></div>
   <div class="kp"><div class="k"><b>${respondeu}/${us.length}</b><span>pessoas responderam</span></div>
   <div class="k f"><b>${c["Feito"]}</b><span>ações feitas${tot?" ("+Math.round(c["Feito"]/tot*100)+"%)":""}</span></div>
   <div class="k n"><b>${c["Não feito"]}</b><span>não feitas</span></div><div class="k o"><b>${c["Outro"]}</b><span>outras situações</span></div></div>
@@ -476,7 +498,7 @@ function painel(){
     b.disabled=true;b.textContent="…";
     try{await api("marcar",{itens,desfazer:des});const n=await api("painel");if(n.usuarios)n.usuarios=n.usuarios.filter(u=>u.grupo!=="Teste");D=n;painel()}
     catch(er){b.disabled=false;b.textContent="erro";alert("Não foi possível registrar: "+netErr(er))}};
-  $("#rf").onclick=()=>abrir();if($("#ata"))$("#ata").onclick=async()=>{let rp=null;try{const h=await api("historico");rp=acharAnterior(h.rodadas,r.id)}catch(e){}baixarAta(r.ata,rp,D.tarefas)};$("#atr").onclick=()=>baixarResolutiva({data:r.data,prazo:r.prazo,pautas:D.tarefas,respostas:R0,anexos:D.anexos},D.usuarios);
+  $("#rf").onclick=()=>abrir();if($("#ata"))$("#ata").onclick=async()=>{let rp=null;try{const h=await api("historico");rp=acharAnterior(h.rodadas,r.id)}catch(e){}baixarAta(r.ata,rp,D.tarefas)};$("#atr").onclick=()=>baixarResolutiva({data:r.data,prazo:r.prazo,pautas:D.tarefas,respostas:R0,anexos:D.anexos},D.usuarios);$("#apr").onclick=()=>apresentarReuniao(r,D.tarefas,D.respostas,D.usuarios,D.anexos);
   document.querySelectorAll("#gt button").forEach(b=>b.onclick=()=>{G=b.dataset.g;painel()})}
 
 function respHTML(r){
@@ -502,7 +524,8 @@ function histor(){
   $("#hb").querySelectorAll("[data-ds]").forEach(el=>el.onclick=()=>abrirAssunto(el.dataset.ds));
   $("#hb").querySelectorAll("[data-kpi]").forEach(el=>el.onclick=()=>abrirKpi(el.dataset.kpi));
   document.querySelectorAll("[data-ata]").forEach(b=>b.onclick=()=>baixarAta(rs.find(r=>r.id===b.dataset.ata).ata,acharAnterior(rs,b.dataset.ata),rs.find(r=>r.id===b.dataset.ata).pautas));
-  document.querySelectorAll("[data-atr]").forEach(b=>b.onclick=()=>baixarResolutiva(rs.find(r=>r.id===b.dataset.atr),HJ.usuarios))}
+  document.querySelectorAll("[data-atr]").forEach(b=>b.onclick=()=>baixarResolutiva(rs.find(r=>r.id===b.dataset.atr),HJ.usuarios));
+  document.querySelectorAll("[data-apr]").forEach(b=>b.onclick=()=>{const x=rs.find(r=>r.id===b.dataset.apr);apresentarReuniao(x,x.pautas||[],x.respostas||[],HJ.usuarios,x.anexos||[])})}
 
 const clS=s=>s==="Feito"?"f":s==="Não feito"?"n":"o";
 function lado(titulo,html){
@@ -573,7 +596,7 @@ function rodadaHTML(r){
   const T=numerar(r.pautas||[]),gp=[...new Set(T.map(t=>t.g))],c=pctDe(r),an=r.anexos||[];
   return`<div class="card"><div class="row"><div><h3>${esc(r.titulo||r.id)}</h3><div class="sub">Reunião de ${esc(r.data)}${r.prazo?" · prazo "+esc(r.prazo):""}</div></div><span class="p ${r.status==="ativa"?"f":"g"}">${r.status==="ativa"?"Ativa":"Arquivada"}</span></div>
   ${S.user.papel!=="admin"?"":`<div class="sub" style="margin-top:8px">${c.t?`${c.f} de ${c.t} ações feitas (${Math.round(c.f/c.t*100)}%) · ${esc(String((r.resumo&&r.resumo.pessoas)||new Set((r.respostas||[]).map(x=>N(x.nome))).size))} pessoa(s) responderam`:"Sem respostas registradas neste site."}</div>`}
-  <div class="row" style="margin-top:10px"><div></div><div>${r.ata?`<button class="btn ghost" data-ata="${esc(r.id)}">📄 Ata do dia (PDF)</button> `:""}${(r.respostas||[]).length?`<button class="btn ghost" data-atr="${esc(r.id)}">✅ Ata resolutiva (PDF)</button>`:""}</div></div></div>
+  <div class="row" style="margin-top:10px"><div></div><div>${r.ata?`<button class="btn ghost" data-ata="${esc(r.id)}">📄 Ata do dia (PDF)</button> `:""}${(r.respostas||[]).length?`<button class="btn ghost" data-apr="${esc(r.id)}">▶ Modo apresentação</button> <button class="btn ghost" data-atr="${esc(r.id)}">✅ Ata resolutiva (PDF)</button>`:""}</div></div></div>
   ${r.ata?`<h2>Ata</h2><div class="card">${ataHTML(r.ata)}</div>`:""}
   ${T.length?`<h2>Pautas (${T.length})</h2>`+gp.map(g=>`<div class="card"><b>${esc(g)}</b>`+T.filter(t=>t.g===g).map(t=>`<div style="margin:8px 0 0 4px">${t.n}. ${esc(t.t)}<ul style="margin:2px 0 0;padding-left:18px">${t.ax.map(a=>`<li class="sub">${esc(a)}</li>`).join("")}</ul></div>`).join("")+`</div>`).join(""):""}
   ${an.length?`<h2>Anexos (${an.length})</h2><div class="card">${an.map(f=>`<div style="margin:4px 0">📎 <a href="${esc(f.link)}" target="_blank" rel="noopener">${esc(f.arquivo)}</a> <span class="sub">· ${esc(f.nome)} · ${esc(String(f.tarefa||"").replace(/^\d+\.\s*/,""))}</span></div>`).join("")}</div>`:""}
@@ -586,9 +609,78 @@ setInterval(async()=>{if(S.view!=="painel"||!S.user||document.hidden||!$("#rf")|
 if(S.token&&S.user)iniciar();
 else if(cred.ler()){$("#app").innerHTML='<div class="empty">Entrando…</div>';reentrar().then(ok=>{if(ok){S.view="responder";iniciar()}else telaLogin("")})}
 else telaLogin("");
+/* ---------- Modo apresentação ---------- */
+const apcut=(s,n)=>{s=String(s||"").replace(/\s+/g," ").trim();return s.length>n?s.slice(0,n-1)+"…":s};
+const apK=a=>'<div class="ak">'+a.map(([n,t,c])=>'<div class="'+(c||"")+'"><b>'+n+'</b>'+esc(t)+'</div>').join("")+'</div>';
+const apP=a=>'<ul class="apl">'+a.map(x=>'<li>'+x+'</li>').join("")+'</ul>';
+const apCv=(a,b,c)=>({html:'<div class="apcv"><div class="apl1">'+esc(a)+'</div><div class="apl2">'+esc(b)+'</div><div class="apl3">'+esc(c||"")+'</div></div>'});
+function apresentar(titulo,slides){
+  if(document.getElementById("apz")||!slides.length)return;
+  let i=0,fs=false;const o=document.createElement("div");o.id="apz";
+  o.innerHTML='<div class="apst"><div class="aphd"><b>'+esc(titulo)+'</b><span class="apn"></span></div><div class="apbd"></div><div class="apft"><button class="apb" data-k="-1" aria-label="Anterior">‹</button><span class="apd"></span><button class="apb" data-k="1" aria-label="Próximo">›</button><button class="apb" data-k="x" aria-label="Sair">✕</button></div></div>';
+  document.body.appendChild(o);
+  const st=o.querySelector(".apst"),bd=o.querySelector(".apbd"),nn=o.querySelector(".apn"),dd=o.querySelector(".apd");
+  const ajusta=()=>{st.style.transform="scale("+Math.min(innerWidth/1280,innerHeight/720)+")"};
+  const mostra=()=>{bd.innerHTML=slides[i].html;nn.textContent=(i+1)+" / "+slides.length;dd.innerHTML=slides.map((s,k)=>'<i class="'+(k==i?"on":"")+'"></i>').join("");if(slides[i].pos)slides[i].pos(bd)};
+  const fecha=()=>{removeEventListener("resize",ajusta);document.removeEventListener("keydown",kd,true);document.removeEventListener("fullscreenchange",fc);o.remove();if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})};
+  const vai=k=>{if(k==="x")return fecha();i=Math.max(0,Math.min(slides.length-1,i+Number(k)));mostra()};
+  const kd=e=>{const m={ArrowRight:1,PageDown:1," ":1,Enter:1,ArrowLeft:-1,PageUp:-1,Backspace:-1};
+    if(e.key==="Escape"){e.preventDefault();fecha()}
+    else if(e.key in m){e.preventDefault();vai(m[e.key])}
+    else if(e.key==="Home"){i=0;mostra()}else if(e.key==="End"){i=slides.length-1;mostra()}
+    else if(e.key==="f"||e.key==="F"){document.fullscreenElement?document.exitFullscreen():(o.requestFullscreen&&o.requestFullscreen().catch(()=>{}))}};
+  const fc=()=>{if(fs&&!document.fullscreenElement)fecha()};
+  o.onclick=e=>{const b=e.target.closest(".apb");if(b){b.blur();vai(b.dataset.k)}};
+  addEventListener("resize",ajusta);document.addEventListener("keydown",kd,true);document.addEventListener("fullscreenchange",fc);
+  ajusta();mostra();
+  if(o.requestFullscreen)o.requestFullscreen().then(()=>{fs=true}).catch(()=>{})}
+function apTab(cab,linhas,larg){return'<table class="apt"><tr>'+cab.map((c,i)=>'<th'+(larg&&larg[i]?' style="width:'+larg[i]+'"':"")+'>'+esc(c)+'</th>').join("")+'</tr>'+linhas.join("")+'</table>'}
+const apPart=(a,n)=>{const r=[];for(let i=0;i<a.length;i+=n)r.push(a.slice(i,i+n));return r};
+
+/* Reunião semanal: resumo da semana, respostas e destaques */
+function apresentarReuniao(r,tarefas,respostas,usuarios,anexos){
+  const T=numerar(tarefas),us=(usuarios||[]).filter(u=>u.grupo!=="Teste"),K={"Feito":"F","Não feito":"N","Outro":"O"};
+  const R0=(respostas||[]).filter(x=>x.status!=="Sugestão"&&tarefas.some(t=>t.g===x.grupo&&(t.txt||(t.ax||[]).indexOf(x.acao)>=0)));
+  const tot={ok:0,par:0,no:0},GS=[];
+  [...new Set(T.map(t=>t.g))].forEach(g=>{const ts=T.filter(t=>t.g===g&&!t.txt);if(!ts.length)return;
+    let ps=us.filter(u=>u.grupo===g).map(u=>pnome(u.nome));if(!ps.length)ps=[...new Set(R0.filter(x=>x.grupo===g).map(x=>pnome(x.nome)))];if(!ps.length)ps=["—"];
+    const linhas=[];
+    ts.forEach(t=>{const lab=t.n+". "+t.t;t.ax.forEach(a=>{
+      const rs=R0.filter(x=>x.grupo===g&&x.tarefa===lab&&x.acao===a),st=ps.map(p=>{const x=rs.find(y=>pnome(y.nome)===p);return x?K[x.status]||"O":"X"});
+      let k,l;if(st.every(v=>v==="F")){k="ok";l="Resolvido"}else if(st.some(v=>v==="F")){k="par";l="Parcial"}else if(st.every(v=>v==="N"||v==="X")){k="no";l="Pendente"}else{k="par";l="Em andamento"}
+      tot[k]++;
+      const obs=rs.filter(x=>x.motivo&&String(x.motivo).trim()&&String(x.motivo).trim()!==".").map(x=>(ps.length>1?pnome(x.nome)+": ":"")+x.motivo).join(" · ");
+      linhas.push({t:t.t,a,k,l,obs})})});
+    GS.push({g,linhas})});
+  const n=tot.ok+tot.par+tot.no,pct=n?Math.round(tot.ok/n*100):0;
+  const nomes=new Set(R0.map(x=>N(x.nome))),naoResp=us.filter(u=>!nomes.has(N(u.nome))),respondeu=us.length-naoResp.length;
+  const S0=[apCv("Retorno da Reunião",r.data||r.titulo||"",r.prazo?"Retorno até "+r.prazo:"")];
+  if(!R0.length){S0.push({html:'<h1>Panorama da semana</h1>'+apP(["Ainda não há respostas registradas nesta reunião.","Quem ainda não respondeu: <b>"+esc(naoResp.map(u=>pnome(u.nome)).join(", ")||"—")+"</b>"])});
+    return apresentar("Retorno da Reunião · "+(r.data||""),S0)}
+  const pior=GS.map(g=>({g:g.g,no:g.linhas.filter(x=>x.k==="no").length,par:g.linhas.filter(x=>x.k==="par").length})).sort((a,b)=>b.no-a.no||b.par-a.par)[0];
+  const emDia=GS.filter(g=>g.linhas.length&&g.linhas.every(x=>x.k==="ok")).map(g=>g.g);
+  const fr=['<b>'+pct+'%</b> das ações estão resolvidas ('+tot.ok+' de '+n+').'];
+  if(pior&&(pior.no||pior.par))fr.push('Maior pendência: <b>'+esc(pior.g)+'</b> ('+(pior.no?pior.no+' sem retorno':'')+(pior.no&&pior.par?' e ':'')+(pior.par?pior.par+' em andamento/parcial':'')+').');
+  if(emDia.length)fr.push('Em dia: <b>'+esc(emDia.join(", "))+'</b>.');
+  if(naoResp.length)fr.push('Ainda sem resposta: <b>'+esc(naoResp.map(u=>pnome(u.nome)).join(", "))+'</b>.');
+  S0.push({html:'<h1>Panorama da semana</h1>'+apK([[tot.ok,"resolvidas","f"],[tot.par,"parciais / em andamento","o"],[tot.no,"pendentes","n"],[respondeu+"/"+us.length,"pessoas responderam",""]])+apP(fr)});
+  const chip=x=>'<span class="apc '+x.k+'">'+x.l+'</span>';
+  GS.forEach(g=>{const parts=apPart(g.linhas,5);parts.forEach((p,pi)=>{
+    S0.push({html:'<h1>'+esc(g.g)+(parts.length>1?' <small>('+(pi+1)+'/'+parts.length+')</small>':'')+'</h1>'+apTab(["Tarefa","Ação","Situação","Observação"],p.map(x=>'<tr><td><b>'+esc(apcut(x.t,60))+'</b></td><td>'+esc(apcut(x.a,70))+'</td><td>'+chip(x)+'</td><td>'+esc(apcut(x.obs,110))+'</td></tr>'),["24%","30%","14%","32%"])})})});
+  const pend=R0.filter(x=>x.status==="Não feito"||x.status==="Outro").map(x=>'<b>'+esc(pnome(x.nome))+'</b> · '+esc(apcut(String(x.tarefa||"").replace(/^\d+\.\s*/,""),50))+': '+esc(apcut(x.acao,70))+' <i>('+(x.status==="Outro"?"em andamento":"não feito")+(x.motivo&&String(x.motivo).trim()!=="."?" – "+esc(apcut(x.motivo,90)):"")+')</i>');
+  apPart(pend,6).forEach((p,pi,all)=>S0.push({html:'<h1>Pontos de atenção'+(all.length>1?' <small>('+(pi+1)+'/'+all.length+')</small>':'')+'</h1>'+apP(p)}));
+  const an=(anexos||[]),dest=[];
+  dest.push('<b>'+tot.no+'</b> ação(ões) pendente(s) e <b>'+tot.par+'</b> em andamento ou parcial(is).');
+  if(an.length)dest.push('<b>'+an.length+'</b> anexo(s) recebido(s) nesta rodada.');
+  if(naoResp.length)dest.push('Cobrar retorno de: <b>'+esc(naoResp.map(u=>pnome(u.nome)).join(", "))+'</b>.');
+  if(!tot.no&&!tot.par&&!naoResp.length)dest.push('Tudo resolvido. Boa rodada!');
+  S0.push({html:'<h1>Resumo e próximos passos</h1>'+apK([[pct+"%","resolvido","f"],[tot.no,"pendentes","n"],[an.length,"anexos",""]])+apP(dest)});
+  apresentar("Retorno da Reunião · "+(r.data||""),S0)}
+
+const anexoDe=t=>t.an||(t.txt?"":/simplifica/i.test(t.t)?"Saída dos itens precificados, para acompanhar a venda":(S.user&&S.user.papel==="admin"?"Anexo opcional":""));
 </script><nav id="side"><h3>Solzão</h3><button data-m="r" class="on">Reunião semanal<small>Responder, painel, histórico</small></button><button data-m="c">Fidelidade / Carrinho<small>Pesquisa e fotos</small></button></nav><div id="fc" hidden></div>
 <script>(function(){const LOJAS=["Acará","Alça","Boa Vista","Bragança","Cametá","Curralinho","Ig. Miri","Mocajuba","Oeiras","Ponta de Pedras","Tailândia"];const SUP=[["Aroldo",["Boa Vista","Curralinho","Oeiras","Ponta de Pedras"]],["Leandro",["Acará","Bragança","Tailândia"]],["Fabrício",["Ig. Miri","Mocajuba"]],["Manoel",["Cametá"]],["Alça",["Alça"]]];let W=[],E={p:["17 a 26/12"],d:{}},CARREGOU=false,LE=false,AVISO="";const FOTO={},ABERTO={};
-let T="p",w=0,a="Consolidado";const C=document.getElementById("fc"),q=s=>C.querySelector(s),qa=s=>C.querySelectorAll(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let T="v",w=0,a="Consolidado";const C=document.getElementById("fc"),q=s=>C.querySelector(s),qa=s=>C.querySelectorAll(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const fmt=([t,v])=>t=="m"?v.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2}):t=="p"?(v*100).toFixed(1).replace(".",",")+"%":v;
 const br=v=>v.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
 function grafico(){const d=W[w].abas["Consolidado"],h=d.head,iF=h.findIndex(x=>/^(Preço )?Fidelidade$/i.test(x)),iM=h.findIndex(x=>/^Menor/.test(x)),iD=h.indexOf("Descrição");
@@ -600,7 +692,7 @@ function lojas(x,h){const g=[[],[],[],[]];h.forEach((n,i)=>{if(!LOJAS.includes(n
 return '<div class="lj">'+[["Concorrente mais barato","#e34948"],["Mesmo preço","#b9b5ad"],["Solzão mais barato","#2a78d6"],["Sem preço comparável","#eee"]].map((k,i)=>g[i].length?'<div><i style="background:'+k[1]+'"></i><u>'+k[0]+" ("+g[i].length+")</u> "+g[i].map(s=>"<span>"+s+"</span>").join("")+"</div>":"").join("")+"</div>"}
 function tabela(d){if(d.head.includes("Margem sim. 1"))return simul(d);const iF=d.head.findIndex(h=>/^(Preço )?Fidelidade$/i.test(h));
 return '<div class="wr"><table><tr>'+d.head.map(h=>"<th>"+esc(h)+"</th>").join("")+"</tr>"+d.rows.map(r=>"<tr>"+r.map((c,i)=>{let k="";if(LOJAS.includes(d.head[i])&&iF>=0){if(c[1]=="—")k="r";else if(c[0]=="m"||c[0]=="n"){const f=r[iF][1];k=c[1]>f?"g":c[1]==f?"y":"o"}}
-if(/^Situa/.test(d.head[i]))k=String(c[1]).startsWith("OK")?"g":/leve/.test(c[1])?"y":"o";if(/^Margem/.test(d.head[i])&&!/ideal/i.test(d.head[i])&&c[0]=="p"&&c[1]<=0)k="o";return '<td class="'+k+'">'+esc(fmt(c))+"</td>"}).join("")+"</tr>").join("")+"</table></div>"+d.notes.map(n=>'<div class="nota">'+esc(n)+"</div>").join("")}
+if(/^Situa/.test(d.head[i]))k=String(c[1]).startsWith("OK")?"g":/leve/.test(c[1])?"y":"o";if(/^Margem/.test(d.head[i])&&!/ideal/i.test(d.head[i])&&c[0]=="p"&&c[1]<=0)k="o";if(d.head[0]=="Loja"){const comp=/^COMPLETA/i.test(String(r[2][1]));k=i<3?(comp?"g":"o"):i==3?(/^(-|—|)$/.test(String(c[1]).trim())?"g":"rl"):""}return '<td class="'+k+'">'+esc(fmt(c))+"</td>"}).join("")+"</tr>").join("")+"</table></div>"+d.notes.map(n=>'<div class="nota">'+esc(n)+"</div>").join("")}
 const SIM={};
 function calc(x,v){const m=v>0?1-x.imp-x.cp/v:null,dif=v-x.menor;return{m:m,txt:m==null?"—":(m*100).toFixed(1).replace(".",",")+"%",cls:m==null?"":m<=0?"o":m<x.ideal?"y":"g",obs:!(v>0)?"":Math.abs(dif)<0.005?"igual ao menor concorrente":"R$ "+br(Math.abs(dif))+(dif>0?" acima":" abaixo")+" do menor"}}
 function simul(d){const h=d.head,c=n=>h.indexOf(n),iMen=c("Menor concorrente");
@@ -627,14 +719,14 @@ if(j.auth&&!de_novo&&await reentrar())return fc(a,extra,true);if(!j.ok)throw new
 const falha=e=>alert("Não consegui salvar: "+netErr(e));
 async function acao(a,extra){try{const j=await fc(a,extra);if(j.estado)E=j.estado;if(j.semanas)W=j.semanas;render()}catch(e){falha(e);render()}}
 const marca=(l,dados)=>acao("marcar",Object.assign({per:PER,loja:l},dados));
-async function carrega(){AVISO=CARREGOU?"":"Carregando…";render();try{const j=await fc("tudo");W=j.semanas;E=j.estado;LE=!!j.leitura;CARREGOU=true;AVISO=""}catch(e){AVISO=netErr(e)}render()}
+async function carrega(){AVISO=CARREGOU?"":"Carregando…";render();try{const j=await fc("tudo");W=j.semanas;E=j.estado;LE=!!j.leitura;for(const s of W){if(!E.d[s.nome]){try{E=(await fc("periodo",{per:s.nome})).estado}catch(x){}}}CARREGOU=true;AVISO=""}catch(e){AVISO=netErr(e)}render()}
 const semana=()=>W.find(s=>s.nome==PER);
 function itensDaSemana(){const s=semana();if(!s)return[];const d=s.abas["Consolidado"],h=d.head,iF=h.findIndex(x=>/^(Preço )?Fidelidade$/i.test(x)),iD=h.indexOf("Descrição");
 return d.rows.map(r=>({c:String(r[0][1]),n:r[iD][1],f:r[iF][1],loja:l=>{const v=r[h.indexOf(l)];return v&&(v[0]=="m"||v[0]=="n")?v[1]:null}}))}
-function telaFotos(){if(!E.p.includes(PER))PER=E.p[0];const f=E.d[PER]||{},ok=LOJAS.filter(l=>(f[l]||{}).s=="ok").length,com=LOJAS.filter(l=>((f[l]||{}).f||[]).length).length,falta=LOJAS.filter(l=>(f[l]||{}).s!="ok"),itens=itensDaSemana();
+function telaFotos(){const f=E.d[PER]||{},ok=LOJAS.filter(l=>(f[l]||{}).s=="ok").length,com=LOJAS.filter(l=>((f[l]||{}).f||[]).length).length,falta=LOJAS.filter(l=>(f[l]||{}).s!="ok"),itens=itensDaSemana();
 const cartao=l=>{const x=f[l]||{},fotos=(x.f||[]).slice().reverse(),sel=x.itens||[];
 return '<div class="cd '+(x.s||"")+'" data-l="'+l+'"><b>'+l+'</b><div class="th">'+(fotos.map((p,n)=>'<span><img data-id="'+p.id+'" alt="Carrinho '+l+'"><button data-x="'+p.id+'" title="Remover">×</button><small>'+p.h+(n==0&&fotos.length>1?" · atual":"")+"</small></span>").join("")||"<em>sem foto</em>")+'</div><label class="up">+ Adicionar ou atualizar foto<input type="file" accept="image/*" multiple hidden></label><details class="it"'+(ABERTO[l]?" open":"")+"><summary>Itens do carrinho ("+sel.length+")</summary>"+(itens.length?itens.map(i=>'<label><input type="checkbox" value="'+i.c+'"'+(sel.includes(i.c)?" checked":"")+"> "+esc(i.n)+"</label>").join(""):"<em>importe a pesquisa deste período</em>")+(LE&&(x.f||[]).length&&itens.length?'<button class="ler">Ler itens pela foto</button>':"")+'</details>'+(LEITURA[l]?'<small>'+LEITURA[l]+"</small>":"")+'<select>'+[["","Aguardando"],["ok","Feito"],["aj","Precisa ajustar"]].map(o=>'<option value="'+o[0]+'"'+((x.s||"")==o[0]?" selected":"")+">"+o[1]+"</option>").join("")+'</select><input type="text" placeholder="Observação" value="'+esc(x.o||"")+'"><small>'+(x.h?"Atualizado em "+x.h:"")+"</small></div>"};
-return '<select id="per">'+E.p.map(x=>"<option"+(x==PER?" selected":"")+">"+esc(x)+"</option>").join("")+'</select><button class="bt" id="novo">+ Novo período</button><div class="kps"><div class="kc"><b>'+ok+"/"+LOJAS.length+'</b><span>lojas marcadas como feito</span></div><div class="kc"><b>'+com+'</b><span>lojas com foto</span></div><div class="kc"><b>'+falta.length+'</b><span>faltando</span></div></div>'+SUP.map(([s,ls])=>'<div class="sup"><b>Supervisão '+s+"</b><span>"+ls.filter(l=>(f[l]||{}).s=="ok").length+" de "+ls.length+' feito</span></div><div class="cards">'+ls.map(cartao).join("")+"</div>").join("")+resumo(f,itens)+'<h3>Cobrança para quem falta</h3><textarea id="msg">'+esc(falta.length?"Boa tarde, gestores! 🎄🛒\n\nPreciso das *fotos do Carrinho Fidelidade*, tiradas AGORA à tarde.\n\n✅ 3 unidades de cada item\n✅ Preços e sinalização visíveis\n✅ Carrinho em destaque, abastecido e organizado\n📸 Nome da loja na legenda\n\n📌 Essa demanda do Carrinho é comigo: vou acompanhar o envio de cada loja.\n\nFalta: "+falta.join(", ")+".":"Todas as lojas enviaram no padrão. Obrigada! 💪")+'</textarea><button class="bt" id="cp">Copiar mensagem</button>'}
+return '<div class="kps"><div class="kc"><b>'+ok+"/"+LOJAS.length+'</b><span>lojas marcadas como feito</span></div><div class="kc"><b>'+com+'</b><span>lojas com foto</span></div><div class="kc"><b>'+falta.length+'</b><span>faltando</span></div></div>'+SUP.map(([s,ls])=>'<div class="sup"><b>Supervisão '+s+"</b><span>"+ls.filter(l=>(f[l]||{}).s=="ok").length+" de "+ls.length+' feito</span></div><div class="cards">'+ls.map(cartao).join("")+"</div>").join("")+resumo(f,itens)+'<h3>Cobrança para quem falta</h3><textarea id="msg">'+esc(falta.length?"Boa tarde, gestores! 🎄🛒\n\nPreciso das *fotos do Carrinho Fidelidade*, tiradas AGORA à tarde.\n\n✅ 3 unidades de cada item\n✅ Preços e sinalização visíveis\n✅ Carrinho em destaque, abastecido e organizado\n📸 Nome da loja na legenda\n\n📌 Essa demanda do Carrinho é comigo: vou acompanhar o envio de cada loja.\n\nFalta: "+falta.join(", ")+".":"Todas as lojas enviaram no padrão. Obrigada! 💪")+'</textarea><button class="bt" id="cp">Copiar mensagem</button>'}
 function resumo(f,itens){const R=v=>"R$ "+br(v),cont={};let linhas="";
 SUP.forEach(([s,ls])=>ls.forEach(l=>{const sel=((f[l]||{}).itens||[]).map(c=>itens.find(i=>i.c==c)).filter(Boolean);if(!sel.length)return;let tf=0,tc=0,sem=0;
 sel.forEach(i=>{cont[i.n]=(cont[i.n]||0)+1;const p=i.loja(l);if(p==null)sem++;else{tf+=i.f*3;tc+=p*3}});
@@ -653,8 +745,7 @@ const LEITURA={};
 async function aplica(l,texto){const itens=itensDaSemana(),v=lidos(texto||"",itens);
 if(!v.length){LEITURA[l]="Não consegui ler o cartaz. Marque na lista.";return}
 const j=await fc("marcar",{per:PER,loja:l,itens:v});E=j.estado;LEITURA[l]="Li "+v.length+" item(ns) na foto. Confira na lista.";}
-function ligaFotos(){q("#per").onchange=e=>{PER=e.target.value;render()};
-q("#novo").onclick=()=>{const n=(prompt("Nome do período (ex.: 27/12 a 02/01)")||"").trim();if(n){PER=n;acao("periodo",{per:n})}};
+function ligaFotos(){
 qa(".cd").forEach(c=>{const l=c.dataset.l,det=c.querySelector("details");
 c.querySelector("input[type=file]").onchange=async e=>{const fs=[...e.target.files];c.querySelector(".up").firstChild.textContent="Enviando…";for(const file of fs){try{const j=await fc("foto",{per:PER,loja:l,img:await reduz(file)});E=j.estado;if(LE&&!(((E.d[PER]||{})[l]||{}).itens||[]).length)await aplica(l,j.texto)}catch(x){alert("Não consegui enviar "+file.name+": "+netErr(x))}}render()};
 det.ontoggle=()=>ABERTO[l]=det.open;
@@ -665,13 +756,69 @@ c.querySelector("input[type=text]").onchange=e=>marca(l,{o:e.target.value});
 c.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>{if(confirm("Remover esta foto de "+l+"?"))acao("apagarFoto",{per:PER,loja:l,id:b.dataset.x})});
 c.querySelectorAll("img").forEach(im=>im.onclick=()=>{if(!im.src)return;const z=document.createElement("div");z.className="zm";z.innerHTML='<img src="'+im.src+'">';z.onclick=()=>z.remove();C.appendChild(z)})});
 q("#cp").onclick=()=>{q("#msg").select();document.execCommand("copy");q("#cp").textContent="Copiada"};mostraFotos()}
+/* ---------- Modo apresentação: preços e fotos ---------- */
+const periodos=()=>[...W.map(s=>s.nome),...E.p.filter(p=>!W.some(s=>s.nome==p))];
+function slidesPreco(){const S1=[];if(w<0)return S1;
+  const ab=W[w].abas,d=ab["Consolidado"],h=d.head,iF=h.findIndex(x=>/^(Preço )?Fidelidade$/i.test(x)),iM=h.findIndex(x=>/^Menor/.test(x)),iD=h.indexOf("Descrição");
+  const l=d.rows.filter(r=>typeof r[iF][1]=="number"&&typeof r[iM][1]=="number").map(r=>({n:r[iD][1],f:r[iF][1],m:r[iM][1],p:(r[iF][1]-r[iM][1])/r[iM][1]*100,lj:h.map((x,i)=>[x,r[i]]).filter(([x,c])=>LOJAS.includes(x)&&(c[0]=="m"||c[0]=="n")&&c[1]<r[iF][1]-0.001).map(([x])=>x)}));
+  const caro=l.filter(x=>x.p>0.001).sort((a,b)=>b.p-a.p),bom=l.filter(x=>x.p<=0.001).sort((a,b)=>a.p-b.p),cob=ab["Cobertura por loja"]?ab["Cobertura por loja"].rows.length:0;
+  const pc=v=>(v>0?"+":"")+v.toFixed(1).replace(".",",")+"%";
+  S1.push(apCv("Fidelidade × concorrentes","Pesquisa de preços · "+PER,l.length+" itens comparados · "+cob+" lojas"));
+  const fr=['Estamos mais baratos ou iguais em <b>'+bom.length+' de '+l.length+'</b> itens ('+Math.round(bom.length/Math.max(l.length,1)*100)+'%).'];
+  if(caro.length)fr.push('Maior diferença: <b>'+esc(apcut(caro[0].n,50))+'</b> ('+pc(caro[0].p)+').');
+  const mu=caro.filter(x=>x.lj.length>=3).length;if(mu)fr.push('<b>'+mu+'</b> item(ns) com concorrente mais barato em 3 ou mais lojas.');
+  S1.push({html:'<h1>Visão geral dos preços</h1>'+apK([[l.length,"itens comparados",""],[caro.length,"com concorrente mais barato","n"],[bom.length,"sem concorrente mais barato","f"]])+apP(fr)});
+  const barras=(arr,cor,max)=>arr.map(x=>'<div class="apr"><span>'+esc(apcut(x.n,44))+'</span><span class="t"><i style="width:'+Math.max(2,Math.abs(x.p)/max*100)+'%;background:'+cor+'"></i></span><b>'+pc(x.p)+'</b>'+(x.lj.length&&cor=="#e34948"?'<em>concorrente mais barato em '+x.lj.length+' loja(s): '+esc(x.lj.join(", "))+'</em>':'')+'</div>').join("");
+  if(caro.length){const t=caro.slice(0,7);S1.push({html:'<h1>Onde estamos mais caros</h1>'+barras(t,"#e34948",Math.max(...t.map(x=>Math.abs(x.p)),1))})}
+  if(bom.length){const t=bom.slice(0,8);S1.push({html:'<h1>Onde estamos mais baratos</h1>'+barras(t,"#2a78d6",Math.max(...t.map(x=>Math.abs(x.p)),1))})}
+  const sm=ab["Simulação preço"];
+  if(sm&&sm.rows.length){const sh=sm.head,c=n=>sh.indexOf(n),ok=sm.rows.filter(r=>r[c("Margem sim. 1")][1]>0).length;
+    apPart(sm.rows,6).forEach((p,pi,all)=>S1.push({html:'<h1>Simulação de preço'+(all.length>1?' <small>('+(pi+1)+'/'+all.length+')</small>':'')+'</h1>'+(pi==0?'<div class="apnt">Igualar ao menor concorrente: dá margem em <b>'+ok+' de '+sm.rows.length+'</b> itens.</div>':'')+apTab(["Item","Atual","Menor conc.","Igualar a","Margem","Conclusão"],p.map(r=>{const m=r[c("Margem sim. 1")][1];return '<tr><td>'+esc(apcut(r[c("Descrição")][1],38))+'</td><td>'+br(r[c("Fidelidade atual")][1])+'</td><td>'+br(r[c("Menor concorrente")][1])+'</td><td>'+br(r[c("SIMULAÇÃO 1: preço igual ao menor")][1])+'</td><td class="'+(m>0?"g":"o")+'">'+(m*100).toFixed(1).replace(".",",")+'%</td><td>'+esc(apcut(r[c("Conclusão")][1],44))+'</td></tr>'}),["30%","9%","11%","11%","10%","29%"])}))}
+  const cv=ab["Cobertura por loja"];
+  if(cv&&cv.rows.length){const inc=cv.rows.filter(r=>!/^COMPLETA/i.test(String(r[2][1])));
+    S1.push({html:'<h1>Cobertura da pesquisa por loja</h1>'+apK([[cv.rows.length-inc.length,"lojas completas","f"],[inc.length,"lojas incompletas",inc.length?"n":"f"]])+(inc.length?apTab(["Loja","Situação","Itens não pesquisados"],inc.slice(0,8).map(r=>{const f=String(r[3][1]).split(";").filter(x=>x.trim()&&x.trim()!="-").length;return '<tr><td><b>'+esc(r[0][1])+'</b></td><td><span class="apc no">Incompleta</span></td><td>'+f+'</td></tr>'}),["40%","30%","30%"]):apP(["Todas as lojas pesquisaram todos os itens."]))})}
+  return S1}
+
+async function apFoto(im){const id=im.dataset.id;try{if(!FOTO[id])FOTO[id]=(await fc("verFoto",{id:id})).img;im.src=FOTO[id]}catch(e){im.alt="não carregou"}}
+function slidesCarrinho(){const S2=[],f=E.d[PER]||{},itens=itensDaSemana(),R=v=>"R$ "+br(v);
+  const ok=LOJAS.filter(l=>(f[l]||{}).s=="ok"),com=LOJAS.filter(l=>((f[l]||{}).f||[]).length),falta=LOJAS.filter(l=>(f[l]||{}).s!="ok");
+  S2.push(apCv("Carrinho Fidelidade","Fotos e itens das lojas · "+PER,ok.length+" de "+LOJAS.length+" lojas conferidas"));
+  const cls=l=>{const x=f[l]||{};return x.s=="ok"?"f":x.s=="aj"?"o":(x.f||[]).length?"y":"n"},rot={f:"✔ ",o:"! ",y:"",n:"✖ "};
+  S2.push({html:'<h1>Andamento das fotos</h1>'+apK([[ok.length+"/"+LOJAS.length,"lojas conferidas","f"],[com.length,"lojas com foto",""],[falta.length,"faltando","n"]])+SUP.map(([s,ls])=>'<div class="aps"><b>'+esc(s)+'</b>'+ls.map(l=>'<span class="apc '+cls(l)+'">'+rot[cls(l)]+esc(l)+'</span>').join("")+'</div>').join("")+'<div class="apnt"><span class="apc f">✔ conferida</span> <span class="apc y">com foto, aguardando</span> <span class="apc o">! precisa ajustar</span> <span class="apc n">✖ sem foto</span></div>'});
+  SUP.forEach(([s,ls])=>{const lf=ls.filter(l=>((f[l]||{}).f||[]).length);apPart(lf,4).forEach((p,pi,all)=>S2.push({html:'<h1>Supervisão '+esc(s)+(all.length>1?' <small>('+(pi+1)+'/'+all.length+')</small>':'')+'</h1><div class="apfs">'+p.map(l=>{const fs=f[l].f,u=fs[fs.length-1];return '<figure><img data-id="'+u.id+'" alt="Carrinho '+esc(l)+'"><figcaption><b>'+esc(l)+'</b> · '+esc(u.h)+((f[l].o)?'<br><small>'+esc(apcut(f[l].o,80))+'</small>':'')+'</figcaption></figure>'}).join("")+'</div>',pos:b=>b.querySelectorAll("img[data-id]").forEach(apFoto)}))});
+  const rows=[],cont={};
+  SUP.forEach(([s,ls])=>ls.forEach(l=>{const sel=((f[l]||{}).itens||[]).map(c=>itens.find(i=>i.c==c)).filter(Boolean);if(!sel.length)return;let tf=0,tc=0,sem=0;
+    sel.forEach(i=>{cont[i.n]=(cont[i.n]||0)+1;const p=i.loja(l);if(p==null)sem++;else{tf+=i.f*3;tc+=p*3}});rows.push({s,l,q:sel.length,tf,tc,sem})}));
+  if(rows.length){
+    apPart(rows,8).forEach((p,pi,all)=>S2.push({html:'<h1>Resumo dos carrinhos'+(all.length>1?' <small>('+(pi+1)+'/'+all.length+')</small>':'')+'</h1>'+apTab(["Supervisão","Loja","Itens","Fidelidade (3 un)","Concorrente","Economia"],p.map(x=>'<tr><td>'+esc(x.s)+'</td><td><b>'+esc(x.l)+'</b></td><td>'+x.q+(x.sem?' <small>('+x.sem+' sem preço)</small>':'')+'</td><td>'+R(x.tf)+'</td><td>'+R(x.tc)+'</td><td class="'+(x.tc>=x.tf?"g":"o")+'">'+R(x.tc-x.tf)+'</td></tr>'),["16%","20%","14%","18%","18%","14%"])+'<div class="apnt">Economia = quanto o cliente economiza comprando no Solzão (concorrente − fidelidade).</div>'}));
+    const rk=Object.entries(cont).sort((a,b)=>b[1]-a[1]).slice(0,8),mx=rows.length;
+    S2.push({html:'<h1>Itens mais escolhidos</h1>'+rk.map(([nm,q])=>'<div class="apr"><span>'+esc(apcut(nm,44))+'</span><span class="t"><i style="width:'+q/mx*100+'%;background:#2a78d6"></i></span><b>'+q+' de '+mx+'</b></div>').join("")})}
+  const pen=falta.map(l=>{const x=f[l]||{},m=x.s=="aj"?"precisa ajustar":(x.f||[]).length?"foto recebida, falta conferir":"sem foto";return '<b>'+esc(l)+'</b> · '+m+(x.o?' <i>('+esc(apcut(x.o,80))+')</i>':'')});
+  S2.push({html:'<h1>Pendências</h1>'+(pen.length?apP(pen.slice(0,9)):apP(["Todas as lojas enviaram e foram conferidas. 💪"]))});
+  return S2}
+const apPreco=()=>{if(w<0)return alert("A pesquisa de preços deste período ainda não foi carregada.");apresentar("Fidelidade · Preços · "+PER,slidesPreco())};
+const apFotos=()=>apresentar("Fidelidade · Fotos do carrinho · "+PER,slidesCarrinho());
 const IMP='<label class="bt imp">Carregar pesquisa (arquivo)<input type="file" accept=".json" hidden></label> ';
-function render(){let h='<h2>Fidelidade / Carrinho</h2><div class="t1"><button data-t="p" class="'+(T=="p"?"on":"")+'">Pesquisa Fidelidade</button><button data-t="f" class="'+(T=="f"?"on":"")+'">Fotos do carrinho</button></div>';
-if(AVISO)h+='<div class="card">'+esc(AVISO)+"</div>";else if(T=="p"&&!W.length)h+='<div class="card">Ainda não há pesquisa no site.</div>'+IMP;else if(T=="p")h+='<div class="nota">Entrega toda quarta. Pesquisa de todos os itens da fidelidade; no carrinho, cada loja escolhe os seus itens.</div><select id="sem">'+W.map((x,i)=>'<option value="'+i+'"'+(i==w?" selected":"")+">Semana "+x.nome+"</option>").join("")+"</select>"+grafico()+'<div class="t2">'+Object.keys(W[w].abas).map(n=>'<button data-a="'+n+'" class="'+(n==a?"on":"")+'">'+n+"</button>").join("")+"</div>"+tabela(W[w].abas[a]);
-else h+=telaFotos();
-C.innerHTML=h;if(T=="p"&&W.length&&!AVISO)C.insertAdjacentHTML("beforeend",IMP);ligaSim();if(q(".imp input"))q(".imp input").onchange=async e=>{try{const s=JSON.parse(await e.target.files[0].text());await acao("importar",{semanas:s})}catch(x){alert("Arquivo inválido")}};qa("[data-t]").forEach(b=>b.onclick=()=>{T=b.dataset.t;render()});qa("[data-a]").forEach(b=>b.onclick=()=>{a=b.dataset.a;render()});
-if(q("#sem"))q("#sem").onchange=e=>{w=+e.target.value;a="Consolidado";render()};
-if(T=="f"&&!AVISO)ligaFotos()}
+function barra(){return '<div class="fbarra"><select id="per">'+periodos().map(x=>"<option"+(x==PER?" selected":"")+">"+esc(x)+"</option>").join("")+'</select><button class="bt" id="novo">+ Novo período</button><span style="flex:1"></span><button class="bt ap" id="app1">▶ Apresentar preços</button><button class="bt ap" id="app2">▶ Apresentar fotos</button></div>'}
+function render(){const ps=periodos();if(!PER||!ps.includes(PER))PER=ps[0];w=W.findIndex(s=>s.nome==PER);
+let h='<h2>Fidelidade / Carrinho</h2><div class="t1"><button data-t="v" class="'+(T=="v"?"on":"")+'">Visão geral</button><button data-t="p" class="'+(T=="p"?"on":"")+'">Tabelas e simulador</button></div>';
+const sem='<div class="nota">A pesquisa de preços deste período ainda não foi carregada.</div>';
+if(AVISO)h+='<div class="card">'+esc(AVISO)+"</div>";
+else if(!ps.length)h+='<div class="card">Ainda não há dados.</div>';
+else{h+=barra();
+if(T=="v")h+=(w>=0?grafico():sem)+'<h3>Fotos do carrinho</h3>'+telaFotos();
+else if(w<0)h+=sem;
+else{if(!W[w].abas[a])a="Consolidado";h+='<div class="nota">Entrega toda quarta. Pesquisa de todos os itens da fidelidade; no carrinho, cada loja escolhe os seus itens.</div><div class="t2">'+Object.keys(W[w].abas).map(n=>'<button data-a="'+n+'" class="'+(n==a?"on":"")+'">'+n+"</button>").join("")+"</div>"+tabela(W[w].abas[a])}}
+C.innerHTML=h;
+qa("[data-t]").forEach(b=>b.onclick=()=>{T=b.dataset.t;render()});
+if(AVISO||!ps.length)return;
+if(T=="p"||!W.length)C.insertAdjacentHTML("beforeend",IMP);
+q("#per").onchange=e=>{PER=e.target.value;a="Consolidado";render()};
+q("#novo").onclick=()=>{const n=(prompt("Nome do período (ex.: 27/12 a 02/01)")||"").trim();if(n){PER=n;acao("periodo",{per:n})}};
+q("#app1").onclick=apPreco;q("#app2").onclick=apFotos;
+if(q(".imp input"))q(".imp input").onchange=async e=>{try{const s=JSON.parse(await e.target.files[0].text());await acao("importar",{semanas:s})}catch(x){alert("Arquivo inválido")}};
+qa("[data-a]").forEach(b=>b.onclick=()=>{a=b.dataset.a;render()});
+if(T=="v")ligaFotos();else ligaSim()}
 const app=document.getElementById("app");
 const menu=m=>{document.querySelectorAll("#side button").forEach(b=>b.classList.toggle("on",b.dataset.m==m));C.hidden=m!="c";app.hidden=m=="c";if(m=="c")carrega()};
 document.querySelectorAll("#side button").forEach(b=>b.onclick=()=>menu(b.dataset.m));

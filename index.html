@@ -86,7 +86,7 @@ h1{font-size:24px}
 h2{font-size:20px}
 h3{font-size:16px}
 body.comside #side{background:#ebebeb;border-right:1px solid #dcdcdc;padding:16px 8px}
-#side h3{padding:0 12px;color:#d3202f}
+#side h3{padding:0 12px;color:#d3202f}#side .sbl{background:#ec2029;border-bottom:4px solid #ffc928;border-radius:8px;padding:8px 10px;margin:0 0 16px;text-align:center}#side .sbl img{height:50px;display:inline-block}
 #side button{border:0;border-radius:6px;background:transparent;margin-bottom:2px;padding:9px 12px;position:relative;font-weight:600}
 #side button small{font-weight:400}
 #side button:hover{background:#e2e2e2}
@@ -106,7 +106,7 @@ body.comside{padding-left:220px}#side{display:none;position:fixed;left:0;top:0;b
 body.comside #app{max-width:none;margin:0;padding:16px 28px 48px}body.comside #app .hd{margin:0}body.comside #app .hd .in{max-width:none}
 #side h3{margin:0 0 14px;font-size:20px}#side button{display:block;width:100%;text-align:left;cursor:pointer;color:var(--tx)}#side button small{display:block;color:var(--mu)}
 #sidef{display:none;position:fixed;left:0;bottom:0;width:220px;z-index:31;padding:12px 12px 14px;border-top:1px solid #dcdcdc;background:#ebebeb;font-size:13px}body.comside #sidef{display:block}
-#sidef .mu{margin-bottom:8px;color:#5d5d5d}#sidef button{display:block;border:1px solid #cfcfcf;background:#fff;border-radius:6px;padding:7px 12px;font-weight:600;cursor:pointer;color:#1b1b1b}#sidef #tm{width:100%;margin-bottom:8px;text-align:left}#sidef .r2{display:flex;gap:8px}
+#sidef .mu{margin-bottom:8px;color:#5d5d5d}#sidef button{display:block;border:1px solid #cfcfcf;background:#fff;border-radius:6px;padding:7px 12px;font-weight:600;cursor:pointer;color:#1b1b1b}#sidef .r2{display:flex;gap:8px}
 html.escuro{filter:invert(1) hue-rotate(180deg);background:#fff}html.escuro img,html.escuro video,html.escuro canvas{filter:invert(1) hue-rotate(180deg)}
 @media(max-width:760px){#sidef{position:static;width:auto}}
 #fc{padding:16px 28px 48px}#app[hidden],#fc[hidden]{display:none}
@@ -229,6 +229,7 @@ html.escuro{filter:invert(1) hue-rotate(180deg);background:#fff}html.escuro img,
 #apz .apac{display:flex;gap:8px;padding:6px 8px;border-top:1px solid #eee}#apz .apba{border:1px solid #ccc;background:#fff;border-radius:6px;padding:5px 12px;font-size:15px;cursor:pointer}#apz .apba:hover{background:#f0f0f0}#apz .apbr{color:#b3131f;border-color:#b3131f}
 #apz .apref{position:absolute;inset:0;background:#fff;padding:12px;display:none;overflow:auto;font-size:15px}#apz .apqs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}#apz .apq{border:1px solid #ccc;background:#f8f8f8;border-radius:14px;padding:3px 10px;font-size:13px;cursor:pointer}
 #apz .apref textarea{width:100%;font:inherit;font-size:14px;margin:6px 0;border:1px solid #ccc;border-radius:6px;padding:6px}
+#fc .hd.fch{margin:0 0 14px;border-radius:8px;border-bottom:3px solid #ffc928;padding:8px 18px}#fc .hd.fch .in{max-width:none}#fc .hd.fch img{height:52px}
 #fc details.cobd{margin:22px 0 8px;border-top:1px solid var(--bd);padding-top:10px}#fc details.cobd>summary{cursor:pointer;color:var(--mu);font-size:13px;font-weight:600}#fc details.cobd textarea{width:100%;min-height:120px;margin:8px 0 6px;font:13px/1.4 inherit}
 #fc details.cobl{margin:4px 0;padding:6px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--card)}#fc details.cobl>summary{cursor:pointer;font-weight:600;font-size:13px}
 #fc details.rkd>summary{list-style:none;cursor:pointer}#fc details.rkd>summary::-webkit-details-marker{display:none}#fc details.rkd>summary:hover{background:rgba(0,0,0,.04)}#fc .rkl{padding:4px 8px 10px;font-size:13px;line-height:1.9}#fc .rkl u{text-decoration:none;font-weight:600;margin-right:4px}#fc .rkl span{display:inline-block;background:#eef3fb;border-radius:10px;padding:0 9px;margin:0 4px 0 0}
@@ -723,7 +724,7 @@ function apresentarReuniao(r,tarefas,respostas,usuarios,anexos){
   apresentar("Retorno da Reunião · "+(r.data||""),S0)}
 
 const anexoDe=t=>t.an||(t.txt?"":/simplifica/i.test(t.t)?"Saída dos itens precificados, para acompanhar a venda":(S.user&&S.user.papel==="admin"?"Anexo opcional":""));
-</script><nav id="side"><h3>Solzão</h3><button data-m="r" class="on">Reunião semanal<small>Responder, painel, histórico</small></button><button data-m="c">Fidelidade / Carrinho<small>Pesquisa e fotos</small></button></nav><div id="sidef"><div class="mu">usuário <b id="sun"></b></div><button id="tm"></button><div class="r2"><button id="at">Atualizar</button><button id="sa">Sair</button></div></div><div id="fc" hidden></div>
+</script><nav id="side"><div class="sbl"><img src="logo.svg" alt="Solzão Atacarejo"></div><button data-m="r" class="on">Reunião semanal<small>Responder, painel, histórico</small></button><button data-m="c">Fidelidade / Carrinho<small>Pesquisa e fotos</small></button></nav><div id="sidef"><div class="mu">usuário <b id="sun"></b></div><div class="r2"><button id="at">Atualizar</button><button id="sa">Sair</button></div></div><div id="fc" hidden></div>
 <script>(function(){const LOJAS=["Acará","Alça","Boa Vista","Bragança","Cametá","Curralinho","Ig. Miri","Mocajuba","Oeiras","Ponta de Pedras","Tailândia"];const SUP=[["Aroldo",["Boa Vista","Curralinho","Oeiras","Ponta de Pedras"]],["Leandro",["Acará","Bragança","Tailândia"]],["Fabrício",["Ig. Miri","Mocajuba"]],["Manoel",["Cametá"]],["Alça",["Alça"]]];let W=[],E={p:["17 a 26/12"],d:{}},CARREGOU=false,LE=false,AVISO="";const FOTO={},ABERTO={};
 let T="p",w=0,a="Consolidado";const C=document.getElementById("fc"),q=s=>C.querySelector(s),qa=s=>C.querySelectorAll(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const fmt=([t,v])=>t=="m"?v.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2}):t=="p"?(v*100).toFixed(1).replace(".",",")+"%":v;
@@ -887,7 +888,7 @@ function cobPesquisa(){const cv=W[w].abas["Cobertura por loja"];if(!cv)return"";
  const geral="Boa tarde, gestores! 📊\n\nPreciso fechar a *pesquisa de preços* da semana ("+PER+") até *quarta-feira*.\n\nLojas com itens faltando: "+lj.map(x=>x.l+(x.it.length?" ("+x.it.length+")":"")).join(", ")+".\n\nQuem ainda tem item sem preço, por favor complete e me envie. Obrigada!";
  return '<details class="cobd"><summary>Cobrança da pesquisa de preços'+(lj.length?" ("+lj.length+" loja(s) incompleta(s))":"")+'</summary>'+(lj.length?'<div class="sub" style="margin:6px 0">Mensagem geral:</div><textarea rows="7" readonly>'+esc(geral)+'</textarea><button class="bt cpy">Copiar mensagem</button><div class="sub" style="margin:12px 0 4px">Ou uma mensagem para cada loja:</div>'+lj.map(x=>'<details class="cobl"><summary>'+esc(x.l)+' <span class="sub">· '+(x.it.length?x.it.length+" item(ns) sem preço":"conferir cobertura")+'</span></summary><textarea rows="9" readonly>'+esc(msg(x))+'</textarea><button class="bt cpy">Copiar mensagem</button></details>').join(""):'<div class="sub" style="margin-top:8px">Todas as lojas completas. Nada a cobrar. 🎉</div>')+'</details>'}
 function render(){const ps=periodos();if(!PER||!ps.includes(PER))PER=ps[0];w=W.findIndex(s=>s.nome==PER);
-let h='<h2>Fidelidade / Carrinho</h2><div class="t1"><button data-t="p" class="'+(T=="p"?"on":"")+'">Pesquisa Fidelidade</button><button data-t="f" class="'+(T=="f"?"on":"")+'">Fotos do carrinho</button></div>';
+let h='<div class="hd fch"><div class="in"><img src="logo.svg" alt="Solzão Atacarejo"><div class="who" style="color:#fff">'+esc(typeof S!=="undefined"&&S.user?S.user.nome:"")+'</div></div></div><h2>Fidelidade / Carrinho</h2><div class="t1"><button data-t="p" class="'+(T=="p"?"on":"")+'">Pesquisa Fidelidade</button><button data-t="f" class="'+(T=="f"?"on":"")+'">Fotos do carrinho</button></div>';
 const sem='<div class="nota">A pesquisa de preços deste período ainda não foi carregada.</div>';
 if(AVISO)h+='<div class="card">'+esc(AVISO)+"</div>";
 else if(!ps.length)h+='<div class="card">Ainda não há dados.</div>';
@@ -908,9 +909,7 @@ if(T=="f")ligaFotos();else ligaSim()}
 const app=document.getElementById("app");
 const menu=m=>{document.querySelectorAll("#side button").forEach(b=>b.classList.toggle("on",b.dataset.m==m));C.hidden=m!="c";app.hidden=m=="c";if(m=="c")carrega()};
 document.querySelectorAll("#side button").forEach(b=>b.onclick=()=>menu(b.dataset.m));
-const temaEsc=()=>document.documentElement.classList.contains("escuro"),pTema=()=>{document.getElementById("tm").textContent=temaEsc()?"☀ Tema claro":"☾ Tema escuro"};
-try{if(localStorage.getItem("tema")==="escuro")document.documentElement.classList.add("escuro")}catch(e){}pTema();
-document.getElementById("tm").onclick=()=>{document.documentElement.classList.toggle("escuro");try{localStorage.setItem("tema",temaEsc()?"escuro":"claro")}catch(e){}pTema()};
+try{localStorage.removeItem("tema")}catch(e){}document.documentElement.classList.remove("escuro");
 document.getElementById("at").onclick=()=>location.reload();document.getElementById("sa").onclick=()=>{const s=document.getElementById("sair");if(s)s.click()};
 let antes=null;const porta=()=>{if(S.user)document.getElementById("sun").textContent=String(S.user.nome||"").toUpperCase();const ok=!!document.querySelector("#app #nav")&&!!S.user&&/^(edlin|thalita|salan)\b/i.test(S.user.nome||"");if(ok===antes)return;antes=ok;document.body.classList.toggle("comside",ok);if(!ok){W=[];CARREGOU=false}menu("r")};
 new MutationObserver(porta).observe(app,{childList:true,subtree:true});porta()})();</script>

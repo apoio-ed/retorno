@@ -680,7 +680,7 @@ function apresentarReuniao(r,tarefas,respostas,usuarios,anexos){
 const anexoDe=t=>t.an||(t.txt?"":/simplifica/i.test(t.t)?"Saída dos itens precificados, para acompanhar a venda":(S.user&&S.user.papel==="admin"?"Anexo opcional":""));
 </script><nav id="side"><h3>Solzão</h3><button data-m="r" class="on">Reunião semanal<small>Responder, painel, histórico</small></button><button data-m="c">Fidelidade / Carrinho<small>Pesquisa e fotos</small></button></nav><div id="fc" hidden></div>
 <script>(function(){const LOJAS=["Acará","Alça","Boa Vista","Bragança","Cametá","Curralinho","Ig. Miri","Mocajuba","Oeiras","Ponta de Pedras","Tailândia"];const SUP=[["Aroldo",["Boa Vista","Curralinho","Oeiras","Ponta de Pedras"]],["Leandro",["Acará","Bragança","Tailândia"]],["Fabrício",["Ig. Miri","Mocajuba"]],["Manoel",["Cametá"]],["Alça",["Alça"]]];let W=[],E={p:["17 a 26/12"],d:{}},CARREGOU=false,LE=false,AVISO="";const FOTO={},ABERTO={};
-let T="v",w=0,a="Consolidado";const C=document.getElementById("fc"),q=s=>C.querySelector(s),qa=s=>C.querySelectorAll(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let T="p",w=0,a="Consolidado";const C=document.getElementById("fc"),q=s=>C.querySelector(s),qa=s=>C.querySelectorAll(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const fmt=([t,v])=>t=="m"?v.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2}):t=="p"?(v*100).toFixed(1).replace(".",",")+"%":v;
 const br=v=>v.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
 function grafico(){const d=W[w].abas["Consolidado"],h=d.head,iF=h.findIndex(x=>/^(Preço )?Fidelidade$/i.test(x)),iM=h.findIndex(x=>/^Menor/.test(x)),iD=h.indexOf("Descrição");
@@ -726,7 +726,10 @@ return d.rows.map(r=>({c:String(r[0][1]),n:r[iD][1],f:r[iF][1],loja:l=>{const v=
 function telaFotos(){const f=E.d[PER]||{},ok=LOJAS.filter(l=>(f[l]||{}).s=="ok").length,com=LOJAS.filter(l=>((f[l]||{}).f||[]).length).length,falta=LOJAS.filter(l=>(f[l]||{}).s!="ok"),itens=itensDaSemana();
 const cartao=l=>{const x=f[l]||{},fotos=(x.f||[]).slice().reverse(),sel=x.itens||[];
 return '<div class="cd '+(x.s||"")+'" data-l="'+l+'"><b>'+l+'</b><div class="th">'+(fotos.map((p,n)=>'<span><img data-id="'+p.id+'" alt="Carrinho '+l+'"><button data-x="'+p.id+'" title="Remover">×</button><small>'+p.h+(n==0&&fotos.length>1?" · atual":"")+"</small></span>").join("")||"<em>sem foto</em>")+'</div><label class="up">+ Adicionar ou atualizar foto<input type="file" accept="image/*" multiple hidden></label><details class="it"'+(ABERTO[l]?" open":"")+"><summary>Itens do carrinho ("+sel.length+")</summary>"+(itens.length?itens.map(i=>'<label><input type="checkbox" value="'+i.c+'"'+(sel.includes(i.c)?" checked":"")+"> "+esc(i.n)+"</label>").join(""):"<em>importe a pesquisa deste período</em>")+(LE&&(x.f||[]).length&&itens.length?'<button class="ler">Ler itens pela foto</button>':"")+'</details>'+(LEITURA[l]?'<small>'+LEITURA[l]+"</small>":"")+'<select>'+[["","Aguardando"],["ok","Feito"],["aj","Precisa ajustar"]].map(o=>'<option value="'+o[0]+'"'+((x.s||"")==o[0]?" selected":"")+">"+o[1]+"</option>").join("")+'</select><input type="text" placeholder="Observação" value="'+esc(x.o||"")+'"><small>'+(x.h?"Atualizado em "+x.h:"")+"</small></div>"};
-return '<div class="kps"><div class="kc"><b>'+ok+"/"+LOJAS.length+'</b><span>lojas marcadas como feito</span></div><div class="kc"><b>'+com+'</b><span>lojas com foto</span></div><div class="kc"><b>'+falta.length+'</b><span>faltando</span></div></div>'+SUP.map(([s,ls])=>'<div class="sup"><b>Supervisão '+s+"</b><span>"+ls.filter(l=>(f[l]||{}).s=="ok").length+" de "+ls.length+' feito</span></div><div class="cards">'+ls.map(cartao).join("")+"</div>").join("")+resumo(f,itens)+'<h3>Cobrança para quem falta</h3><textarea id="msg">'+esc(falta.length?"Boa tarde, gestores! 🎄🛒\n\nPreciso das *fotos do Carrinho Fidelidade*, tiradas AGORA à tarde.\n\n✅ 3 unidades de cada item\n✅ Preços e sinalização visíveis\n✅ Carrinho em destaque, abastecido e organizado\n📸 Nome da loja na legenda\n\n📌 Essa demanda do Carrinho é comigo: vou acompanhar o envio de cada loja.\n\nFalta: "+falta.join(", ")+".":"Todas as lojas enviaram no padrão. Obrigada! 💪")+'</textarea><button class="bt" id="cp">Copiar mensagem</button>'}
+return '<div class="kps"><div class="kc"><b>'+ok+"/"+LOJAS.length+'</b><span>lojas marcadas como feito</span></div><div class="kc"><b>'+com+'</b><span>lojas com foto</span></div><div class="kc"><b>'+falta.length+'</b><span>faltando</span></div></div>'+graficoFotos(f)+SUP.map(([s,ls])=>'<div class="sup"><b>Supervisão '+s+"</b><span>"+ls.filter(l=>(f[l]||{}).s=="ok").length+" de "+ls.length+' feito</span></div><div class="cards">'+ls.map(cartao).join("")+"</div>").join("")+resumo(f,itens)+'<h3>Cobrança para quem falta</h3><textarea id="msg">'+esc(falta.length?"Boa tarde, gestores! 🎄🛒\n\nPreciso das *fotos do Carrinho Fidelidade*, tiradas AGORA à tarde.\n\n✅ 3 unidades de cada item\n✅ Preços e sinalização visíveis\n✅ Carrinho em destaque, abastecido e organizado\n📸 Nome da loja na legenda\n\n📌 Essa demanda do Carrinho é comigo: vou acompanhar o envio de cada loja.\n\nFalta: "+falta.join(", ")+".":"Todas as lojas enviaram no padrão. Obrigada! 💪")+'</textarea><button class="bt" id="cp">Copiar mensagem</button>'}
+function graficoFotos(f){const cor={ok:"#2e9e5b",aj:"#e0a800",foto:"#f2d45c",sem:"#d9d9d9"},st=l=>{const x=f[l]||{};return x.s=="ok"?"ok":x.s=="aj"?"aj":(x.f||[]).length?"foto":"sem"};
+return '<div class="ch"><b>Andamento por supervisão</b><div class="lg"><i style="background:'+cor.ok+';margin-left:0"></i>conferida<i style="background:'+cor.foto+'"></i>com foto, aguardando<i style="background:'+cor.aj+'"></i>precisa ajustar<i style="background:'+cor.sem+'"></i>sem foto</div>'+SUP.map(([s,ls])=>{const c={ok:0,aj:0,foto:0,sem:0};ls.forEach(l=>c[st(l)]++);
+return '<div class="rk"><span style="width:150px;flex:none">'+esc(s)+'</span><div style="display:flex;flex:1;max-width:520px;height:16px;background:#eee;border-radius:4px;overflow:hidden">'+["ok","foto","aj","sem"].map(k=>c[k]?'<i title="'+c[k]+'" style="width:'+c[k]/ls.length*100+'%;background:'+cor[k]+'"></i>':"").join("")+'</div><b>'+c.ok+" de "+ls.length+" conferida(s)</b></div>"}).join("")+"</div>"}
 function resumo(f,itens){const R=v=>"R$ "+br(v),cont={};let linhas="";
 SUP.forEach(([s,ls])=>ls.forEach(l=>{const sel=((f[l]||{}).itens||[]).map(c=>itens.find(i=>i.c==c)).filter(Boolean);if(!sel.length)return;let tf=0,tc=0,sem=0;
 sel.forEach(i=>{cont[i.n]=(cont[i.n]||0)+1;const p=i.loja(l);if(p==null)sem++;else{tf+=i.f*3;tc+=p*3}});
@@ -799,26 +802,26 @@ function slidesCarrinho(){const S2=[],f=E.d[PER]||{},itens=itensDaSemana(),R=v=>
 const apPreco=()=>{if(w<0)return alert("A pesquisa de preços deste período ainda não foi carregada.");apresentar("Fidelidade · Preços · "+PER,slidesPreco())};
 const apFotos=()=>apresentar("Fidelidade · Fotos do carrinho · "+PER,slidesCarrinho());
 const IMP='<label class="bt imp">Carregar pesquisa (arquivo)<input type="file" accept=".json" hidden></label> ';
-function barra(){return '<div class="fbarra"><select id="per">'+periodos().map(x=>"<option"+(x==PER?" selected":"")+">"+esc(x)+"</option>").join("")+'</select><button class="bt" id="novo">+ Novo período</button><span style="flex:1"></span><button class="bt ap" id="app1">▶ Apresentar preços</button><button class="bt ap" id="app2">▶ Apresentar fotos</button></div>'}
+function barra(){return '<div class="fbarra"><select id="per">'+periodos().map(x=>"<option"+(x==PER?" selected":"")+">"+esc(x)+"</option>").join("")+'</select>'+(T=="f"?'<button class="bt" id="novo">+ Novo período</button>':"")+'<span style="flex:1"></span>'+(T=="f"?'<button class="bt ap" id="app2">▶ Apresentar fotos</button>':'<button class="bt ap" id="app1">▶ Apresentar preços</button>')+'</div>'}
 function render(){const ps=periodos();if(!PER||!ps.includes(PER))PER=ps[0];w=W.findIndex(s=>s.nome==PER);
-let h='<h2>Fidelidade / Carrinho</h2><div class="t1"><button data-t="v" class="'+(T=="v"?"on":"")+'">Visão geral</button><button data-t="p" class="'+(T=="p"?"on":"")+'">Tabelas e simulador</button></div>';
+let h='<h2>Fidelidade / Carrinho</h2><div class="t1"><button data-t="p" class="'+(T=="p"?"on":"")+'">Pesquisa Fidelidade</button><button data-t="f" class="'+(T=="f"?"on":"")+'">Fotos do carrinho</button></div>';
 const sem='<div class="nota">A pesquisa de preços deste período ainda não foi carregada.</div>';
 if(AVISO)h+='<div class="card">'+esc(AVISO)+"</div>";
 else if(!ps.length)h+='<div class="card">Ainda não há dados.</div>';
 else{h+=barra();
-if(T=="v")h+=(w>=0?grafico():sem)+'<h3>Fotos do carrinho</h3>'+telaFotos();
+if(T=="f")h+=telaFotos();
 else if(w<0)h+=sem;
-else{if(!W[w].abas[a])a="Consolidado";h+='<div class="nota">Entrega toda quarta. Pesquisa de todos os itens da fidelidade; no carrinho, cada loja escolhe os seus itens.</div><div class="t2">'+Object.keys(W[w].abas).map(n=>'<button data-a="'+n+'" class="'+(n==a?"on":"")+'">'+n+"</button>").join("")+"</div>"+tabela(W[w].abas[a])}}
+else{if(!W[w].abas[a])a="Consolidado";h+='<div class="nota">Entrega toda quarta. Pesquisa de todos os itens da fidelidade; no carrinho, cada loja escolhe os seus itens.</div>'+grafico()+'<div class="t2">'+Object.keys(W[w].abas).map(n=>'<button data-a="'+n+'" class="'+(n==a?"on":"")+'">'+n+"</button>").join("")+"</div>"+tabela(W[w].abas[a])}}
 C.innerHTML=h;
 qa("[data-t]").forEach(b=>b.onclick=()=>{T=b.dataset.t;render()});
 if(AVISO||!ps.length)return;
 if(T=="p"||!W.length)C.insertAdjacentHTML("beforeend",IMP);
 q("#per").onchange=e=>{PER=e.target.value;a="Consolidado";render()};
-q("#novo").onclick=()=>{const n=(prompt("Nome do período (ex.: 27/12 a 02/01)")||"").trim();if(n){PER=n;acao("periodo",{per:n})}};
-q("#app1").onclick=apPreco;q("#app2").onclick=apFotos;
+if(q("#novo"))q("#novo").onclick=()=>{const n=(prompt("Nome do período (ex.: 27/12 a 02/01)")||"").trim();if(n){PER=n;acao("periodo",{per:n})}};
+if(q("#app1"))q("#app1").onclick=apPreco;if(q("#app2"))q("#app2").onclick=apFotos;
 if(q(".imp input"))q(".imp input").onchange=async e=>{try{const s=JSON.parse(await e.target.files[0].text());await acao("importar",{semanas:s})}catch(x){alert("Arquivo inválido")}};
 qa("[data-a]").forEach(b=>b.onclick=()=>{a=b.dataset.a;render()});
-if(T=="v")ligaFotos();else ligaSim()}
+if(T=="f")ligaFotos();else ligaSim()}
 const app=document.getElementById("app");
 const menu=m=>{document.querySelectorAll("#side button").forEach(b=>b.classList.toggle("on",b.dataset.m==m));C.hidden=m!="c";app.hidden=m=="c";if(m=="c")carrega()};
 document.querySelectorAll("#side button").forEach(b=>b.onclick=()=>menu(b.dataset.m));

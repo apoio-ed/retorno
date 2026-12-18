@@ -105,6 +105,10 @@ body .card{border-radius:8px}
 body.comside{padding-left:220px}#side{display:none;position:fixed;left:0;top:0;bottom:0;width:220px;z-index:30}body.comside #side{display:block}
 body.comside #app{max-width:none;margin:0;padding:16px 28px 48px}body.comside #app .hd{margin:0}body.comside #app .hd .in{max-width:none}
 #side h3{margin:0 0 14px;font-size:20px}#side button{display:block;width:100%;text-align:left;cursor:pointer;color:var(--tx)}#side button small{display:block;color:var(--mu)}
+#sidef{display:none;position:fixed;left:0;bottom:0;width:220px;z-index:31;padding:12px 12px 14px;border-top:1px solid #dcdcdc;background:#ebebeb;font-size:13px}body.comside #sidef{display:block}
+#sidef .mu{margin-bottom:8px;color:#5d5d5d}#sidef button{display:block;border:1px solid #cfcfcf;background:#fff;border-radius:6px;padding:7px 12px;font-weight:600;cursor:pointer;color:#1b1b1b}#sidef #tm{width:100%;margin-bottom:8px;text-align:left}#sidef .r2{display:flex;gap:8px}
+html.escuro{filter:invert(1) hue-rotate(180deg);background:#fff}html.escuro img,html.escuro video,html.escuro canvas{filter:invert(1) hue-rotate(180deg)}
+@media(max-width:760px){#sidef{position:static;width:auto}}
 #fc{padding:16px 28px 48px}#app[hidden],#fc[hidden]{display:none}
 @media(max-width:760px){body.comside{padding-left:0}body.comside #side{position:static;width:auto}}
 </style><style>#fc{width:100%;min-width:0;box-sizing:border-box;max-width:1200px;margin:0 auto;padding:16px 16px 48px}
@@ -693,7 +697,7 @@ function apresentarReuniao(r,tarefas,respostas,usuarios,anexos){
   apresentar("Retorno da Reunião · "+(r.data||""),S0)}
 
 const anexoDe=t=>t.an||(t.txt?"":/simplifica/i.test(t.t)?"Saída dos itens precificados, para acompanhar a venda":(S.user&&S.user.papel==="admin"?"Anexo opcional":""));
-</script><nav id="side"><h3>Solzão</h3><button data-m="r" class="on">Reunião semanal<small>Responder, painel, histórico</small></button><button data-m="c">Fidelidade / Carrinho<small>Pesquisa e fotos</small></button></nav><div id="fc" hidden></div>
+</script><nav id="side"><h3>Solzão</h3><button data-m="r" class="on">Reunião semanal<small>Responder, painel, histórico</small></button><button data-m="c">Fidelidade / Carrinho<small>Pesquisa e fotos</small></button></nav><div id="sidef"><div class="mu">usuário <b id="sun"></b></div><button id="tm"></button><div class="r2"><button id="at">Atualizar</button><button id="sa">Sair</button></div></div><div id="fc" hidden></div>
 <script>(function(){const LOJAS=["Acará","Alça","Boa Vista","Bragança","Cametá","Curralinho","Ig. Miri","Mocajuba","Oeiras","Ponta de Pedras","Tailândia"];const SUP=[["Aroldo",["Boa Vista","Curralinho","Oeiras","Ponta de Pedras"]],["Leandro",["Acará","Bragança","Tailândia"]],["Fabrício",["Ig. Miri","Mocajuba"]],["Manoel",["Cametá"]],["Alça",["Alça"]]];let W=[],E={p:["17 a 26/12"],d:{}},CARREGOU=false,LE=false,AVISO="";const FOTO={},ABERTO={};
 let T="p",w=0,a="Consolidado";const C=document.getElementById("fc"),q=s=>C.querySelector(s),qa=s=>C.querySelectorAll(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const fmt=([t,v])=>t=="m"?v.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2}):t=="p"?(v*100).toFixed(1).replace(".",",")+"%":v;
@@ -858,6 +862,10 @@ if(T=="f")ligaFotos();else ligaSim()}
 const app=document.getElementById("app");
 const menu=m=>{document.querySelectorAll("#side button").forEach(b=>b.classList.toggle("on",b.dataset.m==m));C.hidden=m!="c";app.hidden=m=="c";if(m=="c")carrega()};
 document.querySelectorAll("#side button").forEach(b=>b.onclick=()=>menu(b.dataset.m));
-let antes=null;const porta=()=>{const ok=!!document.querySelector("#app #nav")&&!!S.user&&/^(edlin|thalita|salan)\b/i.test(S.user.nome||"");if(ok===antes)return;antes=ok;document.body.classList.toggle("comside",ok);if(!ok){W=[];CARREGOU=false}menu("r")};
+const temaEsc=()=>document.documentElement.classList.contains("escuro"),pTema=()=>{document.getElementById("tm").textContent=temaEsc()?"☀ Tema claro":"☾ Tema escuro"};
+try{if(localStorage.getItem("tema")==="escuro")document.documentElement.classList.add("escuro")}catch(e){}pTema();
+document.getElementById("tm").onclick=()=>{document.documentElement.classList.toggle("escuro");try{localStorage.setItem("tema",temaEsc()?"escuro":"claro")}catch(e){}pTema()};
+document.getElementById("at").onclick=()=>location.reload();document.getElementById("sa").onclick=()=>{const s=document.getElementById("sair");if(s)s.click()};
+let antes=null;const porta=()=>{if(S.user)document.getElementById("sun").textContent=String(S.user.nome||"").toUpperCase();const ok=!!document.querySelector("#app #nav")&&!!S.user&&/^(edlin|thalita|salan)\b/i.test(S.user.nome||"");if(ok===antes)return;antes=ok;document.body.classList.toggle("comside",ok);if(!ok){W=[];CARREGOU=false}menu("r")};
 new MutationObserver(porta).observe(app,{childList:true,subtree:true});porta()})();</script>
 </body></html>

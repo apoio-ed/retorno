@@ -825,7 +825,7 @@ const nrm=s=>String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCa
 const IGNORA=/^(CX|FD|PET|TP1|T1|TIPO|DE|COM|SEM|UN|GR|ML|KG|NE|INT|PC|BDJ|AERO|DES|\d.*|.{1,2})$/;
 function lidos(texto,itens){const T=" "+nrm(texto),tem=w=>T.indexOf(" "+w)>=0;
 return itens.map(i=>{const w=nrm(i.n).trim().split(" ").filter(x=>!IGNORA.test(x));let ok;
-if(i.fora){const z=w.filter(x=>x.length>2&&!/\d/.test(x));ok=z.length>=2&&z.filter(tem).length/z.length>=0.8;return ok?{c:i.c,p:T.indexOf(" "+z[0])}:null}
+if(i.fora){const z=w.filter(x=>x.length>2&&!/\d/.test(x));const sz=nrm(i.n).split(" ").map(x=>(x.match(/(?:X|^)(\d+(?:,\d+)?)(?:G|GR|ML|L|LT|KG)$/)||[])[1]).filter(Boolean).pop();ok=z.length>=2&&z.every(tem)&&(!sz||tem(sz));return ok?{c:i.c,p:T.indexOf(" "+z[0])}:null}
 if(w.includes("REXONA"))ok=tem("REXONA");else if(w[0]=="ACUCAR")ok=tem("ACUCAR")&&tem(w[1]);else if(w[0]=="PANETONE")ok=tem(w[2]||w[1]);else if(w[0]=="REFRI")ok=tem(w[1]);else ok=tem(w[0])&&w.slice(1).some(tem);
 return ok?{c:i.c,p:T.indexOf(" "+(w[0]=="REFRI"||w[0]=="PANETONE"?w[w.length-1]:w[0]))}:null}).filter(Boolean).sort((a,b)=>a.p-b.p).map(x=>x.c)}
 const LEITURA={};

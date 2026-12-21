@@ -1058,7 +1058,7 @@ function vstore(r,Cc,redeM){const x=r.x,m=r.m,v=r.v,f=x.fil,pr=VAR.prod[f]||{},c
    if(VM.nd(Cc.ini,Cc.fim)<=7){const hs=VM.hist(f,Cc.ini,Cc.fim,8,Cc.cut);if(hs.length>=4){
     const n=hs.length+1,av=hs.reduce((s,v)=>s+v,0)/hs.length,melhor=hs.filter(v=>v>c.fat).length+1,pior=n-melhor+1,DS={dom:"domingos",seg:"segundas",ter:"terças",qua:"quartas",qui:"quintas",sex:"sextas","sáb":"sábados"},nome=Cc.dia?DS[vsem(Cc.fim)]:"períodos iguais (mesmos dias da semana)",g=Cc.dia&&!["sáb","dom"].includes(vsem(Cc.fim))?"a":"o",ate=Cc.parc?" (comparando até a mesma hora)":"";
     const pos=pior==1?g.toUpperCase()+" pior":pior<=3?pior+"º pior".replace("º",g=="a"?"ª":"º").replace("pior","pior"):melhor==1?g.toUpperCase()+" melhor":melhor<=3?melhor+(g=="a"?"ª":"º")+" melhor":null;
-    le.push((pos?"Histórico: "+pos+" entre "+(g=="a"?"as":"os")+" últimos "+n+" "+nome:"Histórico: dentro do normal nos últimos "+n+" "+nome)+ate+"; "+vsg(c.fat/av-1)+" sobre a média de "+vrs(av)+".");
+    le.push((pos?"Histórico: "+pos+" entre "+(g=="a"?"as últimas ":"os últimos ")+n+" "+nome:"Histórico: dentro do normal "+(g=="a"?"nas últimas ":"nos últimos ")+n+" "+nome)+ate+"; "+vsg(c.fat/av-1)+" sobre a média de "+vrs(av)+".");
     if(bateu&&c.fat<av*.95)le.push("Atenção ao ler o 100%: bateu a meta, mas vendeu menos que a própria média recente.");
     if(dv!=null&&dv>=.05&&p.fat<av*.9)le.push("O crescimento de "+vsg(dv)+" engana: o comparativo 1 foi fraco ("+vrs(p.fat)+", abaixo da média).")}}
    const sm=Cc.sm&&Cc.sm.get(f);

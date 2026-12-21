@@ -852,7 +852,7 @@ c.querySelector("select").onchange=e=>marca(l,{s:e.target.value});
 c.querySelector("input[type=text]").onchange=e=>marca(l,{o:e.target.value});
 c.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>{if(confirm("Remover esta foto de "+l+"?"))acao("apagarFoto",{per:PER,loja:l,id:b.dataset.x})});
 c.querySelectorAll("img").forEach(im=>im.onclick=()=>{if(im.src)abreZoom(im.src)})});
-q("#cp").onclick=()=>{q("#msg").select();document.execCommand("copy");q("#cp").textContent="Copiada"};mostraFotos()}
+mostraFotos();if(q("#cp"))q("#cp").onclick=()=>{q("#msg").select();document.execCommand("copy");q("#cp").textContent="Copiada"}}
 /* ---------- Modo apresentação: preços e fotos ---------- */
 const periodos=()=>[...W.map(s=>s.nome),...E.p.filter(p=>!W.some(s=>s.nome==p))];
 function slidesPreco(){const S1=[];if(w<0)return S1;

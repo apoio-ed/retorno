@@ -743,7 +743,7 @@ function apresentarReuniao(r,tarefas,respostas,usuarios,anexos){
   apresentar("Retorno da Reunião · "+(r.data||""),S0)}
 
 const anexoDe=t=>t.an||(t.txt?"":/simplifica/i.test(t.t)?"Saída dos itens precificados, para acompanhar a venda":(S.user&&S.user.papel==="admin"?"Anexo opcional":""));
-</script><nav id="side"><div class="sbl">Solzão<small>Acompanhamento</small></div><button data-m="r" class="on">Reunião semanal<small>Responder, painel, histórico</small></button><button data-m="c">Fidelidade / Carrinho<small>Pesquisa e fotos</small></button><button data-m="v">Varejo diário<small>Resumo, causa e ação por loja</small></button><img class="smas" src="mascote.webp" alt="Mascote Solzão"></nav><div id="sidef"><div class="mu">usuário <b id="sun"></b></div><div class="r2"><button id="at">Atualizar</button><button id="sa">Sair</button></div></div><div id="fc" hidden></div>
+</script><nav id="side"><div class="sbl">Solzão<small>Acompanhamento</small></div><button data-m="r" class="on">Reunião semanal<small>Responder, painel, histórico</small></button><button data-m="c">Fidelidade / Carrinho<small>Pesquisa e fotos</small></button><button data-m="v">Varejo diário<small>Resumo, causa e ação por loja</small></button><button data-m="a">Atacado diário<small>Lojas, RCAs e margem</small></button><img class="smas" src="mascote.webp" alt="Mascote Solzão"></nav><div id="sidef"><div class="mu">usuário <b id="sun"></b></div><div class="r2"><button id="at">Atualizar</button><button id="sa">Sair</button></div></div><div id="fc" hidden></div>
 <script>(function(){const LOJAS=["Acará","Alça","Boa Vista","Bragança","Cametá","Curralinho","Ig. Miri","Mocajuba","Oeiras","Ponta de Pedras","Tailândia"];const SUP=[["Aroldo",["Boa Vista","Curralinho","Oeiras","Ponta de Pedras"]],["Leandro",["Acará","Bragança","Tailândia"]],["Fabrício",["Ig. Miri","Mocajuba"]],["Manoel",["Cametá"]],["Alça",["Alça"]]];let W=[],E={p:["17 a 26/12"],d:{}},CARREGOU=false,LE=false,AVISO="";const FOTO={},ABERTO={};
 let T="p",w=0,a="Consolidado";const C=document.getElementById("fc"),q=s=>C.querySelector(s),qa=s=>C.querySelectorAll(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const fmt=([t,v])=>t=="m"?v.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2}):t=="p"?(v*100).toFixed(1).replace(".",",")+"%":v;
@@ -967,14 +967,14 @@ function cobPesquisa(){const cv=W[w].abas["Cobertura por loja"];if(!cv)return"";
 
 /* ===== Varejo diário (só Edlin): mesmas contas e filtros do painel do varejo; indícios de causa e registro de causa/ação ===== */
 let VT="a",VHL="",VHS="";
-let VAR=null,VC=[],VAB="",MV=false,VAVISO="",VM=null,VH="",VO={k:"",d:1};
+let VAR=null,VC=[],VCT=[],VAB="",MV=false,VAVISO="",VM=null,VH="",VO={k:"",d:1};
 const VS={modo:"dia",cmp:"eq",dia:null,reg:"",ges:""};
 const CAUSAS=["Ruptura / falta de produto","Falta de equipe","Preço / concorrente","Energia ou sistema fora","Clima / chuva","Fluxo baixo na região","Qualidade / validade","Evento ou feriado local","Outro"];
 const vn=s=>String(s).toLowerCase().replace(/(^|[\s.(])([a-zà-ú])/g,(m,a,b)=>a+b.toUpperCase()).replace(/ D([aeo]s?) /g," d$1 "),vrs=v=>"R$ "+Math.round(v).toLocaleString("pt-BR"),vpc=v=>v==null||!isFinite(v)?"—":Math.round(v*100)+"%",vsg=v=>v==null||!isFinite(v)?"—":(v>0?"+":"")+Math.round(v*100)+"%";
 const vdata=d=>d.slice(8)+"/"+d.slice(5,7),vsem=d=>["dom","seg","ter","qua","qui","sex","sáb"][new Date(d+"T12:00:00").getDay()];
 const VIMP='<label class="bt vimpl">Carregar arquivo do varejo<input type="file" accept=".json" id="vimp" hidden></label>';
 const ligaVimp=()=>{const i=q("#vimp");if(i)i.onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());await fc("varImportar",{dados:d});VAR=null;carregaVar()}catch(x){alert("Não consegui carregar: "+netErr(x))}}};
-async function carregaVar(){VAVISO=VAR?"":"Carregando…";render();try{const j=await fc("varTudo");VAR=j.varejo;VC=j.causas||[];VAVISO="";if(VAR&&!Array.isArray(VAR.dia)){VAR=null;VAVISO="Os dados guardados no site são do formato antigo. Rode a bat ATUALIZAR VAREJO DIARIO: ela envia os dados sozinha."}VM=VAR?mkMotor(VAR):null;if(!VAVISO)VAVISO=VAR?"":"Ainda não há dados do varejo no site. Rode a bat ATUALIZAR VAREJO DIARIO: ela envia os dados sozinha."}catch(e){VAVISO=netErr(e)}render()}
+async function carregaVar(){VAVISO=VAR?"":"Carregando…";render();try{const j=await fc("varTudo");VAR=j.varejo;setVC(j.causas);VAVISO="";if(VAR&&!Array.isArray(VAR.dia)){VAR=null;VAVISO="Os dados guardados no site são do formato antigo. Rode a bat ATUALIZAR VAREJO DIARIO: ela envia os dados sozinha."}VM=VAR?mkMotor(VAR):null;if(!VAVISO)VAVISO=VAR?"":"Ainda não há dados do varejo no site. Rode a bat ATUALIZAR VAREJO DIARIO: ela envia os dados sozinha."}catch(e){VAVISO=netErr(e)}render()}
 /* Motor: as mesmas regras do painel do varejo (períodos, comparativos, meta pelo peso do dia da semana, projeção do dia pela hora) */
 function mkMotor(D){
 const dt=s=>new Date(s+"T12:00:00"),iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"),mais=(s,k)=>{const d=dt(s);d.setDate(d.getDate()+k);return iso(d)};
@@ -1124,9 +1124,9 @@ function vstore(r,Cc,redeM){const x=r.x,m=r.m,v=r.v,f=x.fil,pr=VAR.prod[f]||{},c
 let VAN=new Map(),VCC=null;
 const hts=ms=>new Date(+ms).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}).replace(",",", ").replace(",  ",", ");
 const vrecDia=(fil,dia)=>VC.filter(c=>c.fil==fil&&c.data==dia&&c.causa=="Análise do dia").pop();
-async function vfx(a,x){try{const j=await fc(a,x);VC=j.causas;render();return j}catch(e){falha(e);return null}}
+async function vfx(a,x){try{const j=await fc(a,x);setVC(j.causas);render();return j}catch(e){falha(e);return null}}
 async function vsalvaAn(a,feito){let rec=vrecDia(a.x.fil,VCC.fim);
- if(!rec){try{const j=await fc("varMarcar",{reg:{fil:a.x.fil,data:VCC.fim,causa:"Análise do dia",det:a.resumo.slice(0,290),acao:a.ac.join(" | ").slice(0,490),prazo:""}});VC=j.causas;rec=j.causas[j.causas.length-1]}catch(e){falha(e);return}}
+ if(!rec){try{const j=await fc("varMarcar",{reg:{fil:a.x.fil,data:VCC.fim,causa:"Análise do dia",det:a.resumo.slice(0,290),acao:a.ac.join(" | ").slice(0,490),prazo:""}});setVC(j.causas);rec=j.causas[j.causas.length-1]}catch(e){falha(e);return}}
  if(feito===null){render();return}
  await vfx("varMarcar",{reg:{id:rec.id,st:feito?"Feito":"Pendente"}})}
 function vhist(){const nm=f=>{const L=VM.LJ.find(x=>x.fil==f);return L?vn(L.loja):f},lsj=[...new Set(VC.map(c=>c.fil))],op=(v,tx,s)=>"<option value='"+v+"'"+(s==v?" selected":"")+">"+tx+"</option>",
@@ -1171,10 +1171,12 @@ function indTxt(r){const le=(VAN.get(r.x.fil)||{}).le||[],bateu=r.v.r!=null&&r.v
  l=bateu?(le.length?le:(r.v.ind.length?r.v.ind:["Bateu sem ressalva: cupons "+vsg(dn)+" e ticket "+vsg(dt)])):(r.v.ind.length?r.v.ind:le);
  return l.length?esc(l[0])+(l.length>1?" (+"+(l.length-1)+")":""):"—"}
 function vchave(r,k,fim){const x=r.x,m=r.m;switch(k){case"loja":return String(x.loja).toLowerCase();case"venda":return x.c.fat;case"pm":return r.v.r;case"vs":return x.p.fat>0?x.c.fat/x.p.fat-1:null;case"nf":return x.c.nf;case"tk":return x.c.tk;case"ipn":return x.c.ipn;case"mg":return x.c.m;case"mes":return m?m.ritmo:null;case"ind":return r.v.nv;case"reg":{const g=VC.filter(c=>c.fil==x.fil&&c.data==fim);return g.length?g[g.length-1].st:null}}return null}
-function renderVar(){let h='<div class="hd fch"><div class="in"><img src="logo.svg" alt="Solzão Atacarejo"><div class="who" style="color:#fff">'+esc(typeof S!=="undefined"&&S.user?S.user.nome:"")+'</div></div></div><h2>Varejo diário</h2>';
+function renderVar(){let h='<div class="hd fch"><div class="in"><img src="logo.svg" alt="Solzão Atacarejo"><div class="who" style="color:#fff">'+esc(typeof S!=="undefined"&&S.user?S.user.nome:"")+'</div></div></div><h2>'+(ATK?"Atacado diário":"Varejo diário")+'</h2>';
  if(VAVISO||!VAR||!VM){C.innerHTML=h+'<div class="card">'+esc(VAVISO||"Sem dados.")+"</div>"+VIMP;ligaVimp();return}
- h+='<div class="t1" id="vtabs"><button data-vt="a" class="'+(VT=="a"?"on":"")+'">Análise de hoje</button><button data-vt="h" class="'+(VT=="h"?"on":"")+'">Histórico de resoluções ('+VC.length+')</button></div>';
+ if(ATK){renderAtk(h);return}
+  h+='<div class="t1" id="vtabs"><button data-vt="a" class="'+(VT=="a"?"on":"")+'">Análise de hoje</button><button data-vt="m" class="'+(VT=="m"?"on":"")+'">Margem abaixo de 15%</button><button data-vt="h" class="'+(VT=="h"?"on":"")+'">Histórico de resoluções ('+VC.length+')</button></div>';
  if(VT=="h"){C.innerHTML=h+vhist();ligaTabs();ligaHist();return}
+  if(VT=="m"){const mt=mgTela("v");C.innerHTML=h+mt.h;ligaTabs();mt.liga();return}
  const mes=VM.DATAS.filter(d=>d.slice(0,7)==VM.MES);if(!VS.dia||!mes.includes(VS.dia))VS.dia=mes[mes.length-1];
  const Cc=VM.calc(VS),CM=VM.calc({modo:"acc",cmp:VS.cmp,dia:VS.dia,reg:VS.reg,ges:VS.ges}),mm=new Map(CM.itens.map(x=>[x.fil,x]));
  const R=Cc.itens.map(x=>({x,v:vind(x,Cc),m:mm.get(x.fil)})),pend=VC.filter(c=>c.st=="Pendente"),cm=R.filter(r=>r.x.meta);
@@ -1205,7 +1207,7 @@ function renderVar(){let h='<div class="hd fch"><div class="in"><img src="logo.s
  qa("tr.vlj").forEach(tr=>tr.onclick=()=>{VAB=VAB==tr.dataset.f?"":tr.dataset.f;render()});
  qa(".vgbt").forEach(b=>b.onclick=e=>{e.stopPropagation();VG=b.dataset.g;render()});
  qa(".vabre").forEach(b=>b.onclick=()=>{VAB=b.dataset.f;render();const e=q("tr.vpn");if(e)e.scrollIntoView({block:"center"})});
- const vf=async(a,x)=>{try{const j=await fc(a,x);VC=j.causas;render()}catch(e){falha(e)}};
+ const vf=async(a,x)=>{try{const j=await fc(a,x);setVC(j.causas);render()}catch(e){falha(e)}};
  qa(".vsalva").forEach(b=>b.onclick=()=>{const p=b.closest(".vbox");vf("varMarcar",{reg:{fil:b.dataset.f,data:b.dataset.d,causa:p.querySelector(".vc").value,det:p.querySelector(".vdet").value.trim(),acao:p.querySelector(".vac").value.trim(),prazo:p.querySelector(".vpz").value,st:"Pendente"}})});
  qa(".vsv").forEach(b=>b.onclick=()=>{const a=VAN.get(b.dataset.f);if(vrecDia(a.x.fil,VCC.fim)){alert("Este resumo já está salvo. Veja em Histórico de resoluções.");return}vsalvaAn(a,null).then(()=>alert("Resumo salvo no histórico da loja "+vn(a.x.loja)+"."))});
  qa(".vok").forEach(b=>b.onclick=()=>{const a=VAN.get(b.dataset.f),r=vrecDia(a.x.fil,VCC.fim);vsalvaAn(a,!(r&&r.st=="Feito"))});
@@ -1233,8 +1235,134 @@ if(q("#app1"))q("#app1").onclick=apPreco;if(q("#app2"))q("#app2").onclick=apFoto
 if(q(".imp input"))q(".imp input").onchange=async e=>{try{const s=JSON.parse(await e.target.files[0].text());await acao("importar",{semanas:s})}catch(x){alert("Arquivo inválido")}};
 qa("[data-a]").forEach(b=>b.onclick=()=>{a=b.dataset.a;render()});
 if(T=="f")ligaFotos();else ligaSim()}
+/* ===== Margem baixa (varejo <15%, atacado <10%) e Atacado diário (só Edlin) ===== */
+let ATK=false,AT="a",MGF={dia:"",fil:"",ges:""},ATF={dia:"",per:"acc",fil:"",ges:""};const MOP=new Set();
+const MCAUSAS=["Preço de cadastro errado","Rebaixa / promoção do dia","Desconto dado na venda","Custo subiu e o preço não acompanhou","Validade / avaria","Outro"];
+const ACAUSAS=["Cliente comprou menos / sem pedido","Vendedor sem visita ou afastado","Ruptura / falta de produto","Preço / concorrente","Entrega ou financeiro (bloqueio)","Meta do dia não acompanhada","Outro"];
+const setVC=l=>{VCT=l||[];VC=VCT.filter(c=>String(c.fil).indexOf("A:")!==0&&String(c.causa).indexOf("Margem")!==0)};
+const br2=v=>"R$ "+v.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2}),pc1=v=>v==null||!isFinite(v)?"—":(v*100).toLocaleString("pt-BR",{minimumFractionDigits:1,maximumFractionDigits:1})+"%",qt=v=>v.toLocaleString("pt-BR",{maximumFractionDigits:3});
+const mgm=(v,c)=>v?(v-c)/v:null,cor=p=>p==null?"":p<.9?"vxr":p<.98?"vxa":"vxg";
+const opt=(v,tx,s)=>'<option value="'+esc(v)+'"'+(String(s)==String(v)?" selected":"")+">"+esc(tx)+"</option>";
+const kc=(v,t)=>'<div class="kc"><b>'+v+"</b><span>"+t+"</span></div>";
+const grupo=(L,f)=>{const m=new Map();L.forEach(x=>{const k=f(x);(m.get(k)||m.set(k,[]).get(k)).push(x)});return [...m]};
+async function regGrava(a,x){try{const j=await fc(a,x);setVC(j.causas);render();return j}catch(e){falha(e);return null}}
+
+/* bloco comum de resolução: registrar causa e ação, salvar resumo, marcar como feito, texto */
+function regBloco(chave,fil,dia,tipo,causas){const rs=VCT.filter(c=>c.fil==fil&&c.data==dia&&String(c.causa).indexOf(tipo)===0),res=rs.filter(c=>c.causa==tipo+": resumo").pop(),feito=res&&res.st=="Feito",ab=MOP.has("f"+chave);
+ return '<div class="vbt" style="margin-top:8px"><button data-salva="'+esc(chave)+'">💾 Salvar resumo</button><button data-ok="'+esc(chave)+'">'+(feito?"✅ Feito (desfazer)":"✔ Marcar como feito")+'</button><button data-txt="'+esc(chave)+'">📝 Texto para ajuste</button><button data-form="'+esc(chave)+'">➕ Registrar causa e ação</button></div>'
+ +'<div class="dtx" hidden><textarea style="width:100%;height:190px;margin-top:6px"></textarea><button data-copia="1">Copiar</button></div>'
+ +(ab?'<div class="vcol" style="margin-top:8px"><select class="rc">'+causas.map(c=>"<option>"+esc(c)+"</option>").join("")+'</select><input class="rd" maxlength="300" placeholder="O que aconteceu (detalhe)"><textarea class="ra" maxlength="500" placeholder="O que fazer"></textarea><label class="sub">Prazo <input type="date" class="rp"></label><div><button class="bt" data-grava="'+esc(chave)+'">Salvar causa e ação</button></div></div>':"")
+ +rs.filter(c=>c.causa!=tipo+": resumo").map(regItem).join("")}
+function regItem(c,extra){return '<div class="vit st'+(c.st=="Feito"?"f":c.st=="Não feito"?"n":"p")+'">'+(typeof extra=="string"?"<div><b>"+esc(extra)+"</b></div>":"")+"<div><b>"+esc(c.causa.replace(/^[^:]+: /,""))+"</b>"+(c.det?" — "+esc(c.det):"")+"</div>"+(c.acao?"<div>➜ "+esc(c.acao)+(c.prazo?" · prazo "+vdata(c.prazo):"")+"</div>":"")+'<div class="sub">Salvo em '+hts(c.id)+'</div><div class="vbt"><span>'+esc(c.st)+'</span><button data-st="'+c.id+'|Feito">Feito</button><button data-st="'+c.id+'|Não feito">Não feito</button><button data-st="'+c.id+'|Pendente">Pendente</button><button data-del="'+c.id+'">Apagar</button></div></div>'}
+/* histórico no fim da tela */
+function regHist(tipo,nome){const rs=VCT.filter(c=>String(c.causa).indexOf(tipo)===0).sort((a,b)=>b.id-a.id);let o='<h3 style="margin:18px 0 6px">Histórico de resoluções ('+rs.length+")</h3>";
+ if(!rs.length)return o+'<div class="empty">Nada registrado ainda. Use os botões no bloco de cada loja.</div>';
+ let d="";rs.slice().sort((a,b)=>b.data.localeCompare(a.data)||b.id-a.id).forEach(c=>{if(c.data!=d){d=c.data;o+="<h4 style='margin:10px 0 4px'>"+vsem(d)+" "+vdata(d)+"</h4>"}o+=regItem(c,nome(c.fil))});return o}
+/* liga os botões; info(chave) devolve {fil,dia,tipo,resumo,texto} */
+function regLiga(info){const R=()=>render();
+ const resumo=async(k,st)=>{const a=info(k);let r=VCT.filter(c=>c.fil==a.fil&&c.data==a.dia&&c.causa==a.tipo+": resumo").pop();
+  if(!r){const j=await regGrava("varMarcar",{reg:{fil:a.fil,data:a.dia,causa:a.tipo+": resumo",det:a.resumo.slice(0,300),acao:"",prazo:""}});if(!j)return false;r=j.causas[j.causas.length-1]}
+  if(st!==null)await regGrava("varMarcar",{reg:{id:r.id,st:st}});return true};
+ qa("[data-salva]").forEach(b=>b.onclick=async()=>{b.disabled=true;if(await resumo(b.dataset.salva,null))alert("Resumo salvo no histórico.")});
+ qa("[data-ok]").forEach(b=>b.onclick=()=>{b.disabled=true;resumo(b.dataset.ok,b.textContent.indexOf("desfazer")>0?"Pendente":"Feito")});
+ qa("[data-txt]").forEach(b=>b.onclick=()=>{const x=b.closest(".vbt").nextElementSibling;x.hidden=!x.hidden;x.querySelector("textarea").value=info(b.dataset.txt).texto()});
+ qa("[data-copia]").forEach(b=>b.onclick=()=>{const t=b.previousElementSibling;t.select();const ok=()=>b.textContent="Copiado ✓";navigator.clipboard?navigator.clipboard.writeText(t.value).then(ok,()=>{document.execCommand("copy");ok()}):(document.execCommand("copy"),ok())});
+ qa("[data-form]").forEach(b=>b.onclick=()=>{const k="f"+b.dataset.form;MOP.has(k)?MOP.delete(k):MOP.add(k);R()});
+ qa("[data-grava]").forEach(b=>b.onclick=()=>{const a=info(b.dataset.grava),p=b.closest(".vcol"),v=s=>p.querySelector(s).value.trim();if(!v(".rd")&&!v(".ra")){alert("Escreva o que aconteceu ou o que fazer.");return}b.disabled=true;MOP.delete("f"+b.dataset.grava);regGrava("varMarcar",{reg:{fil:a.fil,data:a.dia,causa:a.tipo+": "+v(".rc"),det:v(".rd"),acao:v(".ra"),prazo:v(".rp")}})});
+ qa("[data-st]").forEach(b=>b.onclick=()=>{const p=b.dataset.st.split("|");regGrava("varMarcar",{reg:{id:+p[0],st:p[1]}})});
+ qa("[data-del]").forEach(b=>b.onclick=()=>{if(confirm("Apagar este registro?"))regGrava("varApagar",{id:+b.dataset.del})});
+ qa("[data-abre]").forEach(b=>b.onclick=()=>{const k=b.dataset.abre;MOP.has(k)?MOP.delete(k):MOP.add(k);R()})}
+const nDocs=(L,k)=>new Set(L.filter(l=>!l.n).map(k)).size+L.reduce((t,l)=>t+(l.n||0),0);
+const seta=k=>MOP.has(k)?"▾ ":"▸ ";
+
+/* ---------- margem baixa: modo "v" (loja > produto > cupom) ou "a" (loja > RCA > produto > pedido) ---------- */
+const POS={B:"Bloqueado",L:"Liberado",M:"Montado",F:"Faturado",P:"Pendente"};
+function mgLinhas(M,modo){return M.linhas.map(l=>modo=="v"?{cp:l[0],fil:String(l[1]),q:l[2],pv:l[3],cu:l[4],h:l[5],doc:l[6],cx:l[7],dia:l[8],obs:M.obs[l[9]],tipo:l[10],n:l[11]}
+ :{cp:l[0],u:String(l[1]),fil:String((VAR.atacado.rcas[l[1]]||{}).filial),q:l[3],pv:l[4],cu:l[5],h:l[10],doc:l[2],pos:l[6],mot:l[7],dia:l[13],obs:M.obs[l[14]],tipo:l[15]})}
+const soma=L=>L.reduce((t,l)=>{t.v+=l.q*l.pv;t.c+=l.q*l.cu;t.q+=l.q;return t},{v:0,c:0,q:0});
+function mgTela(modo){const M=modo=="v"?VAR.margem:(VAR.atacado||{}).margem,lim=modo=="v"?"15%":"10%",tipo=modo=="v"?"Margem varejo":"Margem atacado";
+ if(!M||!M.linhas)return {h:'<div class="card">Os dados de margem ainda não chegaram. Rode a bat ATUALIZAR VAREJO DIARIO.</div>',liga:()=>{}};
+ const A=VAR.atacado||{},rc=A.rcas||{},todas=mgLinhas(M,modo),ds=[...new Set(todas.map(l=>l.dia))].sort();if(!ds.includes(MGF.dia))MGF.dia=ds[ds.length-1];
+ const nomeL=f=>{if(modo=="v"){const x=VAR.lojas.find(y=>y.fil==f);return x?vn(x.loja):f}const r=Object.values(rc).find(y=>String(y.filial)==f);return r?r.loja:"Loja "+f};
+ const gesDe=l=>modo=="a"?(rc[l.u]||{}).gestor:"",dia=todas.filter(l=>l.dia==MGF.dia),ges=modo=="a"?[...new Set(dia.map(gesDe))].sort():[];
+ const L=dia.filter(l=>(!MGF.fil||l.fil==MGF.fil)&&(modo!="a"||!MGF.ges||gesDe(l)==MGF.ges)),T=soma(L),lojas=grupo(L,l=>l.fil).map(([f,ls])=>({f,ls,t:soma(ls)})).sort((a,b)=>b.t.v-a.t.v);
+ const pn=cp=>(M.prods[cp]||["?",""])[0],un=cp=>(M.prods[cp]||["",""])[1],doc=modo=="v"?"cupons":"pedidos",kdoc=l=>modo=="v"?l.doc+"|"+l.cx+"|"+l.fil:l.doc;
+ let h='<div class="fbarra vfil"><label>Dia<select id="mgd">'+ds.slice().reverse().map(d=>opt(d,vsem(d)+" "+vdata(d),MGF.dia)).join("")+'</select></label><label>Loja<select id="mgl">'+opt("","Todas",MGF.fil)+[...new Set(dia.map(l=>l.fil))].map(f=>opt(f,nomeL(f),MGF.fil)).join("")+"</select></label>"+(modo=="a"?'<label>Supervisor<select id="mgg">'+opt("","Todos",MGF.ges)+ges.map(g=>opt(g,g,MGF.ges)).join("")+"</select></label>":"")+"</div>";
+ h+='<div class="sub" style="margin-bottom:6px">Itens vendidos com margem abaixo de '+lim+(MGF.dia==M.dia?" · hoje até "+M.hora:"")+" · mês carregado: "+vdata(ds[0])+" a "+vdata(ds[ds.length-1])+"</div>";
+ const neg=new Set(L.filter(l=>l.pv<l.cu).map(l=>l.cp)).size,sem=new Set(L.filter(l=>l.tipo!="sim").map(l=>l.cp)).size;
+ const regs=VCT.filter(c=>String(c.causa).indexOf(tipo)===0),pend=regs.filter(c=>c.st=="Pendente").length;
+ h+='<div class="kps">'+kc(new Set(L.map(l=>l.cp)).size,"produtos abaixo de "+lim)+kc(vrs(T.v),"venda desses itens · margem "+pc1(mgm(T.v,T.c)))+kc(neg,"produtos abaixo do custo")+kc(sem,"sem promoção ou rebaixa encontrada")+kc(lojas.length+" · "+nDocs(L,kdoc),"lojas · "+doc)+kc(pend,"ações pendentes")+"</div>";
+ h+="<h3 style='margin:12px 0 6px'>Por loja</h3>";const info=new Map();
+ if(!lojas.length)h+='<div class="empty">Nenhum item abaixo de '+lim+" neste dia.</div>";
+ lojas.forEach(j=>{const ps=grupo(j.ls,l=>l.cp).map(([cp,ls])=>({cp,ls,t:soma(ls)})),maiores=ps.slice().sort((a,b)=>b.t.v-a.t.v),abx=ps.filter(p=>p.t.v<p.t.c),sp=ps.filter(p=>p.ls.some(l=>l.tipo!="sim")),chave=modo+j.f,nome=nomeL(j.f);
+  const resumo=nome+" "+vdata(MGF.dia)+": "+ps.length+" produto(s) abaixo de "+lim+", venda "+vrs(j.t.v)+", margem "+pc1(mgm(j.t.v,j.t.c))+", "+abx.length+" abaixo do custo, "+sp.length+" sem promoção/rebaixa. Maiores: "+maiores.slice(0,3).map(p=>pn(p.cp)).join("; ");
+  info.set(chave,{fil:(modo=="a"?"A:":"")+j.f,dia:MGF.dia,tipo,resumo,texto:()=>"Olá! "+nome+", "+vdata(MGF.dia)+": itens vendidos com margem abaixo de "+lim+". Favor conferir e ajustar.\n\n"+maiores.slice(0,15).map(p=>"• "+p.cp+" "+pn(p.cp)+" — "+qt(p.t.q)+" "+un(p.cp)+" a "+br2(p.t.v/p.t.q)+" (margem "+pc1(mgm(p.t.v,p.t.c))+")"+(p.ls.some(l=>l.tipo!="sim")?" · sem promoção/rebaixa":"")).join("\n")+(ps.length>15?"\n… e mais "+(ps.length-15)+" item(ns).":"")+"\n\nO que conferir: preço de cadastro, etiqueta, promoção do dia e desconto dado. Me retornem o que foi ajustado."});
+  h+='<div class="card"><div><b style="font-size:16px">'+esc(nome)+'</b></div><div class="sub">'+ps.length+" produto(s) · venda "+vrs(j.t.v)+' · margem <b class="vxr">'+pc1(mgm(j.t.v,j.t.c))+"</b> · "+nDocs(j.ls,kdoc)+" "+doc+"</div>"
+   +"<div style='margin-top:4px;font-size:13px'>"+(abx.length?"⛔ <b>"+abx.length+" abaixo do custo:</b> "+esc(abx.slice(0,3).map(p=>pn(p.cp)).join("; "))+"<br>":"")+(sp.length?"⚠ "+sp.length+" sem promoção ou rebaixa no dia: conferir preço<br>":"")+"💰 Maior venda: "+esc(maiores.slice(0,3).map(p=>pn(p.cp)+" ("+pc1(mgm(p.t.v,p.t.c))+")").join("; "))+"</div>"
+   +regBloco(chave,(modo=="a"?"A:":"")+j.f,MGF.dia,tipo,MCAUSAS)
+   +'<div style="margin-top:8px;cursor:pointer;font-weight:600" data-abre="d'+chave+'">'+seta("d"+chave)+"Detalhado</div>"+(MOP.has("d"+chave)?mgDet(modo,chave,j,M,pn,un,rc):"")+"</div>"});
+ h+=regHist(tipo,f=>nomeL(String(f).replace("A:","")));
+ return {h,liga:()=>{q("#mgd").onchange=e=>{MGF.dia=e.target.value;render()};q("#mgl").onchange=e=>{MGF.fil=e.target.value;render()};if(q("#mgg"))q("#mgg").onchange=e=>{MGF.ges=e.target.value;render()};regLiga(k=>info.get(k))}}}
+function mgDet(modo,chave,j,M,pn,un,rc){
+ const prods=(ls,k0)=>{let o='<div class="tbw"><table class="vt"><tr><th>Produto</th><th>Margem</th><th>Volume</th><th>Preço médio</th><th>Venda</th></tr>';
+  grupo(ls,l=>l.cp).map(([cp,x])=>({cp,x,t:soma(x)})).sort((a,b)=>b.t.v-a.t.v).forEach(p=>{const k=k0+"p"+p.cp;
+   o+='<tr style="cursor:pointer" data-abre="'+k+'"><td>'+seta(k)+p.cp+" <b>"+esc(pn(p.cp))+'</b></td><td class="vxr">'+pc1(mgm(p.t.v,p.t.c))+"</td><td>"+qt(p.t.q)+" "+esc(un(p.cp))+"</td><td>"+br2(p.t.v/p.t.q)+"</td><td>"+br2(p.t.v)+"</td></tr>";
+   if(MOP.has(k))o+='<tr><td colspan="5" style="background:#f8fafc"><table class="vt"><tr><th>'+(modo=="v"?"Cupom":"Pedido")+"</th><th>"+(modo=="v"?"Caixa":"Situação")+"</th><th>Hora</th><th>Volume</th><th>Preço</th><th>Custo</th><th>Margem</th><th>Observação</th></tr>"
+    +p.x.map(l=>"<tr><td><b>"+esc(l.n?l.n+" cupom(ns) somados":l.doc)+"</b></td><td>"+esc(modo=="v"?l.cx:(POS[l.pos]||l.pos)+(l.pos=="B"&&l.mot?" · "+l.mot:""))+"</td><td>"+esc(l.h)+"</td><td>"+qt(l.q)+"</td><td>"+br2(l.pv)+"</td><td>"+br2(l.cu)+'</td><td class="vxr">'+pc1(mgm(l.pv,l.cu))+'</td><td class="sub">'+esc(l.obs)+"</td></tr>").join("")+"</table></td></tr>"});
+  return o+"</table></div>"};
+ if(modo=="v")return prods(j.ls,"v"+j.f);
+ return grupo(j.ls,l=>l.u).map(([u,ls])=>({u,ls,t:soma(ls)})).sort((a,b)=>b.t.v-a.t.v).map(r=>{const k="r"+r.u;return '<div style="margin:8px 0 0 10px;cursor:pointer" data-abre="'+k+'">'+seta(k)+"<b>"+esc(vn((rc[r.u]||{}).nome||r.u))+'</b> <span class="sub">venda '+vrs(r.t.v)+" · margem "+pc1(mgm(r.t.v,r.t.c))+"</span></div>"+(MOP.has(k)?prods(r.ls,"a"+r.u):"")}).join("")}
+
+/* ---------- atacado diário: mesmas contas do painel do atacado (meta por dia da semana) ---------- */
+function atMotor(A){const ym=A.mes,n=new Date(+ym.slice(0,4),+ym.slice(5),0).getDate(),dias=[...Array(n)].map((_,i)=>ym+"-"+String(i+1).padStart(2,"0")),g=d=>new Date(d+"T12:00:00").getDay();
+ const du=d=>g(d)>0&&g(d)<6&&!A.feriados.includes(d),peso=d=>A.feriados.includes(d)?0:A.pw[g(d)],semDe=d=>{const x=+d.slice(8);return x<=6?0:x<=13?1:x<=20?2:x<=27?3:4},DUT=dias.filter(du).length;
+ const smDe=cods=>{const s=[0,0,0,0,0];cods.forEach(c=>{const r=A.rcas[c];if(!(r.meta>0))return;const t=r.sem.reduce((a,b)=>a+b,0)||1;r.sem.forEach((v,i)=>s[i]+=v*r.meta/t)});return s},tot=s=>s.reduce((a,b)=>a+b,0);
+ const esperado=(s,ate)=>tot(s)*dias.reduce((x,d)=>x+(d<=ate&&du(d)?(d==A.hoje?A.fh:1):0),0)/DUT;
+ const metaDia=(s,d)=>{const i=semDe(d),w=dias.reduce((t,x)=>t+(semDe(x)==i?peso(x):0),0);return w?s[i]*peso(d)/w:0};
+ const nsem=(d,k)=>{const x=new Date(d+"T12:00:00");x.setDate(x.getDate()-k);return x.toISOString().slice(0,10)};
+ const calc=(cods,dia,per)=>{const s=new Set(cods),sm=smDe(cods),ini=per=="dia"?dia:per=="sem"?dias.find(d=>semDe(d)==semDe(dia)):dias[0];
+  const P=A.ped.filter(p=>s.has(p[2])&&p[1]>=ini&&p[1]<=dia),v=P.reduce((t,p)=>t+p[5],0),c=P.reduce((t,p)=>t+p[6],0),acc=A.ped.filter(p=>s.has(p[2])&&p[1]>=dias[0]&&p[1]<=dia).reduce((t,p)=>t+p[5],0);
+  const hojeP=A.ped.filter(p=>s.has(p[2])&&p[1]==dia),vd=hojeP.reduce((t,p)=>t+p[5],0),ant=A.dias.filter(x=>x[0]==nsem(dia,7)&&s.has(x[1])).reduce((t,x)=>t+x[2],0);
+  const cm=new Set(cods.filter(u=>A.rcas[u].meta>0)),vm=P.filter(p=>cm.has(p[2])).reduce((t,p)=>t+p[5],0),accm=A.ped.filter(p=>cm.has(p[2])&&p[1]>=dias[0]&&p[1]<=dia).reduce((t,p)=>t+p[5],0),vdm=hojeP.filter(p=>cm.has(p[2])).reduce((t,p)=>t+p[5],0);
+  const meta=tot(sm),esp=esperado(sm,dia),md=metaDia(sm,dia),mper=per=="dia"?md:per=="sem"?sm[semDe(dia)]:meta;
+  return {v,c,ped:P.length,cli:new Set(P.map(p=>p[3])).size,vd,md,ant,acc,meta,esp,mper,vdm,pct:per=="acc"?(esp?accm/esp:null):(mper?vm/mper:null),proj:esp&&meta?accm/esp*meta:null,sem:cods.filter(u=>!hojeP.some(p=>p[2]==u))}};
+ return {calc,dias}}
+function atTela(){const A=VAR.atacado;if(!A)return {h:'<div class="card">Os dados do atacado ainda não chegaram. Rode a bat ATUALIZAR VAREJO DIARIO.</div>',liga:()=>{}};
+ const M=atMotor(A),ds=[...new Set(A.ped.map(p=>p[1]))].filter(d=>d.slice(0,7)==A.mes).sort();if(!ds.includes(ATF.dia))ATF.dia=ds[ds.length-1];
+ const D=ATF.dia,per=ATF.per,parc=D==A.hoje,hh=A.gerado.slice(11,16),cods=Object.keys(A.rcas).filter(u=>(!ATF.ges||A.rcas[u].gestor==ATF.ges)&&(!ATF.fil||A.rcas[u].filial==ATF.fil));
+ const T=M.calc(cods,D,per),lojas=grupo(cods,u=>A.rcas[u].filial).map(([f,cs])=>({f,cs,nome:A.rcas[cs[0]].loja,ges:A.rcas[cs[0]].gestor,x:M.calc(cs,D,per)})).sort((a,b)=>(a.x.pct??9)-(b.x.pct??9));
+ const lbl=per=="dia"?"da meta do dia":per=="sem"?"da meta da semana":"do que deveria ter até "+vdata(D),pNome=per=="dia"?"venda do dia":per=="sem"?"venda da semana":"venda do mês";
+ const todos=Object.values(A.rcas),gl=[...new Set(todos.map(r=>r.gestor))].filter(Boolean).sort(),ll=grupo(todos,r=>r.filial).map(([f,x])=>[f,x[0].loja]).sort((a,b)=>a[1].localeCompare(b[1]));
+ let h='<div class="fbarra vfil"><label>Dia<select id="atd">'+ds.slice().reverse().map(d=>opt(d,vsem(d)+" "+vdata(d),D)).join("")+'</select></label><label>Visão<select id="atp">'+opt("dia","Dia",per)+opt("sem","Semana",per)+opt("acc","Mês acumulado",per)+'</select></label><label>Supervisor<select id="atg">'+opt("","Todos",ATF.ges)+gl.map(g=>opt(g,g,ATF.ges)).join("")+'</select></label><label>Loja<select id="atl">'+opt("","Todas",ATF.fil)+ll.map(x=>opt(x[0],x[1],ATF.fil)).join("")+"</select></label></div>";
+ h+='<div class="sub" style="margin-bottom:6px">Dados de '+vdata(A.gerado.slice(0,10))+" às "+hh+(parc?" · o dia ainda está em andamento":"")+"</div>";
+ const pend=VCT.filter(c=>String(c.causa).indexOf("Atacado")===0&&c.st=="Pendente").length;
+ h+='<div class="kps">'+kc(vrs(T.v),pNome)+kc('<i style="font-style:normal" class="'+cor(T.pct)+'">'+pc1(T.pct)+"</i>",lbl)+kc(vrs(T.vd),"venda de "+vdata(D)+(T.md?" · "+pc1(T.vdm/T.md)+" da meta do dia ("+vrs(T.md)+")":""))+kc(T.proj?vrs(T.proj):"—","projeção do mês"+(T.proj?" · "+pc1(T.proj/T.meta)+" da meta "+vrs(T.meta):""))+kc(T.ped,"pedidos · "+T.cli+" clientes")+kc(pc1(mgm(T.v,T.c)),"margem")+kc(T.sem.length,"RCAs sem venda em "+vdata(D))+kc(pend,"ações pendentes")+"</div>";
+ h+="<h3 style='margin:12px 0 6px'>Análise por loja</h3>";const info=new Map();
+ lojas.forEach(j=>{const x=j.x,k="t"+j.f,R=j.cs.map(u=>({u,nome:vn(A.rcas[u].nome),x:M.calc([u],D,per)})),comMeta=R.filter(r=>r.x.meta),acima=comMeta.filter(r=>r.x.pct>=1).sort((a,b)=>b.x.pct-a.x.pct),abaixo=comMeta.filter(r=>r.x.pct<.9).sort((a,b)=>a.x.pct-b.x.pct),sv=R.filter(r=>!r.x.vd),dv=x.ant?x.vd/x.ant-1:null,mg=mgm(x.v,x.c);
+  const des=[],ate=[];
+  if(x.pct>=1)des.push("loja acima da meta ("+pc1(x.pct)+")");if(acima.length)des.push("acima da meta: "+acima.slice(0,3).map(r=>r.nome+" "+pc1(r.x.pct)).join("; "));if(!parc&&dv>0.1)des.push("dia "+pc1(dv)+" acima do mesmo dia da semana passada");
+  if(abaixo.length)ate.push("abaixo de 90%: "+abaixo.slice(0,4).map(r=>r.nome+" "+pc1(r.x.pct)).join("; "));if(sv.length)ate.push("sem venda em "+vdata(D)+(parc?" até "+hh:"")+": "+sv.map(r=>r.nome).join("; "));if(!parc&&dv<-0.1)ate.push("dia "+pc1(-dv)+" abaixo do mesmo dia da semana passada");
+  if(x.v&&T.v&&mg<mgm(T.v,T.c)-.02)ate.push("margem "+pc1(mg)+" abaixo da rede ("+pc1(mgm(T.v,T.c))+")");if(x.meta&&x.proj<x.meta)ate.push("no ritmo atual fecha o mês em "+vrs(x.proj)+", faltam "+vrs(x.meta-x.proj)+" para a meta");
+  const resumo=j.nome+" "+vdata(D)+": "+pNome+" "+vrs(x.v)+(x.pct!=null?" ("+pc1(x.pct)+" "+lbl+")":"")+", "+x.ped+" pedidos, "+x.cli+" clientes, margem "+pc1(mg)+". "+ate.join(". ");
+  info.set(k,{fil:"A:"+j.f,dia:D,tipo:"Atacado",resumo,texto:()=>"Olá! Acompanhamento do atacado "+j.nome+", "+vdata(D)+(parc?" (até "+hh+")":"")+".\n\n• "+pNome[0].toUpperCase()+pNome.slice(1)+": "+vrs(x.v)+(x.pct!=null?" ("+pc1(x.pct)+" "+lbl+")":"")+"\n• Venda do dia: "+vrs(x.vd)+(x.md?" (meta do dia "+vrs(x.md)+")":"")+"\n"+(des.length?"\nDestaques:\n"+des.map(t=>"• "+t).join("\n")+"\n":"")+(ate.length?"\nPontos de atenção:\n"+ate.map(t=>"• "+t).join("\n")+"\n":"")+"\nO que fazer: falar com quem está sem venda ou abaixo da meta, definir a ação e me retornar."});
+  h+='<div class="card"><div><b style="font-size:16px">'+esc(j.nome)+'</b> <span class="sub">'+esc(j.ges||"")+'</span></div><div class="sub">'+pNome+" <b>"+vrs(x.v)+"</b>"+(x.pct!=null?' · <b class="'+cor(x.pct)+'">'+pc1(x.pct)+"</b> "+lbl:" · sem meta")+" · "+x.ped+" pedidos · "+x.cli+" clientes · margem "+pc1(mg)+'</div><div style="font-size:13px;margin-top:4px">'+(des.length?"✅ <b>Destaque:</b> "+esc(des.join(" · "))+"<br>":"")+(ate.length?"⚠ <b>Atenção:</b> "+esc(ate.join(" · ")):"Sem ponto de atenção.")+"</div>"+regBloco(k,"A:"+j.f,D,"Atacado",ACAUSAS)+"</div>"});
+ /* quadro: loja > RCA > detalhado do dia */
+ const lin=(nome,x,at,cls)=>"<tr"+at+(cls||"")+"><td>"+nome+"</td><td>"+vrs(x.v)+(x.mper?'<div class="sub">meta '+vrs(x.mper)+"</div>":"")+'</td><td class="'+cor(x.pct)+'">'+pc1(x.pct)+"</td><td>"+vrs(x.vd)+(x.md?'<div class="sub">meta '+vrs(x.md)+"</div>":"")+"</td><td>"+(x.proj?vrs(x.proj)+'<div class="sub">'+pc1(x.proj/x.meta)+"</div>":"—")+"</td><td>"+x.ped+"</td><td>"+x.cli+"</td><td>"+pc1(mgm(x.v,x.c))+"</td></tr>";
+ h+="<h3 style='margin:16px 0 6px'>Quadro detalhado por loja</h3><div class='sub'>Clique na loja para abrir os RCAs e no RCA para ver os pedidos de "+vdata(D)+".</div><div class='tbw'><table class='vt'><tr><th>Loja / RCA</th><th>"+pNome[0].toUpperCase()+pNome.slice(1)+"</th><th>"+(per=="acc"?"% deveria ter":"% da meta")+"</th><th>Dia "+vdata(D)+"</th><th>Projeção mês</th><th>Pedidos</th><th>Clientes</th><th>Margem</th></tr>";
+ lojas.forEach(j=>{const k="q"+j.f;h+=lin(seta(k)+"<b>"+esc(j.nome)+"</b>",j.x,' style="cursor:pointer" data-abre="'+k+'"');
+  if(!MOP.has(k))return;j.cs.map(u=>({u,x:M.calc([u],D,per)})).sort((a,b)=>b.x.v-a.x.v).forEach(r=>{const kr="u"+r.u;h+=lin('<span style="padding-left:18px">'+seta(kr)+esc(vn(A.rcas[r.u].nome))+"</span>",r.x,' style="cursor:pointer;background:#f8fafc" data-abre="'+kr+'"');
+   if(MOP.has(kr))h+='<tr><td colspan="8" style="background:#fff;padding-left:36px">'+atDia(A,r.u,D)+"</td></tr>"})});
+ h+=lin("<b>Total</b>",T,"",' class="vtot"')+"</table></div>";
+ h+=regHist("Atacado",f=>{const r=todos.find(y=>"A:"+y.filial==f);return r?r.loja:f});
+ return {h,liga:()=>{q("#atd").onchange=e=>{ATF.dia=e.target.value;render()};q("#atp").onchange=e=>{ATF.per=e.target.value;render()};q("#atg").onchange=e=>{ATF.ges=e.target.value;ATF.fil="";render()};q("#atl").onchange=e=>{ATF.fil=e.target.value;render()};regLiga(k=>info.get(k))}}}
+function atDia(A,u,D){const P=A.ped.filter(p=>p[2]==u&&p[1]==D).sort((a,b)=>b[5]-a[5]);if(!P.length)return "<div class='sub'>Sem pedido em "+vdata(D)+".</div>";
+ return "<table class='vt'><tr><th>Pedido</th><th>Cliente</th><th>Itens</th><th>Venda</th><th>Margem</th></tr>"+P.map(p=>{const k="o"+p[0],it=A.itens[p[0]]||[];
+  let o='<tr style="cursor:pointer" data-abre="'+k+'"><td>'+seta(k)+esc(p[0])+"</td><td>"+esc(p[3])+"</td><td>"+p[4]+"</td><td>"+br2(p[5])+"</td><td>"+pc1(mgm(p[5],p[6]))+"</td></tr>";
+  if(MOP.has(k))o+='<tr><td colspan="5" style="background:#f8fafc"><table class="vt"><tr><th>Produto</th><th>Volume</th><th>Preço</th><th>Venda</th><th>Margem</th></tr>'+it.map(i=>"<tr><td>"+i[0]+" "+esc(A.prods[i[0]]||"")+"</td><td>"+qt(i[1])+"</td><td>"+br2(i[1]?i[2]/i[1]:0)+"</td><td>"+br2(i[2])+"</td><td>"+pc1(mgm(i[2],i[3]))+"</td></tr>").join("")+"</table></td></tr>";return o}).join("")+"</table>"}
+function renderAtk(cab){let h=cab+'<div class="t1" id="atabs"><button data-at="a" class="'+(AT=="a"?"on":"")+'">Análise do dia</button><button data-at="m" class="'+(AT=="m"?"on":"")+'">Margem abaixo de 10%</button></div>';
+ const t=AT=="m"?mgTela("a"):atTela();C.innerHTML=h+t.h;qa("#atabs button").forEach(b=>b.onclick=()=>{AT=b.dataset.at;MGF={dia:"",fil:"",ges:""};render()});t.liga()}
 const app=document.getElementById("app");
-const menu=m=>{document.querySelectorAll("#side button").forEach(b=>b.classList.toggle("on",b.dataset.m==m));MV=m=="v";C.hidden=m=="r";app.hidden=m!="r";if(m=="c")carrega();if(m=="v")carregaVar()};
+const menu=m=>{document.querySelectorAll("#side button").forEach(b=>b.classList.toggle("on",b.dataset.m==m));ATK=m=="a";MV=m=="v"||ATK;C.hidden=m=="r";app.hidden=m!="r";if(m=="c")carrega();if(m=="v"||m=="a")carregaVar()};
 document.querySelectorAll("#side button").forEach(b=>b.onclick=()=>menu(b.dataset.m));
 try{localStorage.removeItem("tema")}catch(e){}document.documentElement.classList.remove("escuro");
 document.getElementById("at").onclick=()=>location.reload();document.getElementById("sa").onclick=()=>{const s=document.getElementById("sair");if(s)s.click()};

@@ -1236,7 +1236,7 @@ if(q(".imp input"))q(".imp input").onchange=async e=>{try{const s=JSON.parse(awa
 qa("[data-a]").forEach(b=>b.onclick=()=>{a=b.dataset.a;render()});
 if(T=="f")ligaFotos();else ligaSim()}
 /* ===== Margem baixa (varejo <15%, atacado <10%) e Atacado diário (só Edlin) ===== */
-let ATK=false,AT="a",MGF={dia:"",fil:"",ges:""},ATF={dia:"",per:"acc",fil:"",ges:""};const MOP=new Set();
+let ATK=false,AT="a",MGF={dia:"",fil:"",ges:""},ATF={dia:"",per:"acc",fil:"",ges:""},ATH={fil:"",st:""};const MOP=new Set();
 const MCAUSAS=["Preço de cadastro errado","Rebaixa / promoção do dia","Desconto dado na venda","Custo subiu e o preço não acompanhou","Validade / avaria","Outro"];
 const ACAUSAS=["Cliente comprou menos / sem pedido","Vendedor sem visita ou afastado","Ruptura / falta de produto","Preço / concorrente","Entrega ou financeiro (bloqueio)","Meta do dia não acompanhada","Outro"];
 const setVC=l=>{VCT=l||[];VC=VCT.filter(c=>String(c.fil).indexOf("A:")!==0&&String(c.causa).indexOf("Margem")!==0)};
@@ -1400,8 +1400,17 @@ function atDia(A,u,D){const P=A.ped.filter(p=>p[2]==u&&p[1]==D).sort((a,b)=>b[5]
  return "<table class='vt'><tr><th>Pedido</th><th>Cliente</th><th>Itens</th><th>Venda</th><th>Margem</th></tr>"+P.map(p=>{const k="o"+p[0],it=A.itens[p[0]]||[];
   let o='<tr style="cursor:pointer" data-abre="'+k+'"><td>'+seta(k)+esc(p[0])+"</td><td>"+esc(p[3])+"</td><td>"+p[4]+"</td><td>"+br2(p[5])+"</td><td>"+pc1(mgm(p[5],p[6]))+"</td></tr>";
   if(MOP.has(k))o+='<tr><td colspan="5" style="background:#f8fafc"><table class="vt"><tr><th>Produto</th><th>Volume</th><th>Preço</th><th>Venda</th><th>Margem</th></tr>'+it.map(i=>"<tr><td>"+i[0]+" "+esc(A.prods[i[0]]||"")+"</td><td>"+qt(i[1])+"</td><td>"+br2(i[1]?i[2]/i[1]:0)+"</td><td>"+br2(i[2])+"</td><td>"+pc1(mgm(i[2],i[3]))+"</td></tr>").join("")+"</table></td></tr>";return o}).join("")+"</table>"}
-function renderAtk(cab){let h=cab+'<div class="t1" id="atabs"><button data-at="a" class="'+(AT=="a"?"on":"")+'">Análise do dia</button><button data-at="m" class="'+(AT=="m"?"on":"")+'">Margem abaixo de 10%</button></div>';
- const t=AT=="m"?mgTela("a"):atTela();C.innerHTML=h+t.h;qa("#atabs button").forEach(b=>b.onclick=()=>{AT=b.dataset.at;MGF={dia:"",fil:"",ges:""};render()});t.liga()}
+/* aba de histórico do atacado: registros da margem e da análise do dia */
+const atRegs=()=>VCT.filter(c=>String(c.fil).indexOf("A:")===0);
+function atHist(){const rc=(VAR.atacado||{}).rcas||{},nome=f=>{const r=Object.values(rc).find(y=>"A:"+y.filial==f);return r?r.loja:String(f).replace("A:","Loja ")},todos=atRegs();
+ const base=todos.filter(c=>!ATH.fil||c.fil==ATH.fil),rs=base.filter(c=>!ATH.st||c.st==ATH.st).sort((a,b)=>b.data.localeCompare(a.data)||b.id-a.id),cn=s=>base.filter(c=>c.st==s).length;
+ let h='<div class="fbarra vfil"><label>Loja<select id="ahl">'+opt("","Todas",ATH.fil)+[...new Set(todos.map(c=>c.fil))].map(f=>opt(f,nome(f),ATH.fil)).join("")+'</select></label><label>Situação<select id="ahs">'+opt("","Todas",ATH.st)+opt("Pendente","Pendente (a repassar)",ATH.st)+opt("Feito","Feito (repassado)",ATH.st)+opt("Não feito","Não feito",ATH.st)+"</select></label></div>";
+ h+='<div class="kps">'+kc(base.length,"registros salvos")+kc(cn("Feito"),"feitos (repassados)")+kc(cn("Pendente"),"pendentes")+kc(cn("Não feito"),"não feitos")+"</div>";
+ if(!rs.length)h+='<div class="empty">Nenhum registro ainda. Use "Salvar resumo", "Marcar como feito" ou "Registrar causa e ação" no bloco de cada loja.</div>';
+ let dia="";rs.forEach(c=>{if(c.data!=dia){dia=c.data;h+='<h3 style="margin:16px 0 6px">'+vsem(dia)+" "+vdata(dia)+"</h3>"}h+=regItem(c,nome(c.fil)+" · "+(String(c.causa).indexOf("Margem")===0?"Margem abaixo de 10%":"Análise do dia"))});
+ return {h,liga:()=>{q("#ahl").onchange=e=>{ATH.fil=e.target.value;render()};q("#ahs").onchange=e=>{ATH.st=e.target.value;render()};regLiga(()=>null)}}}
+function renderAtk(cab){let h=cab+'<div class="t1" id="atabs"><button data-at="a" class="'+(AT=="a"?"on":"")+'">Análise do dia</button><button data-at="m" class="'+(AT=="m"?"on":"")+'">Margem abaixo de 10%</button><button data-at="h" class="'+(AT=="h"?"on":"")+'">Histórico de resoluções ('+atRegs().length+')</button></div>';
+ const t=AT=="h"?atHist():AT=="m"?mgTela("a"):atTela();C.innerHTML=h+t.h;qa("#atabs button").forEach(b=>b.onclick=()=>{AT=b.dataset.at;MGF={dia:"",fil:"",ges:""};render()});t.liga()}
 const app=document.getElementById("app");
 const menu=m=>{document.querySelectorAll("#side button").forEach(b=>b.classList.toggle("on",b.dataset.m==m));ATK=m=="a";MV=m=="v"||ATK;C.hidden=m=="r";app.hidden=m!="r";if(m=="c")carrega();if(m=="v"||m=="a")carregaVar()};
 document.querySelectorAll("#side button").forEach(b=>b.onclick=()=>menu(b.dataset.m));

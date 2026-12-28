@@ -1552,27 +1552,73 @@ function itTela(){if(!VAR.itens)return {h:'<div class="card">Os itens do varejo 
  return {h,liga:()=>{const m=(id,k)=>{q(id).onchange=e=>{VIT[k]=e.target.value;VIT.n=100;render()}};m("#itp","per");m("#itr","reg");m("#itl","fil");m("#itd","dep");m("#ita","al");m("#itb","bus");if(q("#itm"))q("#itm").onclick=()=>{VIT.n+=100;render()};regLiga(()=>null);mgOrdena()}}}
 function renderAtk(cab){let h=cab+'<div class="t1" id="atabs"><button data-at="a" class="'+(AT=="a"?"on":"")+'">Análise do dia</button><button data-at="r" class="'+(AT=="r"?"on":"")+'">RCAs</button><button data-at="m" class="'+(AT=="m"?"on":"")+'">Margem abaixo de 10%</button><button data-at="h" class="'+(AT=="h"?"on":"")+'">Histórico de resoluções ('+atRegs().length+')</button></div>';
  const t=AT=="r"?rcaTela():AT=="h"?atHist():AT=="m"?mgTela("a"):atTela();C.innerHTML=h+t.h;qa("#atabs button").forEach(b=>b.onclick=()=>{AT=b.dataset.at;MGF={dia:"",fil:"",ges:""};render()});t.liga()}
-/* ===== Acessos: a Edlin libera ou tira Carrinho, Varejo e Atacado por usuário ===== */
-async function telaAcessos(){
+/* ===== Acessos: a Edlin cria usuário, troca senha provisória e libera ou tira Carrinho, Varejo e Atacado ===== */
+let CHADM="";
+async function telaAcessos(aviso){
   const pinta=h=>{C.innerHTML='<div class="card"><h2 style="margin-top:0">Acessos</h2><div class="sub">Marque para liberar e desmarque para tirar. Quem é liberado aqui só vê, sem salvar nem apagar. A mudança vale na próxima vez que a pessoa atualizar o site.</div>'+h+'</div>'};
   pinta('<p>Carregando…</p>');
   try{
     const ac=(await fc("acLer")).acessos||{};
-    let us=[];try{us=(await api("painel")).usuarios||[]}catch(e){}
-    const nomes={};us.forEach(u=>nomes[String(u.usuario).toLowerCase()]=u.nome);
+    let us=[],leu=true;try{us=(await api("painel")).usuarios||[]}catch(e){leu=false}
+    const nomes={},login={};us.forEach(u=>{const k=String(u.usuario).toLowerCase();nomes[k]=u.nome;login[k]=u});
     Object.keys(ac).forEach(k=>{if(!nomes[k])nomes[k]=k});
     delete nomes.edlin;
     const jaTem=u=>/^(thalita|salan)/.test(u);
     const caixa=(u,k,m,fixo)=>'<td style="text-align:center;padding:8px"><input type="checkbox" data-u="'+esc(u)+'" data-k="'+k+'"'+(m||fixo?" checked":"")+(fixo?" disabled":"")+' style="width:20px;height:20px"></td>';
-    const linhas=Object.keys(nomes).sort().map(u=>{const x=ac[u]||{};return '<tr style="border-top:1px solid #ddd"><td style="padding:8px"><b>'+esc(nomes[u])+'</b> <span class="sub">'+esc(u)+'</span></td>'+caixa(u,"c",x.c,jaTem(u))+caixa(u,"v",x.v)+caixa(u,"a",x.a)+'</tr>'}).join("");
-    pinta('<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;margin-top:10px"><tr><th style="text-align:left;padding:8px">Usuário</th><th>Carrinho</th><th>Varejo</th><th>Atacado</th></tr>'+linhas+'</table></div><div style="margin-top:14px"><input id="acn" placeholder="outro usuário" style="max-width:220px"> <button class="bt" id="acb">Incluir na lista</button></div><div id="acm" class="sub" style="margin-top:8px"></div>');
-    const msg=t=>{const m=document.getElementById("acm");if(m)m.textContent=t};
+    const linhas=Object.keys(nomes).sort().map(u=>{const x=ac[u]||{};return '<tr style="border-top:1px solid #ddd"><td style="padding:8px"><b>'+esc(nomes[u])+'</b> <span class="sub">'+esc(u)+'</span>'+(leu&&!login[u]?' <span class="err">sem login: crie abaixo</span>':'')+'</td>'+caixa(u,"c",x.c,jaTem(u))+caixa(u,"v",x.v)+caixa(u,"a",x.a)+'<td style="padding:8px"><button class="bt" data-ed="'+esc(u)+'">'+(login[u]?"Alterar":"Criar login")+'</button></td></tr>'}).join("");
+    const campo=(id,rot,extra)=>'<label style="display:block;margin-top:10px"><b>'+rot+'</b><br><input id="'+id+'" style="max-width:320px;width:100%" '+extra+'></label>';
+    const lista=(id,rot,ops)=>'<label style="display:block;margin-top:10px"><b>'+rot+'</b><br><select id="'+id+'" style="max-width:320px;width:100%">'+ops.map(o=>'<option value="'+o[0]+'">'+o[1]+'</option>').join("")+'</select></label>';
+    const marca=(id,rot)=>'<label style="margin-right:18px"><input type="checkbox" id="'+id+'"> '+rot+'</label>';
+    pinta('<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;margin-top:10px"><tr><th style="text-align:left;padding:8px">Usuário</th><th>Carrinho</th><th>Varejo</th><th>Atacado</th><th></th></tr>'+linhas+'</table></div><div id="acm" class="sub" style="margin-top:8px;font-weight:700;white-space:pre-line"></div>'
+      +'<h3 style="margin-bottom:0" id="act">Criar usuário</h3><div class="sub">A pessoa entra com a senha provisória e o site pede para criar a senha dela.</div><form id="acf" autocomplete="off">'
+      +campo("acnome","Nome da pessoa",'autocomplete="off"')+campo("acn","Usuário para entrar (minúsculo, sem espaço)",'autocomplete="off"')
+      +campo("acs","Senha provisória (você escolhe)",'type="password" autocomplete="new-password"')
+      +lista("acp","Na reunião semanal",[["resp","Responder e Histórico"],["admin","Responder, Histórico e Painel"]])
+      +lista("acg","Grupo das tarefas",["Teste","Supervisores","Edlin","Thalita","Thais","Salan"].map(g=>[g,g]))
+      +'<div style="margin-top:10px"><b>Liberar também</b><br>'+marca("acc","Carrinho")+marca("acv","Varejo")+marca("aca","Atacado")+'</div>'
+      +campo("ack","Chave de administrador (ADMIN_KEY)",'type="password" autocomplete="new-password"')
+      +'<div class="sub">Fica no começo do código do projeto no Google. O site não grava a chave: ela some ao atualizar a página.</div>'
+      +'<div style="margin-top:12px"><button class="bt" id="acb">Criar usuário</button></div></form>');
+    const el=id=>document.getElementById(id),msg=t=>{const m=el("acm");if(m)m.textContent=t};
+    el("ack").value=CHADM;
+    if(aviso)msg(aviso);
     C.querySelectorAll("input[data-u]").forEach(i=>i.onchange=async()=>{
       const u=i.dataset.u,v=k=>{const e=C.querySelector('input[data-u="'+u+'"][data-k="'+k+'"]');return e.checked&&!e.disabled};
       msg("Salvando…");
       try{await fc("acSalvar",{usuario:u,c:v("c"),v:v("v"),ak:v("a")});msg("Salvo: "+u+".")}catch(e){i.checked=!i.checked;msg("Não salvou: "+netErr(e))}});
-    document.getElementById("acb").onclick=async()=>{const u=document.getElementById("acn").value.trim().toLowerCase();if(!u)return;msg("Incluindo…");
-      try{await fc("acSalvar",{usuario:u,c:true,v:false,ak:false});telaAcessos()}catch(e){msg("Não incluiu: "+netErr(e))}};
+    C.querySelectorAll("button[data-ed]").forEach(b=>b.onclick=()=>{
+      const u=b.dataset.ed,p=login[u],x=ac[u]||{};
+      el("act").textContent=p?"Alterar "+p.nome+" (nova senha provisória)":"Criar usuário";
+      el("acb").textContent=p?"Salvar alteração":"Criar usuário";
+      el("acn").value=u;el("acnome").value=p?p.nome:"";el("acs").value="";
+      el("acp").value=p&&p.papel==="admin"?"admin":"resp";
+      if(p&&![...el("acg").options].some(o=>o.value===p.grupo))el("acg").add(new Option(p.grupo,p.grupo));
+      el("acg").value=p?p.grupo:"Teste";
+      el("acc").checked=!!x.c;el("acv").checked=!!x.v;el("aca").checked=!!x.a;
+      el("act").scrollIntoView({behavior:"smooth"})});
+    el("acf").onsubmit=async ev=>{
+      ev.preventDefault();
+      const u=el("acn").value.trim().toLowerCase(),nome=el("acnome").value.trim(),senha=el("acs").value,k=el("ack").value.trim().replace(/^['"]|['"];?$/g,"");
+      if(!nome)return msg("Falta o nome da pessoa.");
+      if(!/^[a-z0-9._]{3,20}$/.test(u))return msg("Usuário: de 3 a 20 letras ou números, sem espaço e sem acento.");
+      if(u==="edlin")return msg("O seu usuário não é alterado por aqui.");
+      if(senha.length<4)return msg("A senha provisória precisa de pelo menos 4 caracteres.");
+      if(!k)return msg("Falta a chave de administrador.");
+      const manda=async o=>(await fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(o)})).json();
+      el("acb").disabled=true;msg("Enviando…");
+      try{
+        const l=await manda({a:"adm",k,op:"ler"});
+        if(!l.ok)throw new Error(l.error==="acesso negado"?"chave de administrador incorreta.":l.error);
+        const ja=(l.usuarios||[]).find(x=>String(x.usuario).toLowerCase()===u);
+        if(ja&&!confirm("O usuário "+u+" já existe. Trocar os dados e a senha dele?")){el("acb").disabled=false;return msg("Nada foi alterado.")}
+        const r=await manda({a:"adm",k,op:"usuarios",usuarios:[{usuario:ja?ja.usuario:u,nome,senha,papel:el("acp").value,grupo:el("acg").value,trocar:true}]});
+        if(!r.ok||!(r.usuarios||[]).length)throw new Error(r.error||"o servidor não gravou o usuário.");
+        CHADM=k;
+        let fim=(ja?"Alterado.":"Usuário criado.")+"\nLink: https://apoio-ed.github.io/retorno/\nUsuário: "+u+"\nSenha: a provisória que você digitou.";
+        try{await fc("acSalvar",{usuario:u,c:el("acc").checked,v:el("acv").checked,ak:el("aca").checked})}catch(e){fim+="\nAs liberações não salvaram: marque na tabela."}
+        await telaAcessos(fim);
+      }catch(e){el("acb").disabled=false;msg("Não deu certo: "+netErr(e))}
+    };
   }catch(e){pinta('<p class="err">'+esc(netErr(e))+'</p>')}
 }
 const app=document.getElementById("app");

@@ -88,7 +88,7 @@ h1{font-size:24px}
 h2{font-size:20px}
 h3{font-size:16px}
 body.comside #side{background:#ebebeb;border-right:1px solid #dcdcdc;padding:16px 8px}
-#side h3{padding:0 12px;color:#d3202f}#side .sbl{padding:2px 12px 12px;margin:0 0 10px;border-bottom:1px solid #d6d6d6;color:#d3202f;font-weight:800;font-size:20px;line-height:1.1}#side .sbl small{display:block;color:#777;font-size:12px;font-weight:500;margin-top:2px}#side button[data-m=v]{display:none}body.soed #side button[data-m=v]{display:block}
+#side h3{padding:0 12px;color:#d3202f}#side .sbl{padding:2px 12px 12px;margin:0 0 10px;border-bottom:1px solid #d6d6d6;color:#d3202f;font-weight:800;font-size:20px;line-height:1.1}#side .sbl small{display:block;color:#777;font-size:12px;font-weight:500;margin-top:2px}#side button[data-m=c],#side button[data-m=v],#side button[data-m=a]{display:none}body:not(.tx) #cfg{display:none}body:not(.tx) :is(label,button):has(#vimp),body:not(.tx) #vimp,body:not(.tx) #vimp+button{display:none!important}#sidef #cfg{flex:0 0 auto;width:40px;opacity:.55;font-size:17px}body.tc #side button[data-m=c],body.tv #side button[data-m=v],body.ta #side button[data-m=a]{display:block}
 #side .smas{position:fixed;left:30px;bottom:110px;width:160px;pointer-events:none}@media(max-height:620px),(max-width:760px){#side .smas{display:none}}#side .sbl img{height:50px;display:inline-block}
 #side button{border:0;border-radius:6px;background:transparent;margin-bottom:2px;padding:9px 12px;position:relative;font-weight:600}
 #side button small{font-weight:400}
@@ -743,7 +743,7 @@ function apresentarReuniao(r,tarefas,respostas,usuarios,anexos){
   apresentar("Retorno da Reunião · "+(r.data||""),S0)}
 
 const anexoDe=t=>t.an||(t.txt?"":/simplifica/i.test(t.t)?"Saída dos itens precificados, para acompanhar a venda":(S.user&&S.user.papel==="admin"?"Anexo opcional":""));
-</script><nav id="side"><div class="sbl">Solzão<small>Acompanhamento</small></div><button data-m="r" class="on">Reunião semanal<small>Responder, painel, histórico</small></button><button data-m="c">Fidelidade / Carrinho<small>Pesquisa e fotos</small></button><button data-m="v">Varejo diário<small>Resumo, causa e ação por loja</small></button><button data-m="a">Atacado diário<small>Lojas, RCAs e margem</small></button><img class="smas" src="mascote.webp" alt="Mascote Solzão"></nav><div id="sidef"><div class="mu">usuário <b id="sun"></b></div><div class="r2"><button id="at">Atualizar</button><button id="sa">Sair</button></div></div><div id="fc" hidden></div>
+</script><nav id="side"><div class="sbl">Solzão<small>Acompanhamento</small></div><button data-m="r" class="on">Reunião semanal<small>Responder, painel, histórico</small></button><button data-m="c">Fidelidade / Carrinho<small>Pesquisa e fotos</small></button><button data-m="v">Varejo diário<small>Resumo, causa e ação por loja</small></button><button data-m="a">Atacado diário<small>Lojas, RCAs e margem</small></button><img class="smas" src="mascote.webp" alt="Mascote Solzão"></nav><div id="sidef"><div class="mu">usuário <b id="sun"></b></div><div class="r2"><button id="at">Atualizar</button><button id="sa">Sair</button><button id="cfg" title="Acessos" aria-label="Acessos">&#9881;</button></div></div><div id="fc" hidden></div>
 <script>(function(){const LOJAS=["Acará","Alça","Boa Vista","Bragança","Cametá","Curralinho","Ig. Miri","Mocajuba","Oeiras","Ponta de Pedras","Tailândia"];const SUP=[["Aroldo",["Boa Vista","Curralinho","Oeiras","Ponta de Pedras"]],["Leandro",["Acará","Bragança","Tailândia"]],["Fabrício",["Ig. Miri","Mocajuba"]],["Manoel",["Cametá"]],["Alça",["Alça"]]];let W=[],E={p:["17 a 26/12"],d:{}},CARREGOU=false,LE=false,AVISO="";const FOTO={},ABERTO={};
 let T="p",w=0,a="Consolidado";const C=document.getElementById("fc"),q=s=>C.querySelector(s),qa=s=>C.querySelectorAll(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const fmt=([t,v])=>t=="m"?v.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2}):t=="p"?(v*100).toFixed(1).replace(".",",")+"%":v;
@@ -1552,11 +1552,34 @@ function itTela(){if(!VAR.itens)return {h:'<div class="card">Os itens do varejo 
  return {h,liga:()=>{const m=(id,k)=>{q(id).onchange=e=>{VIT[k]=e.target.value;VIT.n=100;render()}};m("#itp","per");m("#itr","reg");m("#itl","fil");m("#itd","dep");m("#ita","al");m("#itb","bus");if(q("#itm"))q("#itm").onclick=()=>{VIT.n+=100;render()};regLiga(()=>null);mgOrdena()}}}
 function renderAtk(cab){let h=cab+'<div class="t1" id="atabs"><button data-at="a" class="'+(AT=="a"?"on":"")+'">Análise do dia</button><button data-at="r" class="'+(AT=="r"?"on":"")+'">RCAs</button><button data-at="m" class="'+(AT=="m"?"on":"")+'">Margem abaixo de 10%</button><button data-at="h" class="'+(AT=="h"?"on":"")+'">Histórico de resoluções ('+atRegs().length+')</button></div>';
  const t=AT=="r"?rcaTela():AT=="h"?atHist():AT=="m"?mgTela("a"):atTela();C.innerHTML=h+t.h;qa("#atabs button").forEach(b=>b.onclick=()=>{AT=b.dataset.at;MGF={dia:"",fil:"",ges:""};render()});t.liga()}
+/* ===== Acessos: a Edlin libera ou tira Carrinho, Varejo e Atacado por usuário ===== */
+async function telaAcessos(){
+  const pinta=h=>{C.innerHTML='<div class="card"><h2 style="margin-top:0">Acessos</h2><div class="sub">Marque para liberar e desmarque para tirar. Quem é liberado aqui só vê, sem salvar nem apagar. A mudança vale na próxima vez que a pessoa atualizar o site.</div>'+h+'</div>'};
+  pinta('<p>Carregando…</p>');
+  try{
+    const ac=(await fc("acLer")).acessos||{};
+    let us=[];try{us=(await api("painel")).usuarios||[]}catch(e){}
+    const nomes={};us.forEach(u=>nomes[String(u.usuario).toLowerCase()]=u.nome);
+    Object.keys(ac).forEach(k=>{if(!nomes[k])nomes[k]=k});
+    delete nomes.edlin;
+    const jaTem=u=>/^(thalita|salan)/.test(u);
+    const caixa=(u,k,m,fixo)=>'<td style="text-align:center;padding:8px"><input type="checkbox" data-u="'+esc(u)+'" data-k="'+k+'"'+(m||fixo?" checked":"")+(fixo?" disabled":"")+' style="width:20px;height:20px"></td>';
+    const linhas=Object.keys(nomes).sort().map(u=>{const x=ac[u]||{};return '<tr style="border-top:1px solid #ddd"><td style="padding:8px"><b>'+esc(nomes[u])+'</b> <span class="sub">'+esc(u)+'</span></td>'+caixa(u,"c",x.c,jaTem(u))+caixa(u,"v",x.v)+caixa(u,"a",x.a)+'</tr>'}).join("");
+    pinta('<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;margin-top:10px"><tr><th style="text-align:left;padding:8px">Usuário</th><th>Carrinho</th><th>Varejo</th><th>Atacado</th></tr>'+linhas+'</table></div><div style="margin-top:14px"><input id="acn" placeholder="outro usuário" style="max-width:220px"> <button class="bt" id="acb">Incluir na lista</button></div><div id="acm" class="sub" style="margin-top:8px"></div>');
+    const msg=t=>{const m=document.getElementById("acm");if(m)m.textContent=t};
+    C.querySelectorAll("input[data-u]").forEach(i=>i.onchange=async()=>{
+      const u=i.dataset.u,v=k=>{const e=C.querySelector('input[data-u="'+u+'"][data-k="'+k+'"]');return e.checked&&!e.disabled};
+      msg("Salvando…");
+      try{await fc("acSalvar",{usuario:u,c:v("c"),v:v("v"),ak:v("a")});msg("Salvo: "+u+".")}catch(e){i.checked=!i.checked;msg("Não salvou: "+netErr(e))}});
+    document.getElementById("acb").onclick=async()=>{const u=document.getElementById("acn").value.trim().toLowerCase();if(!u)return;msg("Incluindo…");
+      try{await fc("acSalvar",{usuario:u,c:true,v:false,ak:false});telaAcessos()}catch(e){msg("Não incluiu: "+netErr(e))}};
+  }catch(e){pinta('<p class="err">'+esc(netErr(e))+'</p>')}
+}
 const app=document.getElementById("app");
-const menu=m=>{document.querySelectorAll("#side button").forEach(b=>b.classList.toggle("on",b.dataset.m==m));ATK=m=="a";MV=m=="v"||ATK;C.hidden=m=="r";app.hidden=m!="r";if(m=="c")carrega();if(m=="v"||m=="a")carregaVar()};
+const menu=m=>{document.querySelectorAll("#side button").forEach(b=>b.classList.toggle("on",b.dataset.m==m));ATK=m=="a";MV=m=="v"||ATK;C.hidden=m=="r";app.hidden=m!="r";if(m=="c")carrega();if(m=="v"||m=="a")carregaVar();if(m=="x")telaAcessos()};
 document.querySelectorAll("#side button").forEach(b=>b.onclick=()=>menu(b.dataset.m));
 try{localStorage.removeItem("tema")}catch(e){}document.documentElement.classList.remove("escuro");
-document.getElementById("at").onclick=()=>location.reload();document.getElementById("sa").onclick=()=>{const s=document.getElementById("sair");if(s)s.click()};
-let antes=null;const porta=()=>{if(S.user)document.getElementById("sun").textContent=String(S.user.nome||"").toUpperCase();const ok=!!document.querySelector("#app #nav")&&!!S.user&&/^(edlin|thalita|salan)\b/i.test(S.user.nome||"");document.body.classList.toggle("soed",ok&&/^edlin\b/i.test(S.user.nome||""));if(ok===antes)return;antes=ok;document.body.classList.toggle("comside",ok);if(!ok){W=[];CARREGOU=false}menu("r")};
+document.getElementById("cfg").onclick=()=>menu("x");document.getElementById("at").onclick=()=>location.reload();document.getElementById("sa").onclick=()=>{const s=document.getElementById("sair");if(s)s.click()};
+let antes=null,ACS=null,acDe="";const aplicaAc=()=>{const b=document.body.classList,a=ACS||{};b.toggle("tc",!!a.c);b.toggle("tv",!!a.v);b.toggle("ta",!!a.a);b.toggle("tx",!!a.dono);const ok=!!(a.c||a.v||a.a);if(ok===antes)return;antes=ok;b.toggle("comside",ok);if(!ok){W=[];CARREGOU=false;VAR=null;VM=null}menu("r")};const porta=()=>{if(S.user)document.getElementById("sun").textContent=String(S.user.nome||"").toUpperCase();const on=!!document.querySelector("#app #nav")&&!!S.user;if(!on){acDe="";ACS=null;aplicaAc();return}const u=String(S.user.usuario||"").toLowerCase();if(acDe===u)return;acDe=u;const n=S.user.nome||"",pleno=/^(edlin|thalita|salan)\b/i.test(n),ed=/^edlin\b/i.test(n);ACS={c:pleno,v:ed,a:ed,dono:false};aplicaAc();fc("acMeus").then(j=>{if(acDe===u&&j.acesso){ACS=j.acesso;aplicaAc()}}).catch(()=>{})};
 new MutationObserver(porta).observe(app,{childList:true,subtree:true});porta()})();</script>
 </body></html>

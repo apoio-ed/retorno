@@ -1553,7 +1553,6 @@ function itTela(){if(!VAR.itens)return {h:'<div class="card">Os itens do varejo 
 function renderAtk(cab){let h=cab+'<div class="t1" id="atabs"><button data-at="a" class="'+(AT=="a"?"on":"")+'">Análise do dia</button><button data-at="r" class="'+(AT=="r"?"on":"")+'">RCAs</button><button data-at="m" class="'+(AT=="m"?"on":"")+'">Margem abaixo de 10%</button><button data-at="h" class="'+(AT=="h"?"on":"")+'">Histórico de resoluções ('+atRegs().length+')</button></div>';
  const t=AT=="r"?rcaTela():AT=="h"?atHist():AT=="m"?mgTela("a"):atTela();C.innerHTML=h+t.h;qa("#atabs button").forEach(b=>b.onclick=()=>{AT=b.dataset.at;MGF={dia:"",fil:"",ges:""};render()});t.liga()}
 /* ===== Acessos: a Edlin cria usuário, troca senha provisória e libera ou tira Carrinho, Varejo e Atacado ===== */
-let CHADM="";
 async function telaAcessos(aviso){
   const pinta=h=>{C.innerHTML='<div class="card"><h2 style="margin-top:0">Acessos</h2><div class="sub">Marque para liberar e desmarque para tirar. Quem é liberado aqui só vê, sem salvar nem apagar. A mudança vale na próxima vez que a pessoa atualizar o site.</div>'+h+'</div>'};
   pinta('<p>Carregando…</p>');
@@ -1576,11 +1575,8 @@ async function telaAcessos(aviso){
       +lista("acp","Na reunião semanal",[["resp","Responder e Histórico"],["admin","Responder, Histórico e Painel"]])
       +lista("acg","Grupo das tarefas",["Teste","Supervisores","Edlin","Thalita","Thais","Salan"].map(g=>[g,g]))
       +'<div style="margin-top:10px"><b>Liberar também</b><br>'+marca("acc","Carrinho")+marca("acv","Varejo")+marca("aca","Atacado")+'</div>'
-      +campo("ack","Chave de administrador (ADMIN_KEY)",'type="password" autocomplete="new-password"')
-      +'<div class="sub">Fica no começo do código do projeto no Google. O site não grava a chave: ela some ao atualizar a página.</div>'
       +'<div style="margin-top:12px"><button class="bt" id="acb">Criar usuário</button></div></form>');
     const el=id=>document.getElementById(id),msg=t=>{const m=el("acm");if(m)m.textContent=t};
-    el("ack").value=CHADM;
     if(aviso)msg(aviso);
     C.querySelectorAll("input[data-u]").forEach(i=>i.onchange=async()=>{
       const u=i.dataset.u,v=k=>{const e=C.querySelector('input[data-u="'+u+'"][data-k="'+k+'"]');return e.checked&&!e.disabled};
@@ -1598,22 +1594,18 @@ async function telaAcessos(aviso){
       el("act").scrollIntoView({behavior:"smooth"})});
     el("acf").onsubmit=async ev=>{
       ev.preventDefault();
-      const u=el("acn").value.trim().toLowerCase(),nome=el("acnome").value.trim(),senha=el("acs").value,k=el("ack").value.trim().replace(/^['"]|['"];?$/g,"");
+      const u=el("acn").value.trim().toLowerCase(),nome=el("acnome").value.trim(),senha=el("acs").value;
       if(!nome)return msg("Falta o nome da pessoa.");
       if(!/^[a-z0-9._]{3,20}$/.test(u))return msg("Usuário: de 3 a 20 letras ou números, sem espaço e sem acento.");
       if(u==="edlin")return msg("O seu usuário não é alterado por aqui.");
       if(senha.length<4)return msg("A senha provisória precisa de pelo menos 4 caracteres.");
-      if(!k)return msg("Falta a chave de administrador.");
-      const manda=async o=>(await fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(o)})).json();
       el("acb").disabled=true;msg("Enviando…");
       try{
-        const l=await manda({a:"adm",k,op:"ler"});
-        if(!l.ok)throw new Error(l.error==="acesso negado"?"chave de administrador incorreta.":l.error);
+        const l=await api("adm",{op:"ler"});
         const ja=(l.usuarios||[]).find(x=>String(x.usuario).toLowerCase()===u);
         if(ja&&!confirm("O usuário "+u+" já existe. Trocar os dados e a senha dele?")){el("acb").disabled=false;return msg("Nada foi alterado.")}
-        const r=await manda({a:"adm",k,op:"usuarios",usuarios:[{usuario:ja?ja.usuario:u,nome,senha,papel:el("acp").value,grupo:el("acg").value,trocar:true}]});
+        const r=await api("adm",{op:"usuarios",usuarios:[{usuario:ja?ja.usuario:u,nome,senha,papel:el("acp").value,grupo:el("acg").value,trocar:true}]});
         if(!r.ok||!(r.usuarios||[]).length)throw new Error(r.error||"o servidor não gravou o usuário.");
-        CHADM=k;
         let fim=(ja?"Alterado.":"Usuário criado.")+"\nLink: https://apoio-ed.github.io/retorno/\nUsuário: "+u+"\nSenha: a provisória que você digitou.";
         try{await fc("acSalvar",{usuario:u,c:el("acc").checked,v:el("acv").checked,ak:el("aca").checked})}catch(e){fim+="\nAs liberações não salvaram: marque na tabela."}
         await telaAcessos(fim);

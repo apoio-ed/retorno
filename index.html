@@ -879,7 +879,7 @@ function slidesPreco(){const S1=[];if(w<0)return S1;
   return S1}
 
 async function apFoto(im){const id=im.dataset.id;if(!FOTO[id])im.alt="Carregando foto…";try{im.src=await foto(id)}catch(e){im.alt="não carregou"}}
-const resf=n=>/\b(CONGEL|RESFRI|LINGUICA|SALSICHA|FILE DE PEITO|FRANGO|CARNE|HAMBURG|PRESUNTO|MORTADELA|QUEIJO|IOG|REQUEIJ|SORVETE|PIZZA|NUGGET|EMPANAD|BACON|CALABRESA|PEIXE|CAMARAO|POLPA)/.test(nrm(n));
+const resf=n=>!/MORTADELA/.test(nrm(n))&&/\b(CONGEL|RESFRI|LINGUICA|SALSICHA|FILE DE PEITO|FRANGO|CARNE|HAMBURG|PRESUNTO|QUEIJO|IOG|REQUEIJ|SORVETE|PIZZA|NUGGET|EMPANAD|BACON|CALABRESA|PEIXE|CAMARAO|POLPA)/.test(nrm(n));
 const cara=(i,l)=>{const p=i.loja(l);return p!=null&&i.f>0&&p<i.f-0.001?p:null};
 function pontos(l,f,itens){const sel=((f[l]||{}).itens||[]).map(c=>itens.find(i=>i.c==c)).filter(Boolean);return {sel,rf:sel.filter(i=>resf(i.n)),cr:sel.filter(i=>cara(i,l)!=null),fo:sel.filter(i=>i.fora)}}
 const pcara=(i,l)=>"R$ "+br(i.f)+" × "+br(cara(i,l))+" ("+Math.round((i.f/cara(i,l)-1)*100)+"% acima)";
@@ -904,7 +904,7 @@ return '<div class="aptot" style="flex:0 0 230px;align-self:flex-start;border-le
 const HTIPO={rf:"Congelado/resfriado",fo:"Fora do Fidelidade",cr:"Mais caro que o concorrente",pe:"Produto errado",dv:"Muitas divergências",ps:"Preço ou sinalização",ft:"Foto",ou:"Outro"};
 let HBUSY=false;
 const hBruto=(per,l)=>(((E.d[per]||{})["_h "+l]||{}).itens||[]);
-const hVivos=(per,l)=>hBruto(per,l).filter(s=>s.indexOf("x|")!==0).map(s=>{const p=s.split("|");return {raw:s,d:p[0],t:p[1],x:p.slice(2).join("|")}});
+const hVivos=(per,l)=>hBruto(per,l).filter(s=>s.indexOf("x|")!==0).map(s=>{const p=s.split("|");return {raw:s,d:p[0],t:p[1],x:p.slice(2).join("|")}}).filter(r=>!(r.t=="rf"&&/MORTADELA/i.test(r.x)));
 const hDia=d=>d.slice(8,10)+"/"+d.slice(5,7),hChave=s=>s.replace(/^x\|/,"").split("|").slice(1).join("|");
 const hHoje=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 async function hGrava(per,l,lista){const j=await fc("marcar",{per:per,loja:"_h "+l,itens:lista.slice(-60)});E=j.estado}

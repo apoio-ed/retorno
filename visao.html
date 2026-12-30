@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Visão geral Solzão</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Segoe UI,Arial,sans-serif;background:#f4f4f5;color:#171717;display:flex;min-height:100vh}
+aside{width:200px;background:#fff;border-right:1px solid #ddd;padding:20px 8px;flex:none}aside h1{color:#dc2626;margin:0 12px;font-size:24px}aside>small{margin:0 12px;color:#666}
+.m{padding:10px 12px;border-radius:8px;margin-top:6px;font-weight:600;color:#555}.m small{display:block;font-weight:400;font-size:12px}.m.on{background:#fef2f2;border-left:4px solid #dc2626;color:#171717}
+main{flex:1;padding:16px 22px;min-width:0}header{background:#e81f27;color:#fff;border-radius:12px;padding:14px 22px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}header b{font-size:22px}
+.pv{background:#fef9c3;border:1px solid #eab308;border-radius:8px;padding:8px 14px;margin:10px 0;font-size:13.5px}
+nav{display:flex;gap:4px;border-bottom:2px solid #ddd;margin:8px 0 12px;flex-wrap:wrap}nav button{background:none;border:0;padding:10px 16px;font:600 15px inherit;cursor:pointer;border-bottom:3px solid transparent}nav button.on{border-color:#dc2626;color:#b91c1c}
+.fl{display:flex;gap:16px;flex-wrap:wrap;align-items:end;background:#fff;border:1px solid #ddd;border-radius:10px;padding:10px 14px;margin-bottom:12px}.fl label{font-size:12px;font-weight:700;color:#555;display:block}.fl select,.fl input{font:600 14px Segoe UI;padding:6px 8px;border:1px solid #bbb;border-radius:8px;display:block}
+.bt{background:#dc2626;color:#fff;border:0;border-radius:8px;padding:9px 18px;font:700 14px Segoe UI;cursor:pointer}
+.card{background:#fff;border:1px solid #e2e2e2;border-radius:12px;padding:12px 14px;margin-bottom:12px}.card h2{margin:0 0 4px;font-size:17px}.sub{color:#666;font-size:12.5px;margin-bottom:8px}
+.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-bottom:12px}
+.k{background:#fff;border:1px solid #e2e2e2;border-radius:12px;padding:10px 14px;border-top:5px solid #7f1d1d}.k .r{font-size:11.5px;font-weight:700;text-transform:uppercase;color:#666}.k .v{font-size:25px;font-weight:700}.k .l{font-size:13px;margin-top:2px}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:12.5px}th,td{border:1px solid #e5e7eb;padding:5px 4px;text-align:right;white-space:nowrap}
+th{background:#1f2a3d;color:#fff;white-space:normal;vertical-align:bottom;font-size:10px;text-transform:uppercase;cursor:pointer}th.cv{background:#1d4ed8}th.ca{background:#c2410c}th.ct{background:#7f1d1d}td:first-child{text-align:left}th:first-child{text-align:left}tr.tot td{background:#7f1d1d;color:#fff;font-weight:700}tr.tot span,tr.tot small{color:#fff!important}
+.ok{color:#047857;font-weight:700}.lim{color:#b45309;font-weight:700}.fora{color:#b91c1c;font-weight:700}small.ok,small.lim,small.fora{display:block}
+.leg{display:flex;gap:16px;font-size:13px;margin:4px 0}.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+svg{width:100%;height:auto;font:12px Segoe UI,Arial}
+#tip{position:fixed;display:none;background:#111827;color:#fff;border-radius:8px;padding:8px 11px;font-size:13px;pointer-events:none;z-index:9;white-space:nowrap;line-height:1.5}
+tr.it{cursor:pointer}tr.it:hover td{background:#fef2f2}tr.det>td{background:#fafafa;white-space:normal;text-align:left;padding:12px}.mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:10px}.mini div{background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:7px 10px}.mini span{display:block;font-size:11px;color:#666;text-transform:uppercase;font-weight:700}.mini b{font-size:17px}
+.duas{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:12px}
+.mini div{position:relative}.mini.mv div{background:#f4f8ff radial-gradient(#d6e4fb 1px,transparent 1px);background-size:9px 9px;border-color:#cfdcf5}.mini.ma div{background:#fff8f2 radial-gradient(#f8ddc8 1px,transparent 1px);background-size:9px 9px;border-color:#f2d3bb}
+.mini .clic{cursor:pointer;border-width:2px}.mini .clic:hover{filter:brightness(.97)}.mini em{display:block;font-style:normal;font-size:11px;color:#b91c1c;font-weight:700}
+#lado{position:fixed;top:0;right:0;height:100vh;width:min(1180px,97vw);background:#fff;box-shadow:-8px 0 30px rgba(0,0,0,.25);padding:16px 18px;overflow:auto;transform:translateX(105%);transition:transform .2s;z-index:8}#lado.on{transform:none}
+#lado table{font-size:12px}#lado th{font-size:10px;white-space:normal}#lado th,#lado td{padding:4px 5px}
+.lh{display:flex;justify-content:space-between;align-items:center;font-size:18px;margin-bottom:6px}.lh button{border:1px solid #bbb;background:#fff;border-radius:8px;padding:6px 12px;font:600 13px Segoe UI;cursor:pointer}
+#quadro{display:none}
+@media(max-width:700px){aside{display:none}main{padding:10px}.duas{grid-template-columns:1fr}}
+@page{size:1920px 1358px;margin:0}
+@media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{display:block;background:#eef2f7;min-height:0}aside,header,.pv,nav,#tip,#lado{display:none!important}main{padding:0}#c>*{display:none!important}#c>#quadro{display:block!important}}
+#quadro{width:1920px;background:#eef2f7;color:#0f172a}
+#quadro .h{background:#1f2a3d;color:#fff;padding:16px 26px;font-size:30px;font-weight:700;display:flex;justify-content:space-between;align-items:center}#quadro .h span{font-size:18px;font-weight:600}
+#quadro .w{padding:16px 22px}#quadro .cards{display:flex;gap:14px}#quadro .cd{flex:1;background:#fff;border-radius:10px;padding:12px 16px;border-left:6px solid #7f1d1d}
+#quadro .cd small{display:block;font-size:14px;color:#64748b;font-weight:700;text-transform:uppercase}#quadro .cd>b{display:block;font-size:32px}#quadro .cd span{font-size:16px;color:#475569;display:block}
+#quadro h3{margin:18px 0 8px;font-size:19px}#quadro table{width:100%;border-collapse:collapse;background:#fff;font-size:16px}
+#quadro th{background:#1f2a3d;color:#fff;font-size:13px;padding:8px 5px;text-transform:uppercase;border:1px solid #334155;text-align:center;vertical-align:middle}
+#quadro td{padding:9px 6px;text-align:right;border:1px solid #dbe2ea;white-space:nowrap}#quadro td.n{text-align:left;font-weight:700}#quadro td small{color:#9a3412;font-size:13.5px}
+#quadro .sep{border-left:3px solid #475569}#quadro th.gv{background:#1d4ed8}#quadro th.ga{background:#c2410c}#quadro th.gt{background:#7f1d1d}#quadro th.gp{background:#475569}
+#quadro td.v{background:#eff6ff}#quadro td.a{background:#fff7ed}#quadro td.pj{background:#f1f5f9}#quadro td.sd{background:#fefce8;color:#854d0e}#quadro tr.vr td{background:#eff6ff}#quadro tr.at td{background:#fff7ed}
+#quadro td.uni{background:#f1f5f9;text-align:center;font-size:21px}#quadro tr.tot td{background:#7f1d1d;color:#fff;font-weight:700}#quadro tr.tot b,#quadro tr.tot small{color:#fff!important}
+#quadro .nota{font-size:14px;color:#64748b;margin-top:10px;line-height:1.5}
+body>aside{display:none}
+@media screen and (max-width:700px){html,body{overflow-x:hidden}main{padding:8px!important;width:100%}.g3{grid-template-columns:1fr 1fr!important}.g3 .k{min-width:0;padding:8px 9px}.k .v{font-size:18px}.k .l{font-size:12px}.card{min-width:0;padding:10px}.tw{-webkit-overflow-scrolling:touch}header{padding:10px 12px}header b{font-size:17px}.fl select,.fl input{font-size:16px;max-width:100%}.duas{grid-template-columns:minmax(0,1fr)!important}#lado{width:100vw}svg{max-width:100%}}
+</style></head><body>
+<aside><h1>Solzão</h1><small>Acompanhamento</small>
+<div class="m">Reunião semanal<small>Responder, painel, histórico</small></div><div class="m">Fidelidade / Carrinho<small>Pesquisa e fotos</small></div>
+<div class="m">Varejo diário<small>Resumo, causa e ação por loja</small></div><div class="m">Atacado diário<small>Lojas, RCAs e margem</small></div>
+<div class="m on">Visão geral<small>Varejo + atacado</small></div></aside>
+<main><header><b>Visão geral · Varejo + Atacado</b><span id="pos"></span></header>
+<div class="pv"><b>No dia: varejo + pedidos do atacado. No mês: varejo + faturado do atacado.</b> Os pedidos do atacado aparecem separados.</div>
+<nav id="nv" class="noprint"></nav><div id="c"></div></main><div id="tip"></div><div id="lado" class="noprint"></div>
+<script>
+const D=/*DADOS*/null;
+const $=s=>document.querySelector(s),C=$("#c");
+const R=x=>x==null?"—":"R$ "+Math.round(x).toLocaleString("pt-BR"),Mi=x=>(x/1e6).toLocaleString("pt-BR",{maximumFractionDigits:2,minimumFractionDigits:2})+" mi",N=x=>x.toLocaleString("pt-BR",{maximumFractionDigits:0});
+const Pc=(a,b)=>b&&a!=null?(a/b*100).toLocaleString("pt-BR",{maximumFractionDigits:1,minimumFractionDigits:1})+"%":"—";
+const cl=(a,b)=>!b||a==null?"":a/b>=.98?"ok":a/b>=.9?"lim":"fora";
+const P=(a,b)=>'<span class="'+cl(a,b)+'">'+Pc(a,b)+'</span>';
+const PR=(v,m)=>v==null?"—":R(v)+(m?' <small class="'+cl(v,m)+'">'+Pc(v,m)+'</small>':"");
+const Var=(a,b)=>b?'<span class="'+(a>=b?"ok":"fora")+'">'+(a>=b?"+":"")+Pc(a-b,b)+'</span>':"—";
+const falta=(v,m)=>!m?"—":v>=m?'<span class="ok">batida</span>':R(m-v);
+const dBR=d=>d.slice(8)+"/"+d.slice(5,7),SEM=["domingo","segunda","terça","quarta","quinta","sexta","sábado"],dsem=d=>SEM[new Date(d+"T12:00:00").getDay()];
+const somaDias=(d,n)=>{const x=new Date(d+"T12:00:00");x.setDate(x.getDate()+n);return x.toISOString().slice(0,10)};
+const ANO=+D.hoje.slice(0,4),MNOMES=["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
+const M3=[-2,-1,0].map((n,i)=>{const x=new Date(ANO,+D.hoje.slice(5,7)-1+n,1),k=x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0");return[MNOMES[x.getMonth()],k,["#9ca3af","#0d9488","#b91c1c"][i]]});
+const MES=M3[2][1],MROT=MNOMES[+MES.slice(5)-1].slice(0,3).toLowerCase()+"/"+MES.slice(2,4),cedo=+D.pos.a.split("h")[0]<12,CEDO=' <span class="fora">Parcial, projeção ainda pouco confiável.</span>';
+const LOJAS=Object.keys(D.nomes).sort((a,b)=>D.nomes[a].localeCompare(D.nomes[b],"pt-BR"));
+const ST={ac:"ac",met:"t",sup:"",loja:"",dia:D.hoje,ver:"tudo",tab:0,cmp:"mes",a:null,b:null,ma:null,mb:null,n:null};
+const hojeSel=()=>ST.dia===D.hoje;
+ST.ma=D.hoje.slice(0,7);{const x=new Date(ANO,+D.hoje.slice(5,7)-2,1);ST.mb=x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")}
+const Z={vd:0,vmd:0,vp:null,vm:0,vmm:0,vc:0,vv:0,ap:0,af:0,amd:0,apj:null,am:0,amf:0,amm:0,ac:0,av:0};
+const lj=(d,l)=>{const x=Object.assign({},Z,D.dias[d].l[l]||{});x.sf=!x.amm?x.amf:0;return x};
+const chv=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().trim();
+const GRUPOS=(D.dias[D.hoje].ges||[]).map(g=>[g[0],String(g[1]).split(",").map(chv).filter(l=>D.nomes[l])]).filter(g=>g[1].length);
+const filtrado=()=>!!(ST.sup||ST.loja);
+const sel=()=>LOJAS.filter(l=>(!ST.sup||(GRUPOS.find(g=>g[0]===ST.sup)||["",[]])[1].includes(l))&&(!ST.loja||l===ST.loja));
+const ordem=()=>{const k=l=>{const x=lj(ST.dia,l);return x.vm+x.amf};return sel().sort((a,b)=>k(b)-k(a))};
+function somaLojas(ls){const o={dia:{},mes:{}};for(const l of ls){const c=conta(lj(ST.dia,l));for(const g of["dia","mes"])for(const[q,v]of Object.entries(c[g])){if(typeof v!=="number")continue;o[g][q]=(o[g][q]||0)+v}}
+ for(const g of["dia","mes"])for(const q of["v","ped","fat","mv","ma","t","mt","cv","ca","dv","da","ct","dt"])o[g][q]=o[g][q]||0;
+ for(const q of["pv","pa","pt"])if(o.dia[q]===undefined||!hojeSel())o.dia[q]=null;o.dia.sm=o.mes.sm=ls.length>0&&ls.every(l=>conta(lj(ST.dia,l)).mes.sm);return o}
+/* contas de uma linha (loja ou total) */
+function conta(x){const k=x.am?x.amf/x.am:0,hj=hojeSel();
+ const dia={v:x.vd,ped:x.ap,fat:x.af,mv:x.vmd,ma:x.amd,t:x.vd+x.ap,mt:x.vmd+x.amd,pv:hj?x.vp:null,pa:hj?x.apj:null};
+ dia.pt=hj&&(dia.pv!=null||dia.pa!=null)?(dia.pv||0)+(dia.pa||0):null;
+ const mes={v:x.vm,fat:x.amf,ped:x.am,mv:x.vmm,ma:x.amm,t:x.vm+x.amf,mt:x.vmm+x.amm,cv:x.vc,ca:x.ac*k+x.sf,dv:x.vv,da:x.av*k+x.sf};
+ mes.sm=!x.amm&&x.am>0;dia.sm=mes.sm;mes.ct=mes.cv+mes.ca;mes.dt=mes.dv+mes.da;return{dia,mes}}
+const TOTG=()=>conta(Object.assign({},Z,D.dias[ST.dia].t,{sf:LOJAS.reduce((s,l)=>s+lj(ST.dia,l).sf,0)}));
+const TOT=()=>filtrado()?somaLojas(sel()):TOTG();
+/* aviso quando a soma das linhas das lojas não fecha com o total do painel */
+function difere(campos){if(filtrado())return"";const t=TOT(),L=LOJAS.map(l=>conta(lj(ST.dia,l))),o=[];for(const[g,c,r]of campos){const s=L.reduce((a,x)=>a+(x[g][c]||0),0),tt=t[g][c]||0;if(Math.abs(s-tt)>100)o.push(r+": lojas somam "+R(s)+", total "+R(tt))}
+ return o.length?'<div style="font-size:11px;color:#555;margin-top:3px">Na projeção, o total do painel é calculado sobre o conjunto e não é a soma exata das lojas. '+o.join(" · ")+'.</div>':""}
+function tab(cab,linhas,tot,grupo){return '<div class="tw"><table><thead>'+(grupo?'<tr>'+grupo.map(g=>'<th colspan="'+g[1]+'" class="'+(g[2]||"")+'">'+g[0]+'</th>').join("")+'</tr>':'')+'<tr>'+cab.map(c=>'<th>'+c+'</th>').join("")+'</tr></thead><tbody>'+linhas.map(l=>'<tr>'+l.map(c=>'<td>'+c+'</td>').join("")+'</tr>').join("")+'</tbody>'+(tot?'<tfoot><tr class="tot">'+tot.map(c=>'<td>'+c+'</td>').join("")+'</tr></tfoot>':'')+'</table></div>'}
+const card=(t,s,h)=>'<div class="card"><h2>'+t+'</h2>'+(s?'<div class="sub">'+s+'</div>':'')+h+'</div>';
+const kpi=(r,v,ls)=>'<div class="k"><div class="r">'+r+'</div><div class="v">'+v+'</div>'+ls.map(l=>'<div class="l">'+l+'</div>').join("")+'</div>';
+const notaDia=()=>D.fer.includes(ST.dia)?"Varejo sem venda neste dia (loja fechada).":hojeSel()?"Vendido até agora: varejo até "+D.pos.v+", atacado até "+D.pos.a+". A soma do dia é a venda do varejo + os <b>pedidos</b> do atacado. A projeção é o fechamento previsto no ritmo desta hora, a mesma conta dos painéis."+(cedo?" Antes do meio-dia ela ainda varia bastante.":""):"Dia fechado: a venda já é o resultado do dia. A soma é a venda do varejo + os pedidos do atacado.";
+const filtroDia=extra=>'<div class="fl noprint"><label>Dia<select id="fd">'+Object.keys(D.dias).sort().reverse().map(d=>'<option value="'+d+'"'+(d===ST.dia?" selected":"")+'>'+dBR(d)+" · "+dsem(d)+(d===D.hoje?" (hoje, parcial)":"")+'</option>').join("")+'</select></label>'+(extra||"")+'</div>';
+
+function resumoDia(){const t=TOT().dia,hj=hojeSel(),pj=(v,m)=>!hj?"dia fechado":v==null?"—":PR(v,m);
+ return card(tit("Resumo do DIA "+dBR(ST.dia)+" · varejo + atacado"),notaDia(),tab(["Canal","Vendido no dia","Atacado faturado","Atacado a faturar","Meta do dia","% da meta","Falta","Projeção do dia"],
+ [["Varejo (venda no caixa)",R(t.v),"—","—",R(t.mv),P(t.v,t.mv),falta(t.v,t.mv),pj(t.pv,t.mv)],["Atacado (pedidos)",R(t.ped),R(t.fat),R(t.ped-t.fat),R(t.ma),P(t.ped,t.ma),falta(t.ped,t.ma),pj(t.pa,t.ma)]],
+ ["VAREJO + ATACADO",R(t.t),R(t.fat),R(t.ped-t.fat),R(t.mt),Pc(t.t,t.mt),falta(t.t,t.mt),hj?R(t.pt)+" · "+Pc(t.pt,t.mt):"dia fechado"])+'<div style="font-size:12px;color:#555;margin-top:4px">Dos pedidos do atacado deste dia, já faturados: '+R(t.fat)+'.</div>')}
+function resumoMes(){const t=TOT().mes;
+ return card(tit("Resumo do MÊS até "+dBR(ST.dia)+" · varejo + atacado"),"No mês o atacado entra pelo faturado; as projeções dele são convertidas para o faturado.",tab(["Canal","Venda / faturado","Pedidos","A faturar","Meta do mês","% da meta","Falta","Projeção pela curva do boletim","Projeção venda "+MROT],
+ [["Varejo",R(t.v),"—","—",R(t.mv),P(t.v,t.mv),falta(t.v,t.mv),PR(t.cv,t.mv),PR(t.dv,t.mv)],["Atacado",R(t.fat),R(t.ped),R(t.ped-t.fat),R(t.ma),P(t.fat,t.ma),falta(t.fat,t.ma),PR(t.ca,t.ma),PR(t.da,t.ma)]],
+ ["VAREJO + ATACADO",R(t.t),"—","—",R(t.mt),Pc(t.t,t.mt),falta(t.t,t.mt),R(t.ct)+" · "+Pc(t.ct,t.mt),R(t.dt)+" · "+Pc(t.dt,t.mt)]))}
+function ant25(){if(filtrado()||!Object.keys(D.d25).length)return"";const n=+ST.dia.slice(8),a=D.d25[n]||[0,0,0],ac=[0,1,2].map(i=>Object.keys(D.d25).filter(k=>+k<=n).reduce((s,k)=>s+D.d25[k][i],0)),{dia,mes}=TOT(),d25=(ANO-1)+D.hoje.slice(4,8)+ST.dia.slice(8);
+ const lin=(r,x,h)=>[r,R(x[0]+x[1]),R(h),Var(h,x[0]+x[1]),Pc(h,x[0]+x[1])];
+ const L=[];if(ST.ver!=="mes")L.push(lin("Dia "+dBR(ST.dia)+" ("+dsem(d25)+" em "+(ANO-1)+", "+dsem(ST.dia)+" em "+ANO+")",a,dia.t));if(ST.ver!=="dia")L.push(lin("Mês 1 a "+dBR(ST.dia),ac,mes.t));
+ return card("Contra o mesmo período de "+(ANO-1)+" · total, sem separar varejo e atacado",(hojeSel()?(ANO-1)+" é o dia inteiro; "+ANO+" é só até agora. ":"")+(ANO-1)+" vem do sistema e pode diferir menos de 1% do PDF de 24/12.",tab(["Período","Total "+(ANO-1),"Total "+ANO,"Variação",ANO+" já fez"],L))}
+function lojasDia(){const hj=hojeSel();
+ const L=ordem().map(l=>{const t=conta(lj(ST.dia,l)).dia;return[D.nomes[l],R(t.v),R(t.mv),P(t.v,t.mv),R(t.ped),R(t.ped-t.fat),t.ma?R(t.ma):"—",P(t.ped,t.ma),'<b>'+R(t.t)+'</b>',R(t.mt),t.sm?"—":P(t.t,t.mt),t.sm?"—":falta(t.t,t.mt),...(hj?[t.pv==null?"—":R(t.pv),t.pa==null?"—":R(t.pa),t.pt==null?"—":'<b>'+R(t.pt)+'</b>',t.sm||t.pt==null?"—":P(t.pt,t.mt)]:[])]});
+ const t=TOT().dia;
+ return card(tit("Por loja · DIA "+dBR(ST.dia)),"Lojas da maior para a menor no mês. Clique no título da coluna para ordenar. Traço na projeção = ainda sem venda suficiente para projetar.",tab(["Loja","Venda","Meta","%","Pedidos","A faturar","Meta","%","Venda","Meta","%","Falta",...(hj?["Varejo","Atacado","Soma","% meta"]:[])],L,
+ ["TOTAL",R(t.v),R(t.mv),Pc(t.v,t.mv),R(t.ped),R(t.ped-t.fat),R(t.ma),Pc(t.ped,t.ma),R(t.t),R(t.mt),Pc(t.t,t.mt),falta(t.t,t.mt),...(hj?[R(t.pv),R(t.pa),R(t.pt),Pc(t.pt,t.mt)]:[])],
+ [["",1],["Varejo",3,"cv"],["Atacado",4,"ca"],["Varejo + atacado",4,"ct"],...(hj?[["Projeção do dia",4,"ct"]]:[])])+(hj?difere([["dia","pv","Varejo"],["dia","pa","Atacado"]]):""))}
+function lojasMes(){
+ const L=ordem().map(l=>{const t=conta(lj(ST.dia,l)).mes;return[D.nomes[l]+(t.sm?" *":""),R(t.v),P(t.v,t.mv),R(t.ped),R(t.fat),R(t.ped-t.fat),t.ma?R(t.ma):"—",P(t.fat,t.ma),'<b>'+R(t.t)+'</b>',R(t.mt),t.sm?"—":P(t.t,t.mt),t.sm?"—":falta(t.t,t.mt),t.sm?R(t.ct):PR(t.ct,t.mt),t.sm?R(t.dt):PR(t.dt,t.mt)]});
+ const t=TOT().mes;
+ return card(tit("Por loja · MÊS até "+dBR(ST.dia)),"Atacado pelo faturado. Loja sem meta no atacado (*) entra na projeção com o que já faturou. Verde: a partir de 98% · laranja: 90% a 98% · vermelho: abaixo de 90%.",tab(["Loja","Venda","%","Pedidos","Faturado","A faturar","Meta","%","Venda","Meta","%","Falta","Curva do boletim","Venda "+MROT],L,
+ ["TOTAL",R(t.v),Pc(t.v,t.mv),R(t.ped),R(t.fat),R(t.ped-t.fat),R(t.ma),Pc(t.fat,t.ma),R(t.t),R(t.mt),Pc(t.t,t.mt),falta(t.t,t.mt),R(t.ct)+" · "+Pc(t.ct,t.mt),R(t.dt)+" · "+Pc(t.dt,t.mt)],
+ [["",1],["Varejo",2,"cv"],["Atacado",5,"ca"],["Varejo + atacado",4,"ct"],["Projeção do mês (soma)",2,"ct"]])+(LOJAS.some(l=>conta(lj(ST.dia,l)).mes.sm)?'<div style="font-size:11px;color:#555;margin-top:3px">* Sem meta no atacado: a projeção da linha e do total soma só o que já faturou.</div>':"")+difere([["mes","cv","Curva varejo"],["mes","ca","Curva atacado"],["mes","dv","Venda "+MROT+" varejo"],["mes","da","Venda "+MROT+" atacado"]]))}
+/* ---- meta: dia + mês ---- */
+const quem=()=>ST.loja?"Loja "+D.nomes[ST.loja]:ST.sup?"Supervisor "+ST.sup:"";
+const tit=t=>t+(quem()?" · "+quem():"");
+const rotDia=()=>hojeSel()?"HOJE "+dBR(ST.dia):"DIA "+dBR(ST.dia);
+const canais=t=>[["Varejo",t.dia.mv,t.dia.v,t.dia.pv,t.mes.mv,t.mes.v,t.mes.dv,t.mes.cv,null,null],["Atacado",t.dia.ma,t.dia.ped,t.dia.pa,t.mes.ma,t.mes.fat,t.mes.da,t.mes.ca,t.mes.ped-t.mes.fat,t.dia.ped-t.dia.fat],["VAREJO + ATACADO",t.dia.mt,t.dia.t,t.dia.pt,t.mes.mt,t.mes.t,t.mes.dt,t.mes.ct,t.mes.ped-t.mes.fat,t.dia.ped-t.dia.fat]];
+const pj=(v,m,sm)=>!hojeSel()?"dia fechado":v==null?"—":sm?R(v):PR(v,m);
+const gruposSel=()=>GRUPOS.filter(g=>g[1].some(l=>sel().includes(l))).map(g=>[g[0],somaLojas(g[1].filter(l=>sel().includes(l)))]).sort((a,b)=>b[1].mes.t-a[1].mes.t);
+/* quadro dia + mês juntos */
+const CAB=()=>["Meta do mês","Realizado (var.+ fat.)","A faturar","%","Falta","Projeção "+MROT,"Meta do dia","Vendido (var.+ ped.)","A faturar","%",...(hojeSel()?["Projeção do dia"]:[])];
+const GRP=()=>[["",1],["Mês até "+dBR(ST.dia),6,"ct"],[rotDia(),4+(hojeSel()?1:0),"ca"]];
+function linCons(n,c,sm){const[,dm,dr,dp,mm,mr,mp,,afm,afd]=c,x=(a,b)=>sm?"—":P(a,b);return[n,R(mm),'<b>'+R(mr)+'</b>',R(afm),x(mr,mm),sm?"—":falta(mr,mm),sm?R(mp):PR(mp,mm),R(dm),'<b>'+R(dr)+'</b>',R(afd),x(dr,dm),...(hojeSel()?[pj(dp,dm,sm)]:[])]}
+function consolidado(){const t=TOT(),c=canais(t),ped=t.mes.ped-t.mes.fat;
+ let h=card(tit("Dia + mês · varejo + atacado"),"O realizado do mês já inclui o dia: varejo vendido + atacado faturado. No dia, o atacado entra pelos pedidos. Pedidos do mês ainda a faturar: <b>"+R(ped)+"</b>."+(hojeSel()&&cedo?" Antes do meio-dia a projeção do dia ainda varia bastante.":""),tab(["Canal",...CAB()],[linCons(c[0][0],c[0]),linCons(c[1][0],c[1])],linCons(c[2][0],c[2]),GRP()));
+ if(!filtrado()){const gs=gruposSel();h+=card("Por supervisor · dia + mês","Varejo + atacado somados.",tab(["Supervisor",...CAB()],gs.map(([n,x])=>linCons(n,canais(x)[2],x.mes.sm)),linCons("TOTAL",c[2]),GRP()))}
+ if(!ST.loja){h+=card(tit("Por loja · dia + mês"),"Varejo + atacado somados. Clique no título da coluna para ordenar.",tab(["Loja",...CAB()],ordem().map(l=>{const x=conta(lj(ST.dia,l));return linCons(D.nomes[l],canais(x)[2],x.mes.sm)}),linCons("TOTAL",c[2]),GRP()))}
+ return h}
+function porSup(tipo){if(filtrado())return"";const gs=gruposSel(),tt=TOT(),hj=hojeSel();
+ if(tipo==="dia"){const lin=(n,x)=>[n,R(x.v),R(x.ped),R(x.fat),R(x.ped-x.fat),'<b>'+R(x.t)+'</b>',R(x.mt),x.sm?"—":P(x.t,x.mt),x.sm?"—":falta(x.t,x.mt),...(hj?[x.pt==null?"—":R(x.pt),x.pt==null||x.sm?"—":P(x.pt,x.mt)]:[])];
+  return card("Por supervisor · "+rotDia(),"Venda do varejo + pedidos do atacado.",tab(["Supervisor","Varejo","Atacado pedidos","Atacado faturado","Atacado a faturar","Varejo + pedidos","Meta do dia","%","Falta",...(hj?["Projeção do dia","% meta"]:[])],gs.map(g=>lin(g[0],g[1].dia)),lin("TOTAL",tt.dia)))}
+ const lin=(n,x)=>[n,R(x.v),R(x.fat),R(x.ped-x.fat),'<b>'+R(x.t)+'</b>',R(x.mt),x.sm?"—":P(x.t,x.mt),x.sm?"—":falta(x.t,x.mt),x.sm?R(x.ct):PR(x.ct,x.mt),x.sm?R(x.dt):PR(x.dt,x.mt)];
+ return card("Por supervisor · MÊS até "+dBR(ST.dia),"Venda do varejo + faturado do atacado.",tab(["Supervisor","Varejo","Atacado faturado","A faturar","Total","Meta do mês","%","Falta","Curva do boletim","Venda "+MROT],gs.map(g=>lin(g[0],g[1].mes)),lin("TOTAL",tt.mes))+'<div style="font-size:11px;color:#555;margin-top:3px">Nas projeções, o total é o do painel; a soma das linhas dá um valor um pouco diferente.</div>')}
+/* quadro que vai para o PDF, no estilo do PDF geral de 24/12 */
+function quadro(){const t=TOT(),dia=t.dia,mes=t.mes,hj=hojeSel(),verD=ST.ver!=="mes",verM=ST.ver!=="dia",d=dBR(ST.dia);
+ const a25=D.d25[+ST.dia.slice(8)],tem25=verD&&!filtrado()&&!!a25,v25=tem25?a25[0]+a25[1]:0;
+ const b=(x)=>'<b>'+x+'</b>',pc=(x,y)=>!y||x==null?"—":'<b style="color:'+(x>=y?"#047857":x/y>=.9?"#b45309":"#b91c1c")+'">'+Pc(x,y)+'</b>';
+ const fl=(v,m)=>!m?"—":v>=m?"batida":R(m-v),ls=filtrado()?sel():null,bq=periodo(D.hoje.slice(0,8)>ST.dia?ST.dia.slice(0,8)+"01":ST.dia.slice(0,8)+"01",ST.dia,ls);
+ const card=(r,v,l)=>'<div class="cd"><small>'+r+'</small><b>'+v+'</b>'+l.map(x=>'<span>'+x+'</span>').join("")+'</div>';
+ let h='<div class="h">Solzão · Varejo + Atacado'+(quem()?" · "+quem():"")+'<span>'+(hj?"Parcial":"Dia fechado")+" · "+dsem(ST.dia)+", "+d+"/"+ANO+(hj?" · posição "+D.pos.a+(D.pos.a!==D.pos.v?" (varejo "+D.pos.v+")":""):"")+'</span></div><div class="w"><div class="cards">';
+ if(verD){h+=card((hj?"Hoje":"Dia "+d)+" · varejo + pedidos",R(dia.t),[Pc(dia.t,dia.mt)+" da meta do dia ("+R(dia.mt)+")","Atacado a faturar do dia: "+R(dia.ped-dia.fat)]);
+  if(tem25)h+=card(d+"/"+(ANO-1)+" · dia inteiro",R(v25),[b((hj?"hoje já fez ":"fez ")+Pc(dia.t,v25))]);
+  if(hj)h+=card("Projeção do dia",R(dia.pt),[pc(dia.pt,dia.mt)+" da meta do dia"])}
+ if(verM){h+=card("Mês · varejo + faturado",R(mes.t),[Pc(mes.t,mes.mt)+" da meta de "+R(mes.mt),"Atacado a faturar no mês: "+R(mes.ped-mes.fat)]);
+  h+=card("Falta para a meta do mês",fl(mes.t,mes.mt),["sem contar o saldo a faturar"]);
+  h+=card("Projeção "+MROT+" · pelo faturado",R(mes.dt),[b("Meta do mês: "+R(mes.mt))+" · chega a "+Pc(mes.dt,mes.mt),"Pela curva: "+R(mes.ct)+" ("+Pc(mes.ct,mes.mt)+")"])}
+ h+='</div><h3>Varejo × Atacado</h3><table><tr><th rowspan="2"></th>'+(verD?'<th colspan="5">'+(hj?"Hoje "+d+" (até "+D.pos.a+")":"Dia "+d)+'</th>':'')+(tem25?'<th colspan="2" class="gp sep">'+d+"/"+(ANO-1)+'</th>':'')+(verM?'<th colspan="4" class="sep">Mês até '+d+'</th><th rowspan="2" class="sep">A faturar<br>no mês</th><th colspan="2" class="sep">Projeção do mês</th><th rowspan="2" class="sep">Margem<br>no mês</th>':'')+'</tr><tr>'
+  +(verD?'<th>Venda / pedidos</th><th>Meta do dia</th><th>% da meta</th><th>A faturar</th><th>Projeção do dia</th>':'')+(tem25?'<th class="gp sep">Total do dia<br>(sem separar)</th><th class="gp">'+(hj?"Hoje já fez":"Fez")+'</th>':'')+(verM?'<th class="sep">Venda / faturado</th><th>Meta</th><th>% da meta</th><th>Falta</th><th class="sep">Pela curva</th><th>Venda '+MROT+'</th>':'')+'</tr>';
+ const marg=(l,v)=>v?Pc(l,v):"—";
+ const lin=(cls,n,o)=>'<tr class="'+cls+'"><td class="n">'+n+'</td>'
+  +(verD?'<td>'+o.d+'</td><td>'+R(o.dm)+'</td><td>'+Pc(o.dv,o.dm)+'</td><td class="'+(cls==="tot"?"":"sd")+'">'+o.daf+'</td><td>'+(hj&&o.dp!=null?R(o.dp)+"<br>"+(cls==="tot"?b(Pc(o.dp,o.dm)):pc(o.dp,o.dm)):"—")+'</td>':'')
+  +(tem25&&cls==="vr"?'<td class="uni sep" rowspan="3"><b>'+R(v25)+'</b></td><td class="uni" rowspan="3"><b>'+Pc(dia.t,v25)+'</b></td>':'')
+  +(verM?'<td class="sep">'+o.m+'</td><td>'+R(o.mm)+'</td><td><b>'+Pc(o.mv,o.mm)+'</b></td><td>'+fl(o.mv,o.mm)+'</td><td class="sep '+(cls==="tot"?"":"sd")+'">'+o.maf+'</td><td class="sep">'+R(o.cv)+"<br>"+(cls==="tot"?b(Pc(o.cv,o.mm)):pc(o.cv,o.mm))+'</td><td>'+R(o.ve)+"<br>"+(cls==="tot"?b(Pc(o.ve,o.mm)):pc(o.ve,o.mm))+'</td><td class="sep">'+o.mg+'</td>':'')+'</tr>';
+ h+=lin("vr","VAREJO",{d:b(R(dia.v)),dm:dia.mv,dv:dia.v,daf:"—",dp:dia.pv,m:b(R(mes.v)),mm:mes.mv,mv:mes.v,maf:"—",cv:mes.cv,ve:mes.dv,mg:marg(bq[5],bq[0])});
+ h+=lin("at","ATACADO",{d:'<small>pedidos</small> '+b(R(dia.ped))+'<br><small>faturado '+R(dia.fat)+'</small>',dm:dia.ma,dv:dia.ped,daf:b(R(dia.ped-dia.fat)),dp:dia.pa,m:'<small>faturado</small> '+b(R(mes.fat))+'<br><small>pedidos '+R(mes.ped)+'</small>',mm:mes.ma,mv:mes.fat,maf:b(R(mes.ped-mes.fat)),cv:mes.ca,ve:mes.da,mg:marg(bq[6],bq[1])});
+ h+=lin("tot","TOTAL",{d:R(dia.t),dm:dia.mt,dv:dia.t,daf:R(dia.ped-dia.fat),dp:dia.pt,m:R(mes.t),mm:mes.mt,mv:mes.t,maf:R(mes.ped-mes.fat),cv:mes.ct,ve:mes.dt,mg:"—"})+'</table>';
+ h+='<h3>Por loja</h3><table><tr><th rowspan="2">Loja</th>'+(verD?'<th colspan="'+(hj?7:6)+'">'+(hj?"Hoje":"Dia "+d)+'</th>':'')+(verM?'<th colspan="2" class="gv sep">Varejo · mês</th><th colspan="4" class="ga sep">Atacado · mês</th><th colspan="3" class="gt sep">Varejo + faturado · mês</th>':'')+'</tr><tr>'
+  +(verD?'<th class="gv">Varejo</th><th class="ga">Atacado<br>pedidos</th><th class="ga">A faturar</th><th>Total</th><th>Meta do dia</th><th>% da meta</th>'+(hj?'<th>Projeção<br>do dia</th>':''):'')
+  +(verM?'<th class="gv sep">Venda</th><th class="gv">% meta</th><th class="ga sep">Pedidos</th><th class="ga">Faturado</th><th class="ga">A faturar</th><th class="ga">% meta<br>(faturado)</th><th class="sep">Total</th><th>Meta somada</th><th>% da meta</th>':'')+'</tr>';
+ const loja=(cls,n,x)=>{const y=x.dia,z=x.mes,sm=z.sm&&cls!=="tot";return '<tr class="'+cls+'"><td class="n">'+n+'</td>'
+  +(verD?'<td class="v">'+R(y.v)+'</td><td class="a">'+R(y.ped)+'</td><td class="sd">'+R(y.ped-y.fat)+'</td><td><b>'+R(y.t)+'</b></td><td>'+R(y.mt)+'</td><td><b>'+(sm?"—*":Pc(y.t,y.mt))+'</b></td>'+(hj?'<td class="pj">'+(y.pt==null?"—":R(y.pt))+'</td>':''):'')
+  +(verM?'<td class="v sep">'+R(z.v)+'</td><td class="v">'+Pc(z.v,z.mv)+'</td><td class="a sep">'+R(z.ped)+'</td><td class="a"><b>'+R(z.fat)+'</b></td><td class="sd">'+R(z.ped-z.fat)+'</td><td class="a">'+(sm?"sem meta":Pc(z.fat,z.ma))+'</td><td class="sep"><b>'+R(z.t)+'</b></td><td>'+R(z.mt)+'</td><td><b>'+(sm?"—*":Pc(z.t,z.mt))+'</b></td>':'')+'</tr>'};
+ const ord=ordem();h+=ord.map(l=>loja("",D.nomes[l],conta(lj(ST.dia,l)))).join("")+loja("tot","TOTAL",t)+'</table>';
+ return h+'<div class="nota">Dia: venda do varejo + pedidos do atacado. Mês: venda do varejo + faturado do atacado (já inclui o dia). A faturar = pedidos do atacado que ainda não viraram nota. Projeções do mês do atacado pelo faturado.'+(tem25?" "+d+"/"+(ANO-1)+" = dia inteiro, venda total das lojas, sem separar canal.":"")+'<br>Lojas da maior para a menor no mês.'+(ord.some(l=>conta(lj(ST.dia,l)).mes.sm)?" * Sem meta no atacado: entra no total geral, sem % na linha.":"")+(hj?" Na projeção do dia o total do painel não é a soma exata das lojas.":"")+'</div></div>'}
+const opc=(v,n,s)=>'<option value="'+v+'"'+(v===s?" selected":"")+'>'+n+'</option>';
+const filtroQuem=()=>'<label>Supervisor<select id="fs">'+opc("*","Todos",ST.sup||"*")+GRUPOS.map(g=>opc(g[0],g[0],ST.sup)).join("")+'</select></label><label>Loja<select id="fl">'+opc("*","Todas",ST.loja||"*")+LOJAS.filter(l=>!ST.sup||(GRUPOS.find(g=>g[0]===ST.sup)||["",[]])[1].includes(l)).map(l=>opc(l,D.nomes[l],ST.loja)).join("")+'</select></label>';
+function metaDoDia(){const {dia,mes}=TOT(),hj=hojeSel(),v=ST.ver,cards=[];
+ if(v!=="mes"){cards.push(kpi(tit(rotDia()),R(dia.t),["Varejo "+R(dia.v)+" + atacado pedidos "+R(dia.ped),"Atacado: faturado "+R(dia.fat)+" · <b>a faturar "+R(dia.ped-dia.fat)+"</b>","Meta "+R(dia.mt)+" · <b>"+Pc(dia.t,dia.mt)+"</b>"]));
+  cards.push(kpi(tit(hj?"Projeção do dia":"Falta no dia"),hj?R(dia.pt):R(Math.max(0,dia.mt-dia.t)),[hj?Pc(dia.pt,dia.mt)+" da meta do dia · varejo "+R(dia.pv)+" + atacado "+R(dia.pa):Pc(dia.t,dia.mt)+" da meta"]))}
+ if(v!=="dia"){cards.push(kpi(tit("Mês até "+dBR(ST.dia)),R(mes.t),["Varejo "+R(mes.v)+" + atacado faturado "+R(mes.fat),"<b>Atacado a faturar "+R(mes.ped-mes.fat)+"</b>","Meta "+R(mes.mt)+" · <b>"+Pc(mes.t,mes.mt)+"</b> · falta "+R(Math.max(0,mes.mt-mes.t))]));cards.push(kpi(tit("Projeção do mês · "+MROT),R(mes.dt),[Pc(mes.dt,mes.mt)+" · pela curva "+R(mes.ct)+" ("+Pc(mes.ct,mes.mt)+")"]))}
+ const corpo=v==="tudo"?consolidado():v==="dia"?resumoDia()+ant25()+porSup("dia")+(ST.loja?"":lojasDia()):resumoMes()+ant25()+porSup("mes")+(ST.loja?"":lojasMes());
+ return filtroDia(filtroQuem()+'<label>Ver<select id="fv">'+opc("tudo","Dia + mês juntos",v)+opc("dia","Só o dia",v)+opc("mes","Só o mês",v)+'</select></label><button class="bt" id="pdfb">Salvar em PDF</button><span class="sub">Salva só o quadro de números desta visão.</span>')
+ +'<div class="g3" style="grid-template-columns:repeat('+cards.length+',1fr)">'+cards.join("")+'</div>'+corpo+'<div id="quadro">'+quadro()+'</div>'}
+/* ---- comparativos (inclui a evolução dos 3 meses) ---- */
+const periodo=(ini,fim,ls)=>{const s=[0,0,0,0,0,0,0];for(const d in D.banco)if(d>=ini&&d<=fim){const y=D.banco[d];for(const k in y)if(!ls||ls.includes(k))y[k].forEach((v,i)=>s[i]+=v)}return s};
+const filtroLs=()=>filtrado()?sel():null;
+const diaNoMes=(m,n)=>m+"-"+String(Math.min(n,new Date(+m.slice(0,4),+m.slice(5),0).getDate())).padStart(2,"0");
+function periodos(){const md=ST.cmp,um=(d,r)=>({r,i:d,f:d}),rd=d=>dBR(d)+" ("+dsem(d).slice(0,3)+")";
+ if(md==="mes")return M3.map(x=>({r:x[0]+" 1–"+ST.n,i:x[1]+"-01",f:diaNoMes(x[1],ST.n),c:x[2]}));
+ if(md==="sem")return[56,28,7,0].map(n=>somaDias(ST.a,-n)).filter(d=>d>=M3[0][1]+"-01").map(d=>um(d,rd(d)));
+ if(md==="data"){const n=+ST.a.slice(8),i=M3.findIndex(x=>x[1]===ST.a.slice(0,7));return M3.slice(0,i+1).map(x=>diaNoMes(x[1],n)).map(d=>um(d,rd(d)))}
+ if(md==="um")return[um(ST.a,rd(ST.a))];
+ return[um(ST.b,rd(ST.b)),um(ST.a,rd(ST.a))]}
+const soDias=()=>ST.cmp!=="mes",totC=s=>s[0]+s[soDias()?1:2],nomeTot=()=>soDias()?"Total (varejo + pedidos)":"Total (varejo + faturado)";
+const METS={t:["Total",totC],v:["Varejo",s=>s[0]],a:["Atacado faturado",s=>s[2]],p:["Atacado pedidos",s=>s[1]],f:["Atacado a faturar",s=>s[1]-s[2]]};
+function abaCmp(){if(!ST.a){ST.a=D.corte;ST.b=somaDias(ST.a,-7)}if(!ST.n)ST.n=+D.corte.slice(8);
+ const md=ST.cmp,data=(id,r,v)=>'<label>'+r+'<input type="date" id="'+id+'" min="'+M3[0][1]+'-01" max="'+D.hoje+'" value="'+v+'"></label>';
+ const fil='<div class="fl noprint"><label>Comparar<select id="cm">'+opc("um","Só um dia",md)+opc("livre","Dia x dia (escolher os dois)",md)+opc("sem","Dia equivalente (mesmo dia da semana)",md)+opc("data","Data equivalente (mesmo dia do mês)",md)+opc("mes","Mês x mês (mesmos dias)",md)+'</select></label>'+(md==="mes"?'<label>Do dia 1 até o dia<input type="number" id="cn" min="1" max="31" value="'+ST.n+'" style="width:90px"></label>':data("ca","Dia",ST.a)+(md==="livre"?data("cb","Contra o dia",ST.b):""))+filtroQuem()+'<label>Nas tabelas, comparar<select id="cmet">'+Object.entries(METS).map(([k,x])=>opc(k,k==="t"?nomeTot():x[0],ST.met)).join("")+'</select></label></div>';
+ const Ps=periodos(),k=Ps.length-1,cur=Ps[k],ls=filtroLs(),S=Ps.map(p=>periodo(p.i,p.f,ls));
+ const hojeNo=Ps.some(p=>p.f>=D.hoje)?' <span class="fora">Atenção: '+dBR(D.hoje)+' é hoje e está parcial.</span>':"";
+ const difCab=Ps.slice(0,k).map(p=>"Atual x "+p.r).reverse(),vars=(f)=>Ps.slice(0,k).map((p,i)=>Var(f(S[k]),f(S[i]))).reverse();
+ const ind=[[nomeTot(),totC,R],["Varejo",s=>s[0],R],["Atacado faturado",s=>s[2],R],["Atacado pedidos",s=>s[1],R],["Atacado a faturar",s=>s[1]-s[2],R],["Cupons do varejo",s=>s[3],N],["Notas do atacado",s=>s[4],N],["Margem varejo",s=>s[0]?s[5]/s[0]*100:0,null],["Margem atacado (pedidos)",s=>s[1]?s[6]/s[1]*100:0,null]];
+ const pp=d=>'<span class="'+(d>=0?"ok":"fora")+'">'+(d>=0?"+":"−")+Math.abs(d).toFixed(1).replace(".",",")+' p.p.</span>';
+ const linhas=ind.map(([r,f,fmt])=>[r,...S.map(s=>fmt?fmt(f(s)):Pc(f(s),100)),...(fmt?vars(f):Ps.slice(0,k).map((p,i)=>pp(f(S[k])-f(S[i]))).reverse())]);
+ const graf=card(tit("Evolução do total"),(soDias()?"Cada barra é o dia: varejo + atacado pedidos (faturado + a faturar).":"Cada barra é o total do mês: varejo + atacado faturado. Em cima, o que ainda há a faturar (fora do total)."),empilhado(Ps,S))
+  +(md==="mes"?card(tit("Evolução no mês · "+(ST.ac==="ac"?"total acumulado":"dia a dia")),"Varejo + atacado faturado. Passe o mouse em um dia. Inclui hoje ("+dBR(D.hoje)+", parcial).",'<div class="noprint" style="margin-bottom:6px"><select id="cac" style="font:600 13px Segoe UI;padding:5px">'+opc("ac","Acumulado no mês",ST.ac)+opc("dia","Dia a dia",ST.ac)+'</select></div>'+diario()):"");
+ const res=card(tit("Resumo da comparação"),"A coluna mais à direita dos períodos é o atual ("+cur.r+")."+hojeNo,tab(["Indicador",...Ps.map(p=>p.r),...difCab],linhas));
+ const met=METS[ST.met][1];
+ const tabela=(nome,itens)=>{const vals=itens.map(([n,l])=>[n,Ps.map(p=>met(periodo(p.i,p.f,l)))]).sort((a,b)=>b[1][k]-a[1][k]),tot=Ps.map((p,i)=>met(S[i])),lin=(n,v)=>[n,...v.map((x,i)=>i===k?'<b>'+R(x)+'</b>':R(x)),...Ps.slice(0,k).map((p,i)=>Var(v[k],v[i])).reverse()];
+  return card(tit("Por "+nome.toLowerCase()+" · "+(ST.met==="t"?nomeTot():METS[ST.met][0])),"",tab([nome,...Ps.map(p=>p.r),...difCab],vals.map(([n,v])=>lin(n,v)),lin("TOTAL",tot)))};
+ return fil+graf+res+(filtrado()?"":tabela("Supervisor",GRUPOS.map(g=>[g[0],g[1]])))+(ST.loja?"":tabela("Loja",ordem().map(l=>[D.nomes[l],[l]])))}
+function empilhado(Ps,S){const W=900,H=300,base=250,tot=S.map(totC),af=S.map(s=>Math.max(0,s[1]-s[2])),max=Math.max(1,...S.map((s,i)=>s[0]+s[2]+af[i]))*1.2,gw=W/Ps.length,bw=Math.min(130,gw*.55);
+ let o='<div class="leg"><span><i style="background:#1d4ed8"></i>Varejo</span><span><i style="background:#c2410c"></i>Atacado faturado</span><span><i style="background:#fdba74"></i>Atacado a faturar</span></div><svg viewBox="0 0 '+W+' '+H+'">';
+ Ps.forEach((p,i)=>{const s=S[i],x=gw*i+(gw-bw)/2,cx=x+bw/2;let y=base;const tip=p.r+'<br>Varejo: '+R(s[0])+'<br>Atacado faturado: '+R(s[2])+'<br>Atacado a faturar: '+R(af[i])+'<br>'+nomeTot()+': '+R(tot[i]);
+  [[s[0],"#1d4ed8"],[s[2],"#c2410c"],[af[i],"#fdba74"]].forEach(([v,c])=>{const h=v/max*220;y-=h;if(h>0){o+='<rect x="'+x+'" y="'+y+'" width="'+bw+'" height="'+Math.max(1,h-2)+'" rx="3" fill="'+c+'"/>';if(h>22&&c!=="#fdba74")o+='<text x="'+cx+'" y="'+(y+h/2+4)+'" text-anchor="middle" fill="#fff" font-size="12">'+Mi(v)+'</text>'}});
+  const vr=i&&tot[i-1]?(tot[i]/tot[i-1]-1)*100:null;
+  o+='<text x="'+cx+'" y="'+(y-(vr==null?8:24))+'" text-anchor="middle" font-weight="700" font-size="15">'+Mi(tot[i])+'</text>'+(vr==null?"":'<text x="'+cx+'" y="'+(y-8)+'" text-anchor="middle" font-size="12" font-weight="700" fill="'+(vr>=0?"#047857":"#b91c1c")+'">'+(vr>=0?"▲ +":"▼ ")+vr.toFixed(1).replace(".",",")+'%</text>');
+  o+='<text x="'+cx+'" y="270" text-anchor="middle" font-weight="700">'+p.r+'</text><text x="'+cx+'" y="288" text-anchor="middle" font-size="11" fill="#9a3412">a faturar '+R(af[i])+'</text><rect x="'+(gw*i)+'" y="0" width="'+gw+'" height="'+H+'" fill="transparent" data-tip="'+tip+'"/>'});
+ return o+'<line x1="0" y1="'+base+'" x2="'+W+'" y2="'+base+'" stroke="#999"/></svg>'}
+function diario(){const W=1000,H=270,ls=filtroLs(),val=(m,i)=>{const y=D.banco[m+"-"+String(i).padStart(2,"0")];return y?Object.entries(y).reduce((s,[k,x])=>!ls||ls.includes(k)?s+x[0]+x[2]:s,0):null};
+ const S=M3.map(([n,m,c])=>({n,m,c,v:Array.from({length:31},(_,i)=>m+"-"+String(i+1).padStart(2,"0")>D.hoje?null:val(m,i+1))}));
+ if(ST.ac==="ac")S.forEach(s=>{let a=0;s.v=s.v.map((x,i)=>x==null&&s.m+"-"+String(i+1).padStart(2,"0")>D.hoje?null:(i<new Date(+s.m.slice(0,4),+s.m.slice(5),0).getDate()?(a+=x||0):null))});
+ const max=Math.max(1,...S.flatMap(s=>s.v.filter(x=>x!=null)))*1.08,gw=(W-60)/31,X=i=>50+gw*i+gw/2,Y=v=>220-v/max*200;
+ let o='<div class="leg">'+S.map(s=>'<span><i style="background:'+s.c+'"></i>'+s.n+'</span>').join("")+'</div><svg viewBox="0 0 '+W+' '+H+'">';
+ for(let g=0;g<=4;g++){const v=max*g/4;o+='<line x1="50" x2="'+W+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="#eee"/><text x="44" y="'+(Y(v)+4)+'" text-anchor="end">'+(max>=1e6?(v/1e6).toFixed(1).replace(".",",")+"mi":Math.round(v/1e3)+"mil")+'</text>'}
+ S.forEach(s=>{const pts=s.v.map((v,i)=>v==null?null:X(i)+","+Y(v)).filter(Boolean);o+='<polyline fill="none" stroke="'+s.c+'" stroke-width="'+(s.m===MES?2.5:1.6)+'" points="'+pts.join(" ")+'"/>';s.v.forEach((v,i)=>{if(v!=null)o+='<circle cx="'+X(i)+'" cy="'+Y(v)+'" r="3" fill="'+s.c+'"/>'})});
+ for(let i=0;i<31;i++){const tip='Dia '+(i+1)+S.map(s=>{const d=s.m+"-"+String(i+1).padStart(2,"0");return '<br>'+s.n+(s.v[i]!=null?" ("+dsem(d).slice(0,3)+"): "+R(s.v[i])+(d===D.hoje?" (parcial)":""):": —")}).join("");
+  o+='<text x="'+X(i)+'" y="237" text-anchor="middle" font-size="11">'+(i+1)+'</text><rect x="'+(50+gw*i)+'" y="15" width="'+gw+'" height="228" fill="transparent" data-tip="'+tip+'"/>'}
+ return o+'<text x="'+(W/2+20)+'" y="260" text-anchor="middle" font-weight="700">dia do mês</text></svg>'}
+/* ---- itens ---- */
+const cod=x=>+x.nome.match(/\d+/)[0],EX=x=>D.ex[cod(x)];
+const nbr=(v,d)=>v.toLocaleString("pt-BR",{maximumFractionDigits:d||0});
+const diasMes=()=>Array.from({length:+D.hoje.slice(8)},(_,i)=>D.hoje.slice(0,8)+String(i+1).padStart(2,"0"));
+const mini=(a,c)=>'<div class="mini '+c+'">'+a.map(([r,v,k])=>'<div'+(k?' class="clic" data-est="'+k+'"':'')+'><span>'+r+'</span><b>'+v+'</b>'+(k?'<em>ver por loja ›</em>':'')+'</div>').join("")+'</div>';
+function graficoDias(x,canal){const e=EX(x);if(!e)return"";const cx=canal==="a"?e.cx:1,un=canal==="a"?"CX":e.un,pts=diasMes().map(d=>{const z=e[canal][d]||[0,0];return[d,z[1],z[0]/cx,z[1]-(z[2]||0)]}),tv=pts.reduce((s,p)=>s+p[1],0),tq=pts.reduce((s,p)=>s+p[2],0);
+ const W=900,H=130,max=Math.max(1,...pts.map(p=>p[1])),gw=W/pts.length;
+ return '<b>Venda por dia · 1 a '+dBR(D.hoje)+' (hoje parcial)</b><div class="sub">Total no período: <b>'+R(tv)+'</b> · volume <b>'+nbr(tq)+' '+un+'</b>'+(canal==="a"?" · pedidos · a faturar <b>"+R(pts.reduce((s,p)=>s+p[3],0))+"</b>":" · venda no caixa")+'</div><svg viewBox="0 0 '+W+' '+H+'">'+pts.map((p,i)=>{const h=p[1]/max*100,t=dBR(p[0])+(p[0]===D.hoje?" (hoje, parcial)":"")+'<br>Venda: '+R(p[1])+'<br>Volume: '+nbr(p[2])+' '+un+(canal==="a"?'<br>Faturado: '+R(p[1]-p[3])+'<br>A faturar: '+R(p[3]):'');
+  return '<rect x="'+(i*gw+2)+'" y="'+(110-h)+'" width="'+(gw-4)+'" height="'+h+'" rx="3" fill="'+(p[0]===D.hoje?"#fca5a5":canal==="a"?"#c2410c":"#1d4ed8")+'"/><text x="'+(i*gw+gw/2)+'" y="125" text-anchor="middle" font-size="10">'+dBR(p[0])+'</text><rect x="'+(i*gw)+'" y="0" width="'+gw+'" height="'+H+'" fill="transparent" data-tip="'+t+'"/>'}).join("")+'</svg>'}
+const afat=x=>x.dias.reduce((s,l)=>s+l[2]-(l[5]||0),0);
+const tabMini=(t,cab,l)=>'<div><b>'+t+'</b>'+tab(cab,l)+'</div>';
+function detVar(i){const x=D.iv[i],e=EX(x),un=e?e.un:"UN",k="v"+i;
+ return mini([["Venda no caixa",x.venda],["Participação na venda do varejo",x.pct],["Quantidade ("+un+")",x.qtd],["Preço médio",x.preco],["Margem",x.marg],["Lucro aprox.",R(x.lucro)],["Cupons",x.notas],["% dos cupons",x.pctn],["Estoque atual ("+un+")",x.est,k],["Estoque dura",x.dura]],"mv")+'<div class="sub">'+x.cab+' · Os blocos vão até '+dBR(D.corte)+'; o estoque é o atual.</div>'
+ +graficoDias(x,"v")+(x.lojas.length?'<b>Por loja (1 a '+dBR(D.corte)+')</b>'+tab(x.lojas[0],x.lojas.slice(1)):'')}
+function detAta(i){const x=D.ia[i],k="a"+i,q=x.lojas.reduce((s,l)=>s+l[1],0),nv=+x.vol.replace(/\./g,""),porCx=nv?q/nv:0,cx=u=>porCx?N(u/porCx):"—",
+ lin=l=>[l[0],R(l[2]),R(l[5]),R(l[2]-l[5]),cx(l[1]),N(l[1]),l[1]?"R$ "+(l[2]/l[1]).toFixed(2).replace(".",","):"—",Pc(l[2]-l[3],l[2]),l[4]],cab=r=>[r,"Venda (pedidos)","Faturado","A faturar","Caixas","Unidades","Preço médio","Margem","Pedidos"];
+ return mini([["Venda (pedidos)",x.venda],["Faturado",R(val(x.venda)-afat(x))],["A faturar",R(afat(x))],["Participação na venda do atacado",x.pct],["Volume (CX)",x.vol],["Peso",x.peso],["Preço médio (un)",x.preco],["Margem",x.marg],["Lucro",x.lucro],["Pedidos",x.ped],["Clientes",x.cli],["% dos clientes",x.pctc],["Vendedores",x.vend],["Estoque atual (CX)",x.est,k],["Estoque dura",x.dura]],"ma")+'<div class="sub">Venda = pedidos; ao lado, o que já faturou e o que falta faturar. Os blocos vão até '+dBR(D.corte)+'; o estoque é o atual.</div>'
+ +graficoDias(x,"a")+'<b>Por loja</b>'+tab(cab("Loja"),x.lojas.map(lin))
+ +'<div style="margin-top:10px">'+tabMini("10 vendedores que mais venderam",cab("Vendedor"),x.rcas.map(lin))+(x.clis.some(c=>!/CONSUMIDOR FINAL/i.test(c[0]))?tabMini("Maiores clientes identificados",cab("Cliente"),x.clis.filter(c=>!/CONSUMIDOR FINAL/i.test(c[0])).slice(0,10).map(lin)):'<div class="sub">Clientes deste item: lançados como "consumidor final", sem nome para listar.</div>')+'</div>'}
+/* painel lateral: estoque por loja */
+function abreEstoque(k){const atac=k[0]==="a",x=(atac?D.ia:D.iv)[+k.slice(1)],e=EX(x),el=$("#lado");if(!e)return;
+ const div=atac?e.cx:1,un=atac?"CX":e.un,q=v=>nbr(v/div,div>1?0:(e.un==="KG"?1:0));
+ const L=e.l.map(l=>({n:l[0],f:l[1],ger:l[2],bloq:l[3],res:l[4],giro:l[5],tr:l[6],trp:l[7],cp:l[8],rup:l[9],perda:l[10],baixo:l[11],disp:l[2]-l[3]-l[4]})).filter(o=>o.ger||o.giro||o.tr||o.trp||o.cp||o.rup).sort((a,b)=>(b.f==="1")-(a.f==="1")||b.giro-a.giro);
+ const dura=o=>o.giro>0?Math.max(0,o.disp/o.giro):null,dd=v=>v==null?"—":v===0?'<span class="fora">sem estoque</span>':'<span class="'+(v<3?"fora":v<7?"lim":"ok")+'">'+(v<1?"menos de 1 dia":nbr(v)+(Math.round(v)===1?" dia":" dias"))+'</span>';
+ const cd=L.find(o=>o.f==="1"),lojas=L.filter(o=>o.f!=="1"),s=(a,c)=>a.reduce((t,o)=>t+o[c],0);
+ const lin=o=>[D.nomes[chv(o.n)]||o.n,q(o.ger),q(o.bloq),q(o.res),'<b>'+q(o.disp)+'</b>',o.f==="1"?"—":dd(dura(o)),q(o.tr),q(o.trp),q(o.cp),o.rup?'<span class="fora">'+o.rup+'</span>':"0",o.f==="1"?"—":o.baixo?'<span class="lim">'+o.baixo+'</span>':"0",o.f==="1"?"—":R(o.perda)];
+ el.innerHTML='<div class="lh"><b>Estoque por loja</b><button id="fecha">Fechar ✕</button></div><div class="sub">'+x.nome+'<br>Quantidades em <b>'+un+'</b>'+(atac&&e.cx>1?" (caixa com "+nbr(e.cx)+")":"")+' · posição '+D.pos.a+'</div>'
+ +mini([["No CD (disponível)",cd?q(cd.disp)+" "+un:"sem estoque"],["Nas lojas (disponível)",q(s(lojas,"disp"))+" "+un],["Em trânsito (faturado)",q(s(lojas,"tr"))+" "+un],["Lojas com ruptura ou estoque baixo",lojas.filter(o=>o.rup||o.baixo).length],["Perda estimada no mês",R(s(lojas,"perda"))]],atac?"ma":"mv")
+ +tab(["Loja","Estoque","Bloqueado","Reservado / faturado","Disponível","Dura","Em trânsito","Transf. a faturar","Compra a chegar","Dias sem estoque","Dias com estoque baixo","Perda estimada"],L.map(lin))
+ +'<div class="sub" style="margin-top:8px">Disponível = estoque menos bloqueado e reservado. Dura = disponível ÷ giro diário do sistema. Trânsito = transferência faturada sem entrada na loja (30 dias). Compra a chegar = pedido ao fornecedor com saldo (60 dias). Dias sem estoque = dias que a loja fechou com disponível zero ou negativo. Estoque baixo = fechou com menos de um dia de giro. Perda estimada = nesses dias, o que faltou vender para chegar no giro diário, ao preço médio da loja (até '+dBR(D.corte)+'). É estimativa.</div>';
+ el.classList.add("on")}
+function abaItens(){const soma=(L,f)=>L.reduce((s,x)=>s+f(x),0);
+ const t=(tipo,cab,l,tot)=>'<div class="tw"><table><thead><tr>'+cab.map(c=>'<th>'+c+'</th>').join("")+'</tr></thead><tbody>'+l.map((r,i)=>'<tr class="it" data-it="'+tipo+i+'">'+r.map(c=>'<td>'+c+'</td>').join("")+'</tr>').join("")+'</tbody><tfoot><tr class="tot">'+tot.map(c=>'<td>'+c+'</td>').join("")+'</tr></tfoot></table></div>';
+ const tot=(L,q,af)=>{const v=soma(L,x=>val(x.venda)),luc=soma(L,x=>val(x.venda)*val(x.marg)/100);return["TOTAL dos 15 itens",R(v),...(af==null?[]:[R(v-af),R(af)]),soma(L,x=>val(x.pct)).toFixed(1).replace(".",",")+"%",q,(v?luc/v*100:0).toFixed(1).replace(".",",")+"%","—"]};
+ const porUn={};D.iv.forEach(x=>{const u=(String(x.qtd).match(/[A-Z]+$/)||["UN"])[0];porUn[u]=(porUn[u]||0)+val(x.qtd)});
+ return card("Varejo · 15 itens que mais venderam no mês","Venda no caixa, 1 a "+dBR(D.corte)+" (hoje aparece no gráfico de cada item). Participação = quanto o item pesa em toda a venda do varejo no mês. <b>Clique no item para abrir.</b>",t("v",["Item","Venda (caixa)","Participação na venda do varejo","Quantidade","Margem","Estoque dura"],D.iv.map(x=>["▸ "+x.nome,x.venda,x.pct,x.qtd,x.marg,x.dura]),tot(D.iv,Object.entries(porUn).map(([u,v])=>nbr(v)+" "+u).join(" + "))))
+ +card("Atacado · 15 itens que mais venderam no mês","<b>Venda por pedidos</b> (não é o faturado), 1 a "+dBR(D.corte)+". Participação = quanto o item pesa em todos os pedidos do atacado no mês. <b>Clique no item para abrir.</b>",t("a",["Item","Venda (pedidos)","Faturado","A faturar","Participação na venda do atacado","Volume (CX)","Margem","Estoque dura"],D.ia.map(x=>["▸ "+x.nome,x.venda,R(val(x.venda)-afat(x)),R(afat(x)),x.pct,x.vol,x.marg,x.dura]),tot(D.ia,nbr(soma(D.ia,x=>val(x.vol)))+" CX",soma(D.ia,afat))))
+ +card("Atacado por departamento","Venda por pedidos, 1 a "+dBR(D.corte)+".",tab(["Departamento","Venda (pedidos)","Faturado","A faturar","Participação","Margem"],D.deps.map(d=>[d[0],d[1],d[4]==null?"—":R(val(d[1])-d[4]),R(d[4]),d[2],d[3]])))}
+/* ---- tela ---- */
+const TABS=[["Meta · dia e mês",metaDoDia],["Comparativos",abaCmp],["Itens",abaItens]];
+const nv=$("#nv");TABS.forEach(([n],i)=>{const b=document.createElement("button");b.textContent=n;b.onclick=()=>{ST.tab=i;desenha()};nv.appendChild(b)});
+function desenha(){[...nv.children].forEach((b,i)=>b.classList.toggle("on",i===ST.tab));$("#tip").style.display="none";$("#lado").classList.remove("on");C.innerHTML=TABS[ST.tab][1]();
+ $("#pos").textContent=dsem(ST.dia)+", "+dBR(ST.dia)+"/"+ANO+" · "+(hojeSel()?"hoje, parcial (atacado "+D.pos.a+" · varejo "+D.pos.v+")":"dia fechado")}
+document.addEventListener("change",e=>{const i=e.target.id,v=e.target.value;if(!v)return;
+ if(i==="fd"){ST.dia=v;ST.a=v===D.hoje?D.corte:v;ST.b=somaDias(ST.a,-7)}else if(i==="fv")ST.ver=v;else if(i==="fs"){ST.sup=v==="*"?"":v;ST.loja=""}else if(i==="fl")ST.loja=v==="*"?"":v;else if(i==="cm"){ST.cmp=v;if(v==="um")ST.a=D.hoje;else if(ST.a===D.hoje)ST.a=D.corte}else if(i==="cac")ST.ac=v;else if(i==="cmet")ST.met=v;else if(i==="ca")ST.a=v;else if(i==="cb")ST.b=v;else if(i==="cn")ST.n=Math.max(1,Math.min(31,+v));else return;desenha()});
+function pdf(){const t=document.title;document.title="Solzao "+(quem()?quem()+" ":"")+({tudo:"Dia e Mes",dia:"Dia",mes:"Mes"})[ST.ver]+" "+dBR(ST.dia).replace("/","-");const q=$("#quadro");q.style.cssText="display:block;position:absolute;left:-9999px;top:0";const alt=q.offsetHeight+8;q.style.cssText="";let s=$("#pg");if(!s){s=document.createElement("style");s.id="pg";document.head.appendChild(s)}s.textContent="@page{size:1920px "+alt+"px;margin:0}";window.print();document.title=t}
+const val=t=>{const s=String(t).replace(/−/g,"-").replace(/R\$\s?/,"").trim(),m=s.match(/^[+-]?[\d.]+(,\d+)?/);return m?parseFloat(m[0].replace(/\./g,"").replace(",",".")):null};
+document.addEventListener("click",e=>{if(e.target.id==="pdfb")return pdf();if(e.target.id==="fecha")return $("#lado").classList.remove("on");
+ const es=e.target.closest("[data-est]");if(es)return abreEstoque(es.dataset.est);
+ const it=e.target.closest("tr.it");if(it){const n=it.nextElementSibling;if(n&&n.classList.contains("det")){n.remove();return}const tr=document.createElement("tr");tr.className="det";const id=it.dataset.it;tr.innerHTML='<td colspan="'+it.cells.length+'">'+(id[0]==="v"?detVar:detAta)(+id.slice(1))+'</td>';it.after(tr);return}
+ const th=e.target.closest("th");if(!th||th.closest("tr")!==th.closest("thead").lastElementChild)return;const t=th.closest("table"),i=th.cellIndex,d=th.dataset.d==="1"?-1:1;th.dataset.d=d===1?"1":"0";const b=t.tBodies[0];b.querySelectorAll(":scope>tr.det").forEach(r=>r.remove());
+ [...b.rows].sort((x,y)=>{const a=x.cells[i].innerText,c=y.cells[i].innerText,n=val(a),m=val(c);if(i===0)return d*a.localeCompare(c,"pt-BR");if(n==null||m==null)return(n==null)-(m==null);return d*(m-n)}).forEach(r=>b.appendChild(r))});
+document.addEventListener("mousemove",e=>{const el=e.target.closest&&e.target.closest("[data-tip]"),tip=$("#tip");if(!el){tip.style.display="none";return}tip.innerHTML=el.getAttribute("data-tip");tip.style.display="block";const w=tip.offsetWidth,h=tip.offsetHeight;tip.style.left=Math.min(e.clientX+14,innerWidth-w-8)+"px";tip.style.top=Math.max(8,e.clientY-h-12)+"px"});
+desenha();
+</script></body></html>

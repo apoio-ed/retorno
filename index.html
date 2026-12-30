@@ -1503,7 +1503,7 @@ function rcaTela(){const A=VAR.atacado;if(!A)return {h:'<div class="card">Os dad
   qa("#rvis [data-rv]").forEach(b=>b.onclick=()=>{RV=b.dataset.rv;RCAS=null;render()});regLiga(()=>null);mgOrdena();
   qa("[data-rca]").forEach(b=>b.onclick=()=>{RCAS=b.dataset.rca;RSC=0;render()});qa("[data-fecha],#rfundo").forEach(b=>b.onclick=()=>{RCAS=null;render()});const l=q("#rlado");if(l){l.scrollTop=RSC;l.onscroll=()=>RSC=l.scrollTop}}}}
 /* ---------- varejo diário: aba Itens (item > lojas > informações da loja) ---------- */
-let VIT={per:"h",fil:"",reg:"",dep:"",al:"",bus:"",n:100};
+let VIT={per:"h",fil:"",reg:"",dep:"",al:"",bus:"",n:30};
 Object.assign(MORD,{a:[3,-1],b:[2,-1],c:[2,-1]});
 const PERI={h:[2,"Hoje"],o:[3,"Ontem"],s:[4,"Últimos 7 dias"],m:[5,"Mês"]};
 function itBase(){const I=VAR.itens,P=PERI[VIT.per][0],lojas=I.f.map((f,i)=>{const x=VAR.lojas.find(y=>y.fil==f)||{};return {i,f,nome:x.loja?vn(x.loja):"Loja "+f,reg:x.regiao||""}});
@@ -1550,10 +1550,91 @@ function itTela(){if(!VAR.itens)return {h:'<div class="card">Os itens do varejo 
  else{const fs=[z=>(I.p[z.cp]||[""])[0],z=>z.q,z=>z.v,z=>z.v,z=>mgm(z.v,z.c)??-9,z=>z.q?z.v/z.q:0,z=>z.n,z=>z.ls.filter(x=>x.p).length,z=>z.e,z=>(I.p[z.cp]||[0,0,0,0])[3],z=>cob(z.e,z.g)??9999,z=>{const n=conta(z.a);return n[0]*100+n[1]*10+n[2]}];
   const S=ordem(L.slice(),"a",fs);h+='<div class="sub">Mostrando '+Math.min(VIT.n,S.length)+" de "+S.length.toLocaleString("pt-BR")+" itens. Clique no item para abrir as lojas e na loja para ver as informações dela.</div><div class='tbw'><table class='vt'>"+TH(["Produto","Volume","Venda","% da venda","Margem","Preço médio","Cupons","Lojas","Estoque lojas","Estoque CD","Cobertura","Alertas"],"a")
    +S.slice(0,VIT.n).map(z=>{const p=I.p[z.cp]||["","","",0],k="vi"+z.cp;return '<tr style="cursor:pointer" data-abre="'+k+'"><td>'+seta(k)+z.cp+" <b>"+esc(p[0])+'</b><div class="sub">'+esc(p[1])+"</div></td><td>"+qt(z.q)+" "+esc(p[2])+"</td><td>"+br2(z.v)+"</td><td>"+pc1(T.v?z.v/T.v:null)+'</td><td class="'+(z.v&&mgm(z.v,z.c)<.15?"vxr":"")+'">'+pc1(z.v?mgm(z.v,z.c):null)+"</td><td>"+(z.q?br2(z.v/z.q):"—")+"</td><td>"+z.n+"</td><td>"+z.ls.filter(x=>x.p).length+"</td><td>"+qt(z.e)+"</td><td>"+qt(p[3])+"</td><td>"+rcob(cob(z.e,z.g))+"</td><td>"+(z.a.map(tag).join("")||'<span class="sub">—</span>')+"</td></tr>"+(MOP.has(k)?'<tr><td colspan="12" style="background:#f8fafc;padding-left:18px">'+itAberto(B,z,k)+"</td></tr>":"")}).join("")+"</table></div>";
-  if(S.length>VIT.n)h+='<div style="margin-top:8px"><button class="bt" id="itm">Mostrar mais 100</button></div>'}
- return {h,liga:()=>{const m=(id,k)=>{q(id).onchange=e=>{VIT[k]=e.target.value;VIT.n=100;render()}};m("#itp","per");m("#itr","reg");m("#itl","fil");m("#itd","dep");m("#ita","al");m("#itb","bus");if(q("#itm"))q("#itm").onclick=()=>{VIT.n+=100;render()};regLiga(()=>null);mgOrdena()}}}
-function renderAtk(cab){let h=cab+'<div class="t1" id="atabs"><button data-at="a" class="'+(AT=="a"?"on":"")+'">Análise do dia</button><button data-at="r" class="'+(AT=="r"?"on":"")+'">RCAs</button><button data-at="m" class="'+(AT=="m"?"on":"")+'">Margem abaixo de 10%</button><button data-at="h" class="'+(AT=="h"?"on":"")+'">Histórico de resoluções ('+atRegs().length+')</button></div>';
- const t=AT=="r"?rcaTela():AT=="h"?atHist():AT=="m"?mgTela("a"):atTela();C.innerHTML=h+t.h;qa("#atabs button").forEach(b=>b.onclick=()=>{AT=b.dataset.at;MGF={dia:"",fil:"",ges:""};render()});t.liga()}
+  if(S.length>VIT.n)h+='<div style="margin-top:8px"><button class="bt" id="itm">Mostrar mais 30</button></div>'}
+ return {h,liga:()=>{const m=(id,k)=>{q(id).onchange=e=>{VIT[k]=e.target.value;VIT.n=30;render()}};m("#itp","per");m("#itr","reg");m("#itl","fil");m("#itd","dep");m("#ita","al");m("#itb","bus");if(q("#itm"))q("#itm").onclick=()=>{VIT.n+=30;render()};regLiga(()=>null);mgOrdena()}}}
+/* ---------- atacado diário: aba Itens (item > lojas > vendedores e pedidos) ---------- */
+let ATI={per:"h",ges:"",fil:"",rca:"",dep:"",al:"",bus:"",n:30};
+Object.assign(MORD,{ax:[2,-1],ay:[2,-1],az:[2,-1]});
+/* departamento e estoque do CD vêm do cadastro do item no varejo */
+const atiCad=cp=>(VAR.itens&&VAR.itens.p[cp])||null;
+function atiBase(){const A=VAR.atacado,hoje=A.hoje,dm=[...new Set(A.ped.map(p=>p[1]))].filter(d=>d.slice(0,7)==A.mes&&d<=hoje).sort(),ontem=dm.filter(d=>d<hoje).pop()||hoje;
+ const d7=[...Array(7)].map((_,i)=>{const x=new Date(hoje+"T12:00:00");x.setDate(x.getDate()-6+i);return x.toISOString().slice(0,10)});
+ const noPer=d=>ATI.per=="h"?d==hoje:ATI.per=="o"?d==ontem:ATI.per=="s"?d>=d7[0]&&d<=hoje:d.slice(0,7)==A.mes&&d<=hoje;
+ const cods=Object.keys(A.rcas).filter(u=>{const r=A.rcas[u];return(!ATI.ges||r.gestor==ATI.ges)&&(!ATI.fil||r.filial==ATI.fil)&&(!ATI.rca||u==ATI.rca)}),S=new Set(cods);
+ const nomeL={};Object.values(A.rcas).forEach(r=>nomeL[r.filial]=r.loja);
+ const it=new Map(),tl={},cli=new Set();
+ const novo=()=>({q:0,v:0,c:0,cli:new Set(),ped:new Set()});
+ const soma=(z,p,i)=>{z.q+=i[1];z.v+=i[2];z.c+=i[3];z.cli.add(p[3]);z.ped.add(p[0])};
+ A.ped.forEach(p=>{const u=p[2],d=p[1];if(!S.has(u)||d.slice(0,7)!=A.mes||d>hoje)return;const f=A.rcas[u].filial,dentro=noPer(d);
+  if(dentro){cli.add(p[3]);const t=tl[f]=tl[f]||{v:0,c:0,cli:new Set(),itens:{}};t.v+=p[5];t.c+=p[6];t.cli.add(p[3])}
+  (A.itens[p[0]]||[]).forEach(i=>{let z=it.get(i[0]);if(!z)it.set(i[0],z=Object.assign(novo(),{cp:i[0],lj:{},mv:0,mcli:new Set(),antes:0,dd:new Set(),linhas:[]}));
+   let l=z.lj[f];if(!l)l=z.lj[f]=Object.assign(novo(),{f,mv:0,s7:0,d:[0,0,0,0,0,0,0],u:{}});
+   z.mv+=i[2];z.mcli.add(p[3]);l.mv+=i[2];const k=d7.indexOf(d);if(k>=0){l.d[k]+=i[1];l.s7+=i[1]}
+   if(d<hoje){z.antes+=i[1];z.dd.add(d)}
+   if(dentro){soma(z,p,i);soma(l,p,i);soma(l.u[u]=l.u[u]||novo(),p,i);z.linhas.push({p:p[0],d,u,f,cli:p[3],q:i[1],v:i[2],c:i[3]});const t=tl[f];t.itens[i[0]]=(t.itens[i[0]]||0)+i[2]}})});
+ const nd=Math.max(1,dm.filter(d=>d<hoje).length);it.forEach(z=>z.med=z.antes/nd);
+ return {A,hoje,ontem,d7,cods,it,tl,cli,nomeL}}
+function atiAlLoja(B,z,l){const a=[],x=((B.A.est||{})[l.f]||{})[z.cp];l.est=x?{e:x[0],g:x[1],d:cob(x[0],x[1])}:null;
+ if(x){const gira=l.s7||x[1]>0,d=l.est.d;if(gira&&x[0]<=0)a.push(al(0,"📦","Sem estoque","estoque disponível "+qt(x[0])));else if(d!=null&&d<3)a.push(al(1,"⏳","Acabando","menos de 3 dias pelo giro ("+qt(Math.round(d*10)/10)+")"))}
+ if(l.q&&l.v<l.c-.009)a.push(al(0,"🔻","Abaixo do custo","margem "+pc1(mgm(l.v,l.c))));else if(l.q&&mgm(l.v,l.c)<.1)a.push(al(1,"💸","Margem abaixo de 10%","margem "+pc1(mgm(l.v,l.c))));
+ if(l.mv&&!l.s7&&x&&x[0]>0)a.push(al(2,"💤","Parou de vender","vendeu no mês, mas não nos últimos 7 dias, com estoque"));
+ return a}
+function atiAl(B,z){const n={},ls=Object.values(z.lj);let e=0,g=0,tem=false;
+ ls.forEach(l=>{l.a=atiAlLoja(B,z,l);if(l.est){tem=true;e+=Math.max(l.est.e,0);g+=l.est.g}l.a.forEach(a=>{(n[a.i]=n[a.i]||{a,L:[]}).L.push(l)})});
+ z.est=tem?{e,g,d:cob(e,g)}:null;
+ const out=Object.values(n).map(o=>al(o.a.s,o.a.i,o.a.t+(o.L.length>1?" ("+o.L.length+" lojas)":""),o.a.t+" em "+o.L.length+" loja(s): "+o.L.map(l=>B.nomeL[l.f]).join(", ")));
+ const pr=z.linhas.filter(l=>l.q>0).map(l=>l.v/l.q);if(pr.length>1){const mn=Math.min(...pr),mx=Math.max(...pr);if(mn>0&&mx/mn>1.15)out.push(al(2,"💲","Preços diferentes","de "+br2(mn)+" a "+br2(mx)))}
+ if(z.v>1000&&z.ped.size>1){const porC={};z.linhas.forEach(l=>porC[l.cli]=(porC[l.cli]||0)+l.q);const t=Object.entries(porC).sort((a,b)=>b[1]-a[1])[0];if(t[0]!="CONSUMIDOR FINAL"&&t[1]>z.q*.7)out.push(al(2,"👤","1 cliente levou a maior parte",t[0]+": "+pc1(t[1]/z.q)))}
+ if((ATI.per=="h"||ATI.per=="o")&&z.dd.size>=3&&z.v>500&&z.q>z.med*3)out.push(al(2,"📈","Saída fora do normal",qt(z.q)+" no período; média do mês "+qt(Math.round(z.med*10)/10)+" por dia"));
+ const cd=(atiCad(z.cp)||[])[3];if(cd!=null&&cd<=0&&out.some(a=>a.i=="📦"||a.i=="⏳"))out.push(al(0,"🏭","CD sem estoque","ruptura só se resolve com compra"));
+ return out}
+const atiNome=(B,cp)=>B.A.prods[cp]||String(cp),atiPm=z=>z.q?z.v/z.q:0,atiMg=z=>z.v?mgm(z.v,z.c):null;
+const atiCel=z=>'<td class="'+(z.v&&mgm(z.v,z.c)<.1?"vxr":"")+'">'+pc1(atiMg(z))+"</td>";
+/* loja aberta: vendedores, pedidos e os itens que mais vendem nela */
+function atiLoja(B,z,l,k){const A=B.A,t=B.tl[l.f]||{v:0,c:0,cli:new Set(),itens:{}},top=Object.entries(t.itens).sort((a,b)=>b[1]-a[1]),pos=top.findIndex(x=>x[0]==z.cp);
+ let o='<div class="kps">'+kc(vrs(t.v),"venda da loja no período")+kc(pc1(atiMg(t)),"margem da loja")+kc(t.cli.size,"clientes atendidos na loja")+kc(t.cli.size?pc1(l.cli.size/t.cli.size):"—","dos clientes da loja levaram este item")+kc(pos<0?"—":"#"+(pos+1),"posição do item na loja · "+pc1(t.v?l.v/t.v:null)+" da venda")+"</div>";
+ const us=Object.entries(l.u).map(([u,x])=>Object.assign(x,{uc:u,nome:vn(A.rcas[u].nome)}));
+ if(us.length)o+="<b>Vendedores que venderam</b>"+rtab("az",["Vendedor","Volume","Venda","Margem","Preço médio","Clientes","Pedidos"],us,[x=>x.nome,x=>x.q,x=>x.v,x=>atiMg(x)??-9,atiPm,x=>x.cli.size,x=>x.ped.size],x=>"<tr><td>"+esc(x.uc+" "+x.nome)+"</td><td>"+qt(x.q)+"</td><td>"+br2(x.v)+"</td>"+atiCel(x)+"<td>"+br2(atiPm(x))+"</td><td>"+x.cli.size+"</td><td>"+x.ped.size+"</td></tr>");
+ const sem=B.cods.filter(u=>A.rcas[u].filial==l.f&&!l.u[u]).map(u=>vn(A.rcas[u].nome));
+ if(sem.length)o+='<div class="sub" style="margin:6px 0"><b>Não venderam este item no período:</b> '+esc(sem.join("; "))+"</div>";
+ const P=z.linhas.filter(x=>x.f==l.f).sort((a,b)=>b.v-a.v);
+ if(P.length){const kp=k+"p",ab=MOP.has(kp);o+='<div style="margin:8px 0 4px;cursor:pointer;font-weight:600" data-abre="'+kp+'">'+seta(kp)+"Pedidos com este item ("+P.length+")</div>";
+  if(ab)o+='<table class="vt"><tr><th>Dia</th><th>Pedido</th><th>Cliente</th><th>Vendedor</th><th>Volume</th><th>Preço</th><th>Venda</th><th>Margem</th></tr>'+P.map(x=>"<tr><td>"+vdata(x.d).slice(0,5)+"</td><td>"+esc(x.p)+"</td><td>"+esc(x.cli)+"</td><td>"+esc(vn(A.rcas[x.u].nome))+"</td><td>"+qt(x.q)+"</td><td>"+br2(x.q?x.v/x.q:0)+"</td><td>"+br2(x.v)+"</td>"+atiCel(x)+"</tr>").join("")+"</table>"}
+ const kt=k+"t",abt=MOP.has(kt);o+='<div style="margin:8px 0 4px;cursor:pointer;font-weight:600" data-abre="'+kt+'">'+seta(kt)+"15 itens de maior venda em "+esc(B.nomeL[l.f])+"</div>";
+ if(abt)o+='<table class="vt"><tr><th>#</th><th>Produto</th><th>Venda</th><th>% da loja</th></tr>'+top.slice(0,15).map((x,i)=>"<tr"+(x[0]==z.cp?' style="background:#fef3c7"':"")+"><td>"+(i+1)+"</td><td>"+x[0]+" "+esc(atiNome(B,x[0]))+"</td><td>"+br2(x[1])+"</td><td>"+pc1(t.v?x[1]/t.v:null)+"</td></tr>").join("")+"</table>";
+ return o}
+/* item aberto: resumo e uma linha por loja */
+function atiItem(B,z,k0){const cad=atiCad(z.cp),dd=B.d7.map(d=>vsem(d)+" "+vdata(d).slice(0,5)),e=z.est;
+ let o='<div class="kps">'+kc(qt(z.q),"volume")+kc(br2(z.v),"venda · margem "+pc1(atiMg(z)))+kc(br2(z.mv),"venda no mês")+kc(z.mcli.size,"clientes no mês")+kc(e?qt(e.e):"—","estoque nas lojas")+kc(cad?qt(cad[3]):"—","estoque no CD")+kc(e?rcob(e.d):"—","dias de cobertura (lojas)")+"</div>";
+ o+=z.a.map(a=>"<div>"+tag(a)+' <span class="sub">'+esc(a.d)+"</span></div>").join("");
+ o+=rtab("ay",["Loja","Volume","Venda","Margem","Preço médio","Clientes","Pedidos","Venda no mês","Estoque","Cobertura","Volume dos últimos 7 dias","Alertas"],Object.values(z.lj),[l=>B.nomeL[l.f],l=>l.q,l=>l.v,l=>atiMg(l)??-9,atiPm,l=>l.cli.size,l=>l.ped.size,l=>l.mv,l=>l.est?l.est.e:-1,l=>l.est?l.est.d??9999:9999,l=>l.s7,l=>l.a.length],l=>{const k=k0+"l"+l.f;
+  return '<tr style="cursor:pointer" data-abre="'+k+'"><td>'+seta(k)+"<b>"+esc(B.nomeL[l.f])+"</b></td><td>"+qt(l.q)+"</td><td>"+br2(l.v)+"</td>"+atiCel(l)+"<td>"+(l.q?br2(atiPm(l)):"—")+"</td><td>"+l.cli.size+"</td><td>"+l.ped.size+"</td><td>"+br2(l.mv)+"</td><td>"+(l.est?qt(l.est.e):"—")+"</td><td>"+(l.est?rcob(l.est.d):"—")+'</td><td class="sub" title="'+dd.join(" | ")+'">'+l.d.map(qt).join(" · ")+"</td><td>"+(l.a.map(tag).join("")||"—")+"</td></tr>"+(MOP.has(k)?'<tr><td colspan="12" style="background:#fff;padding-left:22px">'+atiLoja(B,z,l,k)+"</td></tr>":"")});
+ return o}
+function atiTela(){const A=VAR.atacado;if(!A)return {h:'<div class="card">Os dados do atacado ainda não chegaram. Rode a bat ATUALIZAR VAREJO DIARIO.</div>',liga:()=>{}};
+ const B=atiBase(),todos=Object.values(A.rcas),gl=[...new Set(todos.map(r=>r.gestor))].filter(Boolean).sort(),ll=grupo(todos,r=>r.filial).map(([f,x])=>[f,x[0].loja]).sort((a,b)=>a[1].localeCompare(b[1]));
+ const rl=Object.keys(A.rcas).filter(u=>(!ATI.ges||A.rcas[u].gestor==ATI.ges)&&(!ATI.fil||A.rcas[u].filial==ATI.fil)).map(u=>[u,vn(A.rcas[u].nome)]).sort((a,b)=>a[1].localeCompare(b[1]));
+ const depDe=cp=>(atiCad(cp)||[])[1]||"Sem departamento",deps=[...new Set([...B.it.keys()].map(depDe))].sort(),bus=ATI.bus.trim().toLowerCase();
+ let L=[...B.it.values()].filter(z=>(!ATI.dep||depDe(z.cp)==ATI.dep)&&(!bus||(z.cp+" "+atiNome(B,z.cp)).toLowerCase().includes(bus)));
+ L.forEach(z=>z.a=atiAl(B,z));const vend=L.filter(z=>z.q),T=vend.reduce((t,z)=>{t.v+=z.v;t.c+=z.c;return t},{v:0,c:0}),tem=i=>L.filter(z=>z.a.some(a=>a.i==i)).length;
+ L=ATI.al?L.filter(z=>z.a.some(a=>a.i==ATI.al)):vend;
+ const sel=(id,rot,ops)=>"<label>"+rot+'<select id="'+id+'">'+ops+"</select></label>";
+ let h='<div class="fbarra vfil">'+sel("aip","Período",[["h","Hoje"],["o","Ontem ("+vdata(B.ontem).slice(0,5)+")"],["s","Últimos 7 dias"],["m","Mês"]].map(x=>opt(x[0],x[1],ATI.per)).join(""))
+  +sel("aig","Supervisor",opt("","Todos",ATI.ges)+gl.map(g=>opt(g,g,ATI.ges)).join(""))+sel("ail","Loja",opt("","Todas",ATI.fil)+ll.map(x=>opt(x[0],x[1],ATI.fil)).join(""))
+  +sel("air","Vendedor",opt("","Todos",ATI.rca)+rl.map(x=>opt(x[0],x[1],ATI.rca)).join(""))+sel("aid","Departamento",opt("","Todos",ATI.dep)+deps.map(d=>opt(d,d,ATI.dep)).join(""))
+  +sel("aia","Alerta",opt("","Todos os itens vendidos",ATI.al)+[["📦","Sem estoque"],["⏳","Acabando"],["🔻","Abaixo do custo"],["💸","Margem abaixo de 10%"],["🏭","CD sem estoque"],["📈","Saída fora do normal"],["👤","1 cliente levou a maior parte"],["💲","Preços diferentes"],["💤","Parou de vender"]].map(x=>opt(x[0],x[0]+" "+x[1],ATI.al)).join(""))
+  +'<label>Buscar item<input id="aib" value="'+esc(ATI.bus)+'" placeholder="código ou nome, Enter"></label></div>';
+ h+='<div class="sub" style="margin-bottom:6px">Pedidos do atacado, dados de '+vdata(A.gerado.slice(0,10))+" às "+A.gerado.slice(11,16)+(ATI.per=="h"?" · o dia ainda está em andamento":"")+". Estoque do momento da atualização.</div>";
+ h+='<div class="kps">'+kc(vend.length.toLocaleString("pt-BR"),"itens vendidos")+kc(vrs(T.v),"venda · margem "+pc1(mgm(T.v,T.c)))+kc(B.cli.size.toLocaleString("pt-BR"),"clientes atendidos")+kc(tem("📦"),"itens sem estoque em alguma loja")+kc(tem("⏳"),"itens acabando")+kc(tem("🔻"),"itens abaixo do custo")+kc(tem("💸"),"itens com margem abaixo de 10%")+"</div>";
+ if(!L.length)h+='<div class="empty">Nenhum item neste filtro.</div>';
+ else{const peso=z=>{const n=conta(z.a);return n[0]*100+n[1]*10+n[2]},vs=z=>Object.values(z.lj),nv=z=>vs(z).reduce((t,l)=>t+Object.keys(l.u).length,0),nl=z=>vs(z).filter(l=>l.q).length;
+  const S=ordem(L.slice(),"ax",[z=>atiNome(B,z.cp),z=>z.q,z=>z.v,z=>z.v,z=>atiMg(z)??-9,atiPm,z=>z.cli.size,z=>z.ped.size,nv,nl,z=>z.est?z.est.e:-1,z=>(atiCad(z.cp)||[0,0,0,-1])[3],z=>z.est?z.est.d??9999:9999,peso]);
+  h+='<div class="sub">Mostrando '+Math.min(ATI.n,S.length)+" de "+S.length.toLocaleString("pt-BR")+" itens. Clique no item para abrir as lojas e na loja para ver vendedores e pedidos.</div><div class='tbw'><table class='vt'>"+TH(["Produto","Volume","Venda","% da venda","Margem","Preço médio","Clientes","Pedidos","Vendedores","Lojas","Estoque lojas","Estoque CD","Cobertura","Alertas"],"ax")
+   +S.slice(0,ATI.n).map(z=>{const cad=atiCad(z.cp),k="ai"+z.cp;return '<tr style="cursor:pointer" data-abre="'+k+'"><td>'+seta(k)+z.cp+" <b>"+esc(atiNome(B,z.cp))+'</b><div class="sub">'+esc(depDe(z.cp))+"</div></td><td>"+qt(z.q)+"</td><td>"+br2(z.v)+"</td><td>"+pc1(T.v?z.v/T.v:null)+"</td>"+atiCel(z)+"<td>"+(z.q?br2(atiPm(z)):"—")+"</td><td>"+z.cli.size+"</td><td>"+z.ped.size+"</td><td>"+nv(z)+"</td><td>"+nl(z)+"</td><td>"+(z.est?qt(z.est.e):"—")+"</td><td>"+(cad?qt(cad[3]):"—")+"</td><td>"+(z.est?rcob(z.est.d):"—")+"</td><td>"+(z.a.map(tag).join("")||'<span class="sub">—</span>')+"</td></tr>"+(MOP.has(k)?'<tr><td colspan="14" style="background:#f8fafc;padding-left:18px">'+atiItem(B,z,k)+"</td></tr>":"")}).join("")+"</table></div>";
+  if(S.length>ATI.n)h+='<div style="margin-top:8px"><button class="bt" id="aim">Mostrar mais 30</button></div>'}
+ return {h,liga:()=>{const m=(id,k)=>{q(id).onchange=e=>{ATI[k]=e.target.value;if(k=="ges"){ATI.fil="";ATI.rca=""}if(k=="fil")ATI.rca="";ATI.n=30;render()}};
+  m("#aip","per");m("#aig","ges");m("#ail","fil");m("#air","rca");m("#aid","dep");m("#aia","al");m("#aib","bus");if(q("#aim"))q("#aim").onclick=()=>{ATI.n+=30;render()};regLiga(()=>null);mgOrdena()}}}
+function renderAtk(cab){let h=cab+'<div class="t1" id="atabs"><button data-at="a" class="'+(AT=="a"?"on":"")+'">Análise do dia</button><button data-at="r" class="'+(AT=="r"?"on":"")+'">RCAs</button><button data-at="m" class="'+(AT=="m"?"on":"")+'">Margem abaixo de 10%</button><button data-at="i" class="'+(AT=="i"?"on":"")+'">Itens</button><button data-at="h" class="'+(AT=="h"?"on":"")+'">Histórico de resoluções ('+atRegs().length+')</button></div>';
+ const t=AT=="i"?atiTela():AT=="r"?rcaTela():AT=="h"?atHist():AT=="m"?mgTela("a"):atTela();C.innerHTML=h+t.h;qa("#atabs button").forEach(b=>b.onclick=()=>{AT=b.dataset.at;MGF={dia:"",fil:"",ges:""};render()});t.liga()}
 /* ===== Acessos: a Edlin cria usuário, troca senha provisória e libera ou tira Carrinho, Varejo e Atacado ===== */
 async function telaAcessos(aviso){
   const pinta=h=>{C.innerHTML='<div class="card"><h2 style="margin-top:0">Acessos</h2><div class="sub">Marque para liberar e desmarque para tirar. Quem é liberado aqui só vê, sem salvar nem apagar (Thalita e Salan, quando marcados no Carrinho, continuam podendo editar). Reunião semanal: para mudar, use Alterar. A mudança vale na próxima vez que a pessoa atualizar o site.</div>'+h+'</div>'};
@@ -1648,4 +1729,105 @@ body.comside #app,#fc{padding-left:10px!important;padding-right:10px!important;m
 #vg{margin-left:0!important}#vg iframe{height:calc(100vh - 110px)!important;height:calc(100dvh - 110px - env(safe-area-inset-bottom))!important}
 }
 </style>
+<style id="ajuste">
+/* ===== tabelas: texto inteiro, descrição larga, rolagem sempre à mão ===== */
+#fc table.vt{table-layout:auto}
+#fc table.vt th{white-space:normal;vertical-align:bottom;padding:7px 4px;font-size:12px;line-height:1.25}
+#fc table.vt td{padding:6px 4px;overflow-wrap:normal;word-break:normal}
+#fc table.vt td.num{white-space:nowrap;font-variant-numeric:tabular-nums}
+#fc table.vt td.desc{width:240px}#fc table.vt td.desc>b{display:block;min-width:190px}#fc table.vt td.desc .sub{display:block}
+#fc table.vt td.desc .sub{margin-top:2px}
+#fc table.vt td.als{width:185px}#fc table.vt td.als span[style]{display:block;width:max-content;max-width:175px;font-size:11px!important;line-height:1.35}
+#fc table.vt td.als span[style]{white-space:normal!important}
+#fc table.vt td.serie{min-width:150px;font-size:12px}
+#fc td>.det{box-sizing:border-box}
+#fc td .kps{gap:8px}
+#fc td .kc{min-width:130px;padding:8px 10px}
+#fc td .kc b{font-size:18px}
+#fc .kc b{white-space:nowrap}
+@media(min-width:861px){
+ body.comside #fc{max-width:1600px}
+ #fc .tbw{overflow:auto;max-height:78vh;border:1px solid var(--bd);border-radius:10px;background:#fff}
+ #fc .tbw .tbw{max-height:none}
+ #fc table.vt>tbody>tr>th{position:sticky;top:0;z-index:3}
+ #fc td table.vt>tbody>tr>th{position:static}
+ #fc td>.det{position:sticky;left:10px}
+}
+#fc .tbw::-webkit-scrollbar{height:12px;width:12px}
+#fc .tbw::-webkit-scrollbar-thumb{background:#b9b2a6;border-radius:8px;border:2px solid #fff}
+#fc .tbw::-webkit-scrollbar-track{background:#f3f1ec}
+/* ===== blocos: textura leve e cores suaves ===== */
+#fc .kps .kc{border:1px solid #e6e0d5;border-top:4px solid #c9797d;border-radius:10px;
+ background:radial-gradient(rgba(120,105,80,.07) 1px,transparent 1.2px) 0 0/9px 9px,linear-gradient(180deg,#fff,#faf7f1);
+ box-shadow:0 2px 6px rgba(70,55,30,.07)}
+#fc .kps .kc:nth-child(4n+2){border-top-color:#d9b266}
+#fc .kps .kc:nth-child(4n+3){border-top-color:#7f9bbd}
+#fc .kps .kc:nth-child(4n){border-top-color:#8fae8b}
+#fc .card,#app .card{border-color:#e6e0d5;box-shadow:0 2px 8px rgba(70,55,30,.08)}
+#fc .card.blj{padding-top:0;overflow:hidden;border-left:5px solid #b84a50}
+#fc .card.blj>div:first-child{margin:0 -14px 9px;padding:10px 14px;border-bottom:1px solid #eadfca;
+ background:radial-gradient(rgba(150,110,40,.10) 1px,transparent 1.2px) 0 0/9px 9px,linear-gradient(90deg,#f8ead0,#fdf8ee)}
+#fc .card.blj>div:first-child>b:first-child{font-size:18px!important;color:#7c1f25;letter-spacing:.2px}
+#fc table.vt tr[style*="#e2e8f0"]{background:#eee6d8!important}
+#fc table.vt tr.vtot td{background:#f3eee3;font-weight:700}
+@media(min-width:861px) and (max-width:1450px){#fc table.vt td{font-size:12px}#fc table.vt th{font-size:11.5px}#fc table.vt td.desc{width:200px}#fc table.vt td.desc>b{min-width:160px}#fc table.vt td.als{width:160px}#fc table.vt td.als span[style]{max-width:155px;font-size:10.5px!important}}
+#fc .kps .kc{min-width:185px}#fc .kps .kc b{font-size:25px}#fc td .kps .kc{min-width:130px}#fc td .kps .kc b{font-size:18px}
+@media(max-width:860px){#fc table.vt td.desc{width:160px}#fc table.vt td.desc>b{min-width:135px}#fc table.vt td.desc{font-size:12px}#fc .kps .kc{min-width:140px}#fc .kps .kc b{font-size:19px}}
+/* sobra de largura dividida por igual: nenhuma coluna de número fica esticada */
+#fc table.vt td.num{width:5.6%}#fc table.vt td.desc{width:24%}#fc table.vt td.als{width:13%}
+/* regra antiga do site alargava a penúltima coluna (Cobertura) */
+#fc table.vt td:not(.serie):nth-last-child(2){min-width:0}
+/* celular: resumo aberto cabe na tela e não sai pelo lado */
+@media(max-width:860px){#fc .tbw>table.vt>tbody>tr>td>.det{position:sticky;left:0;box-sizing:border-box}#fc .det .kps{flex-wrap:wrap}#fc .det .kps .kc{min-width:130px;flex:1 1 130px}#fc .det *{white-space:normal}#fc .det .tbw td.num{white-space:nowrap}}
+/* ===== menu lateral que fecha (3 barrinhas) ===== */
+#abremenu{display:none}
+@media(min-width:861px){
+ body.comside #abremenu{display:flex;align-items:center;justify-content:center;position:fixed;left:176px;top:10px;z-index:45;width:34px;height:32px;border:1px solid #cfcfcf;border-radius:8px;background:#fff;cursor:pointer;font-size:18px;color:#d3202f}
+ body.comside.semmenu{padding-left:0}
+ body.comside.semmenu #side,body.comside.semmenu #sidef{display:none}
+ body.comside.semmenu #abremenu{left:10px}
+ body.comside.semmenu #app,body.comside.semmenu #fc{padding-left:56px}
+ body.comside.semmenu #fc{max-width:none}
+}
+</style>
+<script id="ajuste-js">
+/* marca as células depois de cada desenho da tela */
+(function(){
+ const NUM=/^(R\$\s?)?[-−+]?[\d.]+(,\d+)?\s?(%|UN|KG|CX|FD|PC|PCT|DP|LT)?$|^—$|^#\d+$/i;
+ let marcando=false;
+ function marca(){marcando=false;
+  document.querySelectorAll("#fc table.vt").forEach(t=>{
+   const cab=t.rows[0];if(!cab)return;const nomes=[...cab.cells].map(c=>c.textContent.replace(/[▲▼↕]/g,"").trim());
+   [...t.rows].slice(1).forEach(r=>{if(r.cells.length!==nomes.length)return;
+    [...r.cells].forEach((c,i)=>{const n=nomes[i];
+     if(n==="Produto"||n.indexOf("Loja / vendedor")===0)c.classList.add("desc");
+     else if(n==="Alertas")c.classList.add("als");
+     else if(/7 dias/.test(n))c.classList.add("serie");
+     else{const d=c.firstChild&&c.firstChild.nodeType===3?c.firstChild.textContent.trim():c.textContent.trim();if(NUM.test(d))c.classList.add("num")}})})});
+  /* conteúdo aberto dentro da linha ocupa a largura visível, sem esticar a tabela */
+  document.querySelectorAll("#fc .tbw>table.vt>tbody>tr>td[colspan]").forEach(td=>{
+   if(td.colSpan<4)return;const box=td.closest(".tbw");let d=td.firstElementChild;
+   if(!d||!d.classList.contains("det")){d=document.createElement("div");d.className="det";while(td.firstChild)d.appendChild(td.firstChild);td.appendChild(d)}
+   {const w=box.clientWidth-(window.innerWidth>860?44:18);if(w>240){d.style.width=w+"px";d.style.overflow="auto"}}});
+  /* cartões de loja ganham faixa com o nome */
+  document.querySelectorAll("#fc .card").forEach(c=>{const a=c.firstElementChild,b=a&&a.firstElementChild;
+   if(a&&a.tagName==="DIV"&&b&&b.tagName==="B"&&b.style.fontSize)c.classList.add("blj")});
+ }
+ /* menu: fecha ao escolher uma opção; as 3 barrinhas abrem e fecham */
+ const bm=document.createElement("button");bm.id="abremenu";bm.type="button";bm.textContent="☰";bm.title="Mostrar ou esconder o menu";bm.setAttribute("aria-label",bm.title);document.body.appendChild(bm);
+ const poe=f=>{document.body.classList.toggle("semmenu",f);try{localStorage.setItem("menuFechado",f?"1":"")}catch(e){}requestAnimationFrame(marca)};
+ bm.onclick=()=>poe(!document.body.classList.contains("semmenu"));
+ document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#side button[data-m]"))poe(true)});
+ try{if(localStorage.getItem("menuFechado"))document.body.classList.add("semmenu")}catch(e){}
+ window.addEventListener("resize",()=>requestAnimationFrame(marca));
+ /* a tela é redesenhada a cada clique: guarda a rolagem das tabelas e devolve no mesmo lugar */
+ const caixas=()=>[...document.querySelectorAll("#fc .tbw")].filter(b=>!b.parentElement.closest(".tbw"));
+ document.addEventListener("click",e=>{if(!e.target.closest||!e.target.closest("#fc [data-abre],#fc [data-ord],#itm,#aim"))return;
+  const pos=caixas().map(b=>[b.scrollTop,b.scrollLeft]),y=window.scrollY;
+  const volta=()=>{caixas().forEach((b,i)=>{if(pos[i]){b.scrollTop=pos[i][0];b.scrollLeft=pos[i][1]}});if(Math.abs(window.scrollY-y)>1)window.scrollTo(window.scrollX,y)};
+  queueMicrotask(volta);setTimeout(volta,0);requestAnimationFrame(()=>requestAnimationFrame(volta))},true);
+ new MutationObserver(()=>{if(!marcando){marcando=true;setTimeout(marca,0)}}).observe(document.body,{childList:true,subtree:true});
+ marca();
+})();
+</script>
 </body></html>

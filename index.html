@@ -680,7 +680,7 @@ function apresentar(titulo,slides){
   if(document.getElementById("apz")||!slides.length)return;
   let i=0,fs=false;const o=document.createElement("div");o.id="apz";
   o.innerHTML='<div class="apst"><div class="aphd"><b>'+esc(titulo)+'</b><span class="apn"></span></div><div class="apbd"></div><div class="apft"><button class="apb" data-k="-1" aria-label="Anterior">‹</button><span class="apd"></span><button class="apb" data-k="1" aria-label="Próximo">›</button><button class="apb" data-k="x" aria-label="Sair">✕</button></div></div>';
-  document.body.appendChild(o);
+  document.body.appendChild(o);o.tabIndex=-1;try{window.focus();o.focus()}catch(e){}
   const st=o.querySelector(".apst"),bd=o.querySelector(".apbd"),nn=o.querySelector(".apn"),dd=o.querySelector(".apd");
   const ajusta=()=>{st.style.transform="scale("+Math.min(innerWidth/1280,innerHeight/720)+")"};
   const mostra=()=>{bd.innerHTML='<div class="apin">'+slides[i].html+'</div>';const c=bd.firstChild;c.style.zoom=1;const k=(bd.clientHeight-34)/c.scrollHeight;if(k<1)c.style.zoom=Math.max(k,.5);nn.textContent=(i+1)+" / "+slides.length;dd.innerHTML=slides.map((s,k)=>'<i class="'+(k==i?"on":"")+'"></i>').join("");if(slides[i].pos)slides[i].pos(bd)};
@@ -960,7 +960,7 @@ function slidesCarrinho(){const S2=[],f=E.d[PER]||{},itens=itensDaSemana(),R=v=>
 const apPreco=()=>{if(w<0)return alert("A pesquisa de preços deste período ainda não foi carregada.");apresentar("Fidelidade · Preços · "+PER,slidesPreco())};
 const apFotos=()=>apresentar("Fidelidade · Fotos do carrinho · "+PER,slidesCarrinho());
 const IMP='<label class="bt imp">Carregar pesquisa (arquivo)<input type="file" accept=".json" hidden></label> ';
-function barra(){return '<div class="fbarra"><select id="per">'+periodos().map(x=>"<option"+(x==PER?" selected":"")+">"+esc(x)+"</option>").join("")+'</select>'+(T=="f"?'<button class="bt" id="novo">+ Novo período</button>':"")+'<span style="flex:1"></span>'+(T=="f"?'<button class="bt ap" id="app2">▶ Apresentar fotos</button>':'<button class="bt ap" id="app1">▶ Apresentar preços</button>')+'</div>'}
+function barra(){return '<div class="fbarra"><select id="per">'+periodos().map(x=>"<option"+(x==PER?" selected":"")+">"+esc(x)+"</option>").join("")+'</select>'+(T=="f"?'<button class="bt" id="novo">+ Novo período</button>':"")+'<span style="flex:1"></span>'+(T=="f"?'<button class="bt ap" id="app2">▶ Apresentar fotos</button>':'<button class="bt ap" id="app1">▶ Apresentar preços</button>')+'<button class="bt ap" data-apg="c">▶ Apresentação completa</button></div>'}
 function cobPesquisa(){const cv=W[w].abas["Cobertura por loja"];if(!cv)return"";
  const lj=cv.rows.filter(r=>LOJAS.includes(r[0][1])&&!/^COMPLETA/i.test(String(r[2][1]))).map(r=>({l:r[0][1],it:String(r[3][1]||"").split(";").map(s=>s.trim()).filter(s=>s&&s!=="-"&&s!=="—").map(s=>s.replace(/^.*? - /,""))}));
  const msg=x=>"Olá, gestor(a) de "+x.l+"! 🛒\n\nA *pesquisa de preços* da semana ("+PER+") ainda está incompleta na sua loja.\n\n"+(x.it.length?"Faltam estes itens:\n"+x.it.map(i=>"• "+i).join("\n")+"\n\n":"")+"Pode concluir e enviar até *quarta-feira*? Cada preço deve ser do concorrente da sua praça, de produto equivalente (mesma marca e peso).\n\n📌 Essa demanda é comigo: qualquer dúvida, é só chamar. Obrigada!";
@@ -1173,7 +1173,70 @@ function indTxt(r){const le=(VAN.get(r.x.fil)||{}).le||[],bateu=r.v.r!=null&&r.v
  l=bateu?(le.length?le:(r.v.ind.length?r.v.ind:["Bateu sem ressalva: cupons "+vsg(dn)+" e ticket "+vsg(dt)])):(r.v.ind.length?r.v.ind:le);
  return l.length?esc(l[0])+(l.length>1?" (+"+(l.length-1)+")":""):"—"}
 function vchave(r,k,fim){const x=r.x,m=r.m;switch(k){case"loja":return String(x.loja).toLowerCase();case"venda":return x.c.fat;case"pm":return r.v.r;case"vs":return x.p.fat>0?x.c.fat/x.p.fat-1:null;case"nf":return x.c.nf;case"tk":return x.c.tk;case"ipn":return x.c.ipn;case"mg":return x.c.m;case"mes":return m?m.ritmo:null;case"ind":return r.v.nv;case"reg":{const g=VC.filter(c=>c.fil==x.fil&&c.data==fim);return g.length?g[g.length-1].st:null}}return null}
-function renderVar(){let h='<div class="hd fch"><div class="in"><img src="logo.svg" alt="Solzão Atacarejo"><div class="who" style="color:#fff">'+esc(typeof S!=="undefined"&&S.user?S.user.nome:"")+'</div></div></div><h2>'+(ATK?"Atacado diário":"Varejo diário")+'</h2>';
+/* ---------- apresentação consolidada de cada menu (diretoria) ---------- */
+const apMil=v=>v>=1e6?"R$ "+(v/1e6).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2})+" mi":"R$ "+Math.round(v/1e3).toLocaleString("pt-BR")+" mil";
+const apCorP=p=>p==null?"#555":p>=.98?"#047857":p>=.9?"#b45309":"#b91c1c";
+const apPc=p=>'<b style="color:'+apCorP(p)+'">'+pc1(p)+"</b>";
+/* barras deitadas: [rótulo, valor, texto, cor] */
+const apBarras=L=>{const m=Math.max(1,...L.map(x=>x[1]));return '<div class="apbar">'+L.map(x=>'<div><span>'+esc(x[0])+'</span><i><u style="width:'+Math.max(1,x[1]/m*100)+'%;background:'+(x[3]||"#c2410c")+'"></u></i><b>'+x[2]+"</b></div>").join("")+"</div>"};
+/* colunas por dia: [rótulo, valor] */
+const apColunas=(P,cor)=>{const W=1180,H=300,m=Math.max(1,...P.map(p=>p[1])),g=W/P.length;return '<svg viewBox="0 0 '+W+" "+H+'" style="width:100%">'+P.map((p,i)=>{const h=p[1]/m*230;return '<rect x="'+(i*g+3)+'" y="'+(260-h)+'" width="'+(g-6)+'" height="'+h+'" rx="3" fill="'+cor+'"/><text x="'+(i*g+g/2)+'" y="'+(252-h)+'" text-anchor="middle" font-size="11" fill="#333">'+(p[1]>=1e6?(p[1]/1e6).toFixed(2).replace(".",","):Math.round(p[1]/1e3))+'</text><text x="'+(i*g+g/2)+'" y="280" text-anchor="middle" font-size="12" fill="#555">'+p[0]+"</text>"}).join("")+"</svg>"};
+const apPags=(titulo,cab,linhas,larg,n)=>apPart(linhas,n||11).map((p,i,t)=>({html:"<h1>"+titulo+(t.length>1?" <small>("+(i+1)+"/"+t.length+")</small>":"")+"</h1>"+apTab(cab,p,larg)}));
+const apTr=c=>"<tr>"+c.map(x=>"<td>"+x+"</td>").join("")+"</tr>";
+
+function apAtacado(){const A=VAR&&VAR.atacado;if(!A){alert("Os dados do atacado ainda não chegaram.");return}
+ const M=atMotor(A),cods=Object.keys(A.rcas),D=[...new Set(A.ped.map(p=>p[1]))].filter(d=>d.slice(0,7)==A.mes).sort().pop(),B=rBase(A,D),R=u=>A.rcas[u];
+ const T=M.calc(cods,D,"acc"),P=A.ped.filter(p=>p[1].slice(0,7)==A.mes&&p[1]<=D),PD=P.filter(p=>p[1]==D),soma=(L,i)=>L.reduce((t,x)=>t+x[i],0);
+ const vd=soma(PD,5),dias=R2=>R2,L=cods.map(u=>rRca(A,B,u,D)),md=L.reduce((t,r)=>t+(r.x.md||0),0),vdm=L.reduce((t,r)=>t+(r.x.md?r.v:0),0),fat=A.fat?P.reduce((t,p)=>t+(A.fat[p[0]]?p[5]:0),0):null;
+ const porDia={};P.forEach(p=>porDia[p[1]]=(porDia[p[1]]||0)+p[5]);
+ const G=grupo(cods,u=>R(u).gestor||"Sem supervisor").map(([n,us])=>Object.assign({n},M.calc(us,D,"acc"))).sort((a,b)=>b.v-a.v);
+ const Lj=grupo(cods,u=>R(u).loja).map(([n,us])=>Object.assign({n},M.calc(us,D,"acc"))).sort((a,b)=>b.v-a.v);
+ const Vd=cods.map(u=>Object.assign({n:vn(R(u).nome),lj:R(u).loja},M.calc([u],D,"acc"))).filter(x=>x.meta);
+ const it={};P.forEach(p=>(A.itens[p[0]]||[]).forEach(i=>{const z=it[i[0]]||(it[i[0]]={v:0,c:0});z.v+=i[2];z.c+=i[3]}));
+ const its=Object.entries(it).map(([cp,z])=>({cp,n:A.prods[cp]||cp,v:z.v,c:z.c})).sort((a,b)=>b.v-a.v),vit=its.reduce((t,z)=>t+z.v,0),lit=its.reduce((t,z)=>t+z.v-z.c,0);
+ const rup=rRuptura(A,D,new Set(cods.map(u=>R(u).filial)))||[],sem=rup.filter(x=>x.e<=0),baixa=its.filter(z=>z.v>0&&mgm(z.v,z.c)<.1),regs=atRegs(),feitos=regs.filter(c=>c.st!="Pendente").length;
+ const pm=T.meta?T.proj/T.meta:null,mesTxt=A.mes.slice(5)+"/"+A.mes.slice(0,4);
+ const S0=[apCv("Atacado · resultado do mês",mesTxt,"Posição de "+vdata(D)+" · dados de "+A.gerado.slice(11,16))];
+ S0.push({html:"<h1>Panorama</h1>"+apK([[apMil(T.v),"venda no mês (pedidos)",""],[pc1(T.meta?T.v/T.meta:null),"da meta de "+apMil(T.meta),""],[apMil(T.proj||0),"projeção do mês ("+pc1(pm)+" da meta)",pm>=.98?"f":pm>=.9?"o":"n"],[pc1(mgm(T.v,T.c)),"margem do mês",""]])+apK([[apMil(vd),"venda de "+vdata(D).slice(0,5),""],[pc1(md?vdm/md:null),"da meta do dia",md&&vdm/md>=.98?"f":md&&vdm/md>=.9?"o":"n"],[fat==null?"—":apMil(fat),"faturado no mês",""],[pc1(T.pct),"do que deveria ter até hoje",T.pct>=.98?"f":T.pct>=.9?"o":"n"]])});
+ S0.push({html:"<h1>Venda por dia <small>em R$ mil ou milhão</small></h1>"+apColunas(Object.keys(porDia).sort().map(d=>[d.slice(8),porDia[d]]),"#c2410c")+apP(["Média por dia com venda: <b>"+apMil(T.v/Math.max(1,Object.keys(porDia).length))+"</b>. Melhor dia: <b>"+(Object.entries(porDia).sort((a,b)=>b[1]-a[1])[0]||["",0]).map((x,i)=>i?apMil(x):vdata(x)).join(" · ")+"</b>."])});
+ S0.push({html:"<h1>Supervisões · venda e meta</h1>"+apBarras(G.map(g=>[g.n,g.v,apMil(g.v)+" · "+pc1(g.meta?g.v/g.meta:null),apCorP(g.meta?g.v/g.meta:null)]))+apTab(["Supervisor","Participação","Meta","Projeção","Margem"],G.map(g=>apTr([esc(g.n),pc1(T.v?g.v/T.v:null)+" · "+apMil(g.v),apMil(g.meta),apMil(g.proj||0)+" "+apPc(g.meta?g.proj/g.meta:null),pc1(mgm(g.v,g.c))])))});
+ S0.push(...apPags("Lojas",["Loja","Venda","Participação","Meta","% da meta","Projeção","Margem"],Lj.map(g=>apTr(["<b>"+esc(g.n)+"</b>",apMil(g.v),pc1(T.v?g.v/T.v:null),apMil(g.meta),apPc(g.meta?g.v/g.meta:null),apMil(g.proj||0),pc1(mgm(g.v,g.c))])),["22%","15%","13%","13%","12%","15%","10%"]));
+ const lv=x=>apTr(["<b>"+esc(x.n)+"</b><br>"+esc(x.lj),apMil(x.v),apPc(x.meta?x.v/x.meta:null),apPc(x.pct)]),cabv=["Vendedor","Venda","% da meta","% que deveria ter"];
+ S0.push({html:'<h1>Vendedores</h1><div class="apduas"><div><h3>8 que mais venderam</h3>'+apTab(cabv,Vd.slice().sort((a,b)=>b.v-a.v).slice(0,8).map(lv),["44%","22%","16%","18%"])+'</div><div><h3>8 que precisam de atenção</h3>'+apTab(cabv,Vd.slice().sort((a,b)=>(a.pct??9)-(b.pct??9)).slice(0,8).map(lv),["44%","22%","16%","18%"])+"</div></div>"});
+ S0.push({html:"<h1>10 itens que mais venderam</h1>"+apTab(["Produto","Venda","Participação","Lucro","Margem"],its.slice(0,10).map(z=>apTr([esc(z.cp+" "+z.n),apMil(z.v),pc1(vit?z.v/vit:null),apMil(z.v-z.c)+" · "+pc1(lit?(z.v-z.c)/lit:null),pc1(mgm(z.v,z.c))])),["46%","14%","13%","17%","10%"])+apP(["Os 10 somam <b>"+pc1(vit?its.slice(0,10).reduce((t,z)=>t+z.v,0)/vit:null)+"</b> da venda de itens do mês."])});
+ S0.push({html:"<h1>Pontos de atenção</h1>"+apK([[sem.length,"itens campeões sem estoque (loja × item)","n"],[rup.length-sem.length,"com menos de 3 dias de estoque","o"],[baixa.length,"itens com margem abaixo de 10% no mês","o"],[L.filter(r=>!r.ped).length,"vendedores sem venda no dia","n"]])+apTab(["Sem estoque: maiores vendas do mês","Loja","Venda no mês"],sem.slice().sort((a,b)=>b.v-a.v).slice(0,6).map(x=>apTr([esc(x.cp+" "+(A.prods[x.cp]||"")),esc((Object.values(A.rcas).find(r=>r.filial==x.f)||{}).loja||x.f),apMil(x.v)])),["60%","22%","18%"])});
+ const abaixo=Lj.filter(g=>g.meta&&g.v/g.meta<.98);
+ S0.push({html:"<h1>Resumo e próximos passos</h1>"+apP(["O atacado está em <b>"+apMil(T.v)+"</b> e a projeção é <b>"+apMil(T.proj||0)+"</b>, "+apPc(pm)+" da meta.",abaixo.length?"Lojas abaixo de 98% da meta: <b>"+esc(abaixo.map(g=>g.n).join(", "))+"</b>.":"Todas as lojas com meta estão em 98% ou mais.","Repor os itens campeões sem estoque (<b>"+sem.length+"</b> casos loja × item).","Rever a margem de <b>"+baixa.length+"</b> itens abaixo de 10%.","Resoluções registradas: <b>"+regs.length+"</b>, com <b>"+feitos+"</b> já tratadas."])});
+ apresentar("Atacado · "+mesTxt,S0)}
+
+function apVarejo(){if(!VAR||!VM){alert("Os dados do varejo ainda não chegaram.");return}
+ const mes=VM.DATAS.filter(d=>d.slice(0,7)==VM.MES),D=mes[mes.length-1],S1={modo:"acc",cmp:"eq",dia:D,reg:"",ges:""},Cc=VM.calc(S1),Cd=VM.calc(Object.assign({},S1,{modo:"dia"})),I=VAR.itens;
+ const s=(L,f)=>L.reduce((t,x)=>t+(f(x)||0),0),com=L=>L.filter(x=>x.meta);
+ const ag=(n,L)=>({n,v:s(L,x=>x.c.fat),m:s(L,x=>x.c.mg),nf:s(L,x=>x.c.nf),ant:s(L,x=>x.p.fat),meta:s(com(L),x=>x.meta),vm:s(com(L),x=>x.c.fat),ate:s(com(L),x=>x.mAte),proj:s(com(L),x=>x.proj)});
+ const T=ag("Rede",Cc.itens),Td=ag("Dia",Cd.itens),vdia=s(com(Cd.itens),x=>Cd.parc?x.dProj:x.c.fat);
+ const porDia={};VAR.dia.forEach(r=>{if(r[0].slice(0,7)==VM.MES&&r[0]<=D)porDia[r[0]]=(porDia[r[0]]||0)+(+r[2]||0)});
+ const Lj=Cc.itens.map(x=>ag(vn(x.loja),[x])).sort((a,b)=>b.v-a.v),Rg=grupo(Cc.itens,x=>x.reg||"—").map(([n,l])=>ag(n,l));
+ const it=new Map();let sem=0,acab=0;if(I)I.l.forEach(r=>{const p=r[5];if(!p||!p[1])return;let z=it.get(r[1]);if(!z)it.set(r[1],z={cp:r[1],v:0,c:0});z.v+=p[1];z.c+=p[2];const e=r[7],g=r[8];if(g>0){if(e<=0)sem++;else if(e/g<3)acab++}});
+ const its=[...it.values()].sort((a,b)=>b.v-a.v),vit=s(its,z=>z.v),lit=s(its,z=>z.v-z.c),baixa=its.filter(z=>z.v>0&&(z.v-z.c)/z.v<.15).length,pend=VC.filter(c=>String(c.fil).indexOf("A:")!==0&&c.st=="Pendente").length,feitas=VC.filter(c=>String(c.fil).indexOf("A:")!==0&&c.st!="Pendente").length;
+ const pm=T.meta?T.proj/T.meta:null,mesTxt=VM.MES.slice(5)+"/"+VM.MES.slice(0,4),rit=T.ate?T.vm/T.ate:null;
+ const S0=[apCv("Varejo · resultado do mês",mesTxt,"Posição de "+vdata(D)+(Cc.parc?" até "+VM.HTXT:""))];
+ S0.push({html:"<h1>Panorama</h1>"+apK([[apMil(T.v),"venda no mês",""],[pc1(T.meta?T.vm/T.meta:null),"da meta de "+apMil(T.meta),""],[apMil(T.proj),"projeção do mês ("+pc1(pm)+" da meta)",pm>=.98?"f":pm>=.9?"o":"n"],[pc1(T.v?T.m/T.v:null),"margem do mês",""]])+apK([[apMil(Td.v),"venda de "+vdata(D).slice(0,5),""],[pc1(Td.meta?vdia/Td.meta:null),Cd.parc?"projeção do dia sobre a meta":"da meta do dia",""],[Math.round(T.nf).toLocaleString("pt-BR"),"cupons no mês",""],[pc1(T.ant?T.v/T.ant-1:null),"contra o período equivalente",T.v>=T.ant?"f":"n"]])});
+ S0.push({html:"<h1>Venda por dia <small>em R$ mil ou milhão</small></h1>"+apColunas(Object.keys(porDia).sort().map(d=>[d.slice(8),porDia[d]]),"#1d4ed8")+apP(["Ritmo do mês: "+apPc(rit)+" do que deveria ter até "+vdata(D).slice(0,5)+"."])});
+ S0.push({html:"<h1>Lojas · venda e meta</h1>"+apBarras(Lj.map(g=>[g.n,g.v,apMil(g.v)+" · "+pc1(g.meta?g.vm/g.meta:null),apCorP(g.ate?g.vm/g.ate:null)]))});
+ S0.push(...apPags("Lojas em detalhe",["Loja","Venda","Participação","Meta","% da meta","Projeção","Margem","x equivalente"],Lj.map(g=>apTr(["<b>"+esc(g.n)+"</b>",apMil(g.v),pc1(T.v?g.v/T.v:null),g.meta?apMil(g.meta):"—",apPc(g.meta?g.vm/g.meta:null),g.proj?apMil(g.proj):"—",pc1(g.v?g.m/g.v:null),pc1(g.ant?g.v/g.ant-1:null)])),["18%","13%","13%","12%","11%","12%","9%","12%"]));
+ S0.push({html:"<h1>Regiões</h1>"+apTab(["Região","Venda","Participação","Meta","% da meta","Projeção","Margem"],Rg.map(g=>apTr(["<b>"+esc(g.n)+"</b>",apMil(g.v),pc1(T.v?g.v/T.v:null),apMil(g.meta),apPc(g.meta?g.vm/g.meta:null),apMil(g.proj),pc1(g.v?g.m/g.v:null)])))});
+ if(its.length)S0.push({html:"<h1>10 itens que mais venderam</h1>"+apTab(["Produto","Venda","Participação","Lucro","Margem"],its.slice(0,10).map(z=>apTr([esc(z.cp+" "+((I.p[z.cp]||[""])[0])),apMil(z.v),pc1(vit?z.v/vit:null),apMil(z.v-z.c)+" · "+pc1(lit?(z.v-z.c)/lit:null),pc1(z.v?(z.v-z.c)/z.v:null)])),["46%","14%","13%","17%","10%"])});
+ S0.push({html:"<h1>Pontos de atenção</h1>"+apK([[sem.toLocaleString("pt-BR"),"itens sem estoque (loja × item, com giro)","n"],[acab.toLocaleString("pt-BR"),"com menos de 3 dias de estoque","o"],[baixa.toLocaleString("pt-BR"),"itens com margem abaixo de 15% no mês","o"],[pend,"ações pendentes · "+feitas+" tratadas",pend?"n":"f"]])});
+ const abaixo=Lj.filter(g=>g.meta&&g.vm/g.meta<.98);
+ S0.push({html:"<h1>Resumo e próximos passos</h1>"+apP(["O varejo está em <b>"+apMil(T.v)+"</b> e a projeção é <b>"+apMil(T.proj)+"</b>, "+apPc(pm)+" da meta.",abaixo.length?"Lojas abaixo de 98% da meta: <b>"+esc(abaixo.map(g=>g.n).join(", "))+"</b>.":"Todas as lojas com meta estão em 98% ou mais.","Priorizar reposição dos itens com giro sem estoque.","Rever a margem dos itens abaixo de 15%.",pend?"Cobrar as <b>"+pend+"</b> ações pendentes.":"Sem ações pendentes registradas."])});
+ apresentar("Varejo · "+mesTxt,S0)}
+
+function apFidelidade(){const a=slidesPreco(),b=slidesCarrinho();if(!a.length&&!b.length){alert("A pesquisa e as fotos deste período ainda não foram carregadas.");return}
+ apresentar("Fidelidade · preços e carrinho · "+PER,a.concat(a.length?b.slice(1):b))}
+window.apFerr={apresentar,apK,apP,apTab,apCv,apBarras,apColunas,apPags,apTr,apMil};
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-apg]");if(!b)return;const k=b.dataset.apg;b.blur();k=="a"?apAtacado():k=="v"?apVarejo():apFidelidade()});
+const apBotao=k=>'<button class="bt ap apg" data-apg="'+k+'">▶ Modo apresentação</button>';
+function renderVar(){let h='<div class="hd fch"><div class="in"><img src="logo.svg" alt="Solzão Atacarejo"><div class="who" style="color:#fff">'+esc(typeof S!=="undefined"&&S.user?S.user.nome:"")+'</div></div></div><h2>'+apBotao(ATK?"a":"v")+(ATK?"Atacado diário":"Varejo diário")+'</h2>';
  if(VAVISO||!VAR||!VM){C.innerHTML=h+'<div class="card">'+esc(VAVISO||"Sem dados.")+"</div>"+VIMP;ligaVimp();return}
  if(ATK){renderAtk(h);return}
   h+='<div class="t1" id="vtabs"><button data-vt="a" class="'+(VT=="a"?"on":"")+'">Análise de hoje</button><button data-vt="m" class="'+(VT=="m"?"on":"")+'">Margem abaixo de 15%</button><button data-vt="i" class="'+(VT=="i"?"on":"")+'">Itens</button><button data-vt="h" class="'+(VT=="h"?"on":"")+'">Histórico de resoluções ('+VC.length+')</button></div>';
@@ -1358,6 +1421,7 @@ function mgRcas(p,un,rc,nomeL,k0){const u=esc(un(p.cp)),nome=x=>vn((rc[x]||{}).n
  return o+"</table>"}
 
 /* ---------- atacado diário: mesmas contas do painel do atacado (meta por dia da semana) ---------- */
+const MEMO=new WeakMap(),MEMR=new WeakMap();
 function atMotor(A){const ym=A.mes,n=new Date(+ym.slice(0,4),+ym.slice(5),0).getDate(),dias=[...Array(n)].map((_,i)=>ym+"-"+String(i+1).padStart(2,"0")),g=d=>new Date(d+"T12:00:00").getDay();
  const du=d=>g(d)>0&&g(d)<6&&!A.feriados.includes(d),peso=d=>A.feriados.includes(d)?0:A.pw[g(d)],semDe=d=>{const x=+d.slice(8);return x<=6?0:x<=13?1:x<=20?2:x<=27?3:4},DUT=dias.filter(du).length;
  const smDe=cods=>{const s=[0,0,0,0,0];cods.forEach(c=>{const r=A.rcas[c];if(!(r.meta>0))return;const t=r.sem.reduce((a,b)=>a+b,0)||1;r.sem.forEach((v,i)=>s[i]+=v*r.meta/t)});return s},tot=s=>s.reduce((a,b)=>a+b,0);
@@ -1370,7 +1434,9 @@ function atMotor(A){const ym=A.mes,n=new Date(+ym.slice(0,4),+ym.slice(5),0).get
   const cm=new Set(cods.filter(u=>A.rcas[u].meta>0)),vm=P.filter(p=>cm.has(p[2])).reduce((t,p)=>t+p[5],0),accm=A.ped.filter(p=>cm.has(p[2])&&p[1]>=dias[0]&&p[1]<=dia).reduce((t,p)=>t+p[5],0),vdm=hojeP.filter(p=>cm.has(p[2])).reduce((t,p)=>t+p[5],0);
   const meta=tot(sm),esp=esperado(sm,dia),md=metaDia(sm,dia),mper=per=="dia"?md:per=="sem"?sm[semDe(dia)]:meta;
   return {v,c,ped:P.length,cli:new Set(P.map(p=>p[3])).size,vd,md,ant,acc,meta,esp,mper,vdm,pct:per=="acc"?(esp?accm/esp:null):(mper?vm/mper:null),proj:esp&&meta?accm/esp*meta:null,sem:cods.filter(u=>!hojeP.some(p=>p[2]==u))}};
- return {calc,dias}}
+ /* mesma conta, mesmos dados: não recalcula a cada clique */
+ let mem=MEMO.get(A);if(!mem)MEMO.set(A,mem=new Map());
+ return {calc:(cods,dia,per)=>{const k=cods.join()+"|"+dia+"|"+per;let r=mem.get(k);if(!r)mem.set(k,r=calc(cods,dia,per));return r},dias}}
 function atTela(){const A=VAR.atacado;if(!A)return {h:'<div class="card">Os dados do atacado ainda não chegaram. Rode a bat ATUALIZAR VAREJO DIARIO.</div>',liga:()=>{}};
  const M=atMotor(A),ds=[...new Set(A.ped.map(p=>p[1]))].filter(d=>d.slice(0,7)==A.mes).sort();if(!ds.includes(ATF.dia))ATF.dia=ds[ds.length-1];
  const D=ATF.dia,per=ATF.per,parc=D==A.hoje,hh=A.gerado.slice(11,16),cods=Object.keys(A.rcas).filter(u=>(!ATF.ges||A.rcas[u].gestor==ATF.ges)&&(!ATF.fil||A.rcas[u].filial==ATF.fil));
@@ -1441,7 +1507,8 @@ function rRca(A,B,u,D){const P=(B.porU[u]||[]).slice().sort((a,b)=>b[5]-a[5]),v=
  return {u,nome:vn(A.rcas[u].nome),P,v,c,cli,ped:P.length,tk,x,mv,a}}
 function rTot(L){const t={v:0,c:0,ped:0,cli:0,md:0,vdm:0,a:[]};L.forEach(r=>{t.v+=r.v;t.c+=r.c;t.ped+=r.ped;t.cli+=r.cli;if(r.x.md){t.md+=r.x.md;t.vdm+=r.v}r.a.forEach(a=>t.a.push(a))});t.tk=t.ped?t.v/t.ped:0;return t}
 /* ruptura: 50 itens de maior venda no mês na loja sem estoque ou com menos de 3 dias de giro (mesma regra do painel) */
-function rRuptura(A,D,fils){if(!A.est)return null;const porL={},quem={};A.ped.forEach(p=>{if(p[1].slice(0,7)!=A.mes||p[1]>D)return;const f=(A.rcas[p[2]]||{}).filial;if(!fils.has(f))return;const m=porL[f]=porL[f]||{};(A.itens[p[0]]||[]).forEach(i=>{m[i[0]]=(m[i[0]]||0)+i[2];if(p[1]==D)quem[f+"|"+i[0]]=(quem[f+"|"+i[0]]||0)+i[1]})});
+function rRuptura(A,D,fils){let m=MEMR.get(A);if(!m)MEMR.set(A,m=new Map());const k=D+"|"+[...fils].join();if(!m.has(k))m.set(k,rRupturaCalc(A,D,fils));return m.get(k)}
+function rRupturaCalc(A,D,fils){if(!A.est)return null;const porL={},quem={};A.ped.forEach(p=>{if(p[1].slice(0,7)!=A.mes||p[1]>D)return;const f=(A.rcas[p[2]]||{}).filial;if(!fils.has(f))return;const m=porL[f]=porL[f]||{};(A.itens[p[0]]||[]).forEach(i=>{m[i[0]]=(m[i[0]]||0)+i[2];if(p[1]==D)quem[f+"|"+i[0]]=(quem[f+"|"+i[0]]||0)+i[1]})});
  const out=[];for(const f in porL){Object.entries(porL[f]).sort((a,b)=>b[1]-a[1]).slice(0,50).forEach(([cp,v],i)=>{const x=(A.est[f]||{})[cp];if(!x)return;const e=x[0],g=x[1],d=g>0?Math.max(e,0)/g:null;if(e<=0||(d!=null&&d<3))out.push({f,cp,v,pos:i+1,e,d,hoje:quem[f+"|"+cp]||0})})}return out}
 function rItensDia(A,D,cods){const S=new Set(cods),m=new Map(),antes={},dv=new Set();
  A.ped.forEach(p=>{if(!S.has(p[2])||p[1].slice(0,7)!=A.mes||p[1]>D)return;dv.add(p[1]);(A.itens[p[0]]||[]).forEach(i=>{if(p[1]<D){const z=antes[i[0]]=antes[i[0]]||{q:0,d:new Set()};z.q+=i[1];z.d.add(p[1]);return}
@@ -1489,21 +1556,58 @@ function rItens(A,D,cods){const fils=new Set(cods.map(u=>A.rcas[u].filial)),nome
  return o+'<div class="tbw"><table class="vt">'+TH(["Produto","Volume","Venda","Margem","Preço médio","Pedidos","Clientes","Vendedores","Média/dia no mês","Estoque","Alertas"],"n")+ordem(L.slice(),"n",[z=>z.n,z=>z.q,z=>z.v,z=>mgm(z.v,z.c),z=>z.q?z.v/z.q:0,z=>z.ped,z=>z.cli,z=>z.rcas,z=>z.med,z=>z.est?z.est.e:-1,peso]).map(z=>{const k="ri"+z.cp;let s='<tr style="cursor:pointer" data-abre="'+k+'"><td>'+seta(k)+z.cp+" <b>"+esc(z.n)+"</b></td><td>"+qt(z.q)+"</td><td>"+br2(z.v)+'</td><td class="'+(mgm(z.v,z.c)<.1?"vxr":"")+'">'+pc1(mgm(z.v,z.c))+"</td><td>"+br2(z.q?z.v/z.q:0)+"</td><td>"+z.ped+"</td><td>"+z.cli+"</td><td>"+z.rcas+"</td><td>"+qt(Math.round(z.med*10)/10)+"</td><td>"+(z.est?qt(z.est.e):"—")+"</td><td>"+(z.a.map(tag).join("")||'<span class="sub">—</span>')+"</td></tr>";
   if(MOP.has(k))s+='<tr><td colspan="11" style="background:#f8fafc;padding-left:22px">'+z.a.map(a=>"<div>"+tag(a)+' <span class="sub">'+esc(a.d)+"</span></div>").join("")+'<table class="vt"><tr><th>Loja / vendedor / pedido</th><th>Cliente</th><th>Volume</th><th>Preço</th><th>Venda</th><th>Margem</th></tr>'+grupo(z.l,l=>l.f).map(([f,ls])=>{const e=((A.est||{})[f]||{})[z.cp],v=rsoma2(ls,"v");return '<tr style="background:#e2e8f0"><td><b>🏬 '+esc(nomeL(f))+"</b></td><td class='sub'>"+(e?"estoque "+qt(e[0])+(e[1]>0?" · "+qt(Math.round(Math.max(e[0],0)/e[1]*10)/10)+" dias":""):"")+"</td><td><b>"+qt(rsoma2(ls,"q"))+"</b></td><td></td><td><b>"+br2(v)+"</b></td><td>"+pc1(mgm(v,rsoma2(ls,"c")))+"</td></tr>"+ls.slice().sort((a,b)=>b.v-a.v).map(l=>"<tr><td>"+esc(vn(A.rcas[l.u].nome))+" · "+esc(l.p)+"</td><td>"+esc(l.cli)+"</td><td>"+qt(l.q)+"</td><td>"+br2(l.q?l.v/l.q:0)+"</td><td>"+br2(l.v)+'</td><td class="'+(mgm(l.v,l.c)<.1?"vxr":"")+'">'+pc1(mgm(l.v,l.c))+"</td></tr>").join("")}).join("")+"</table></td></tr>";return s}).join("")+"</table></div>"}
 const rsoma2=(L,k)=>L.reduce((t,x)=>t+x[k],0);
+/* RCAs: ranking de vendedores e supervisão aberta, no dia ou no acumulado do mês */
+let RPER="d";
+MORD.rk=[4,-1];MORD.rs=[1,-1];
+const partR=(v,t)=>pc1(t?v/t:null)+'<div class="sub">'+vrs(v)+"</div>";
+function rLinha(A,B,u,D){const r=rRca(A,B,u,D),R=A.rcas[u],o={u,nome:r.nome,loja:R.loja,ges:R.gestor,a:r.a,dia:r};
+ if(RPER=="d")return Object.assign(o,{v:r.v,c:r.c,ped:r.ped,cli:r.cli,meta:r.x.md||0,pct:r.x.md?r.v/r.x.md:null,dev:r.x.pct,fat:A.fat?r.P.reduce((t,p)=>t+(A.fat[p[0]]?p[5]:0),0):null,proj:null});
+ const P=A.ped.filter(p=>p[2]==u&&p[1].slice(0,7)==A.mes&&p[1]<=D),x=r.x;
+ return Object.assign(o,{v:x.v,c:x.c,ped:P.length,cli:new Set(P.map(p=>p[3])).size,meta:x.meta||0,pct:x.meta?x.v/x.meta:null,dev:x.pct,fat:A.fat?P.reduce((t,p)=>t+(A.fat[p[0]]?p[5]:0),0):null,proj:x.proj||null,a:[]})}
+function rSoma(B,n,L,D){const t={n,L,v:0,c:0,ped:0,cli:0,meta:0,vm:0,fat:0,proj:0,a:[]};L.forEach(r=>{t.v+=r.v;t.c+=r.c;t.ped+=r.ped;t.cli+=r.cli;t.fat+=r.fat||0;if(r.meta){t.meta+=r.meta;t.vm+=r.v}t.a.push(...r.a)});
+ const x=B.M.calc(L.map(r=>r.u),D,"acc");t.dev=x.pct;t.pct=t.meta?t.v/t.meta:null;t.proj=x.proj||null;if(L.length&&L[0].fat==null)t.fat=null;return t}
+const rTk=r=>r.ped?r.v/r.ped:0,rFalta=r=>r.meta?Math.max(0,r.meta-r.v):null,rPeso=r=>{const n=conta(r.a);return n[0]*10000+n[1]*100+n[2]};
+/* colunas comuns às duas visões: [título, valor para ordenar, célula] */
+function rColunas(total){const d=RPER=="d";return [
+ ["Venda",r=>r.v,r=>vrs(r.v)],
+ ["Participação",r=>r.v,r=>partR(r.v,total)],
+ [d?"Meta do dia":"Meta do mês",r=>r.meta,r=>r.meta?vrs(r.meta):"—"],
+ ["% da meta",r=>r.pct??-1,r=>'<b class="'+cor(r.pct)+'">'+pc1(r.pct)+"</b>"],
+ ["Falta",r=>rFalta(r)??-1,r=>r.meta?(rFalta(r)?vrs(rFalta(r)):'<span class="vxg">batida</span>'):"—"],
+ ["Faturado",r=>r.fat??-1,r=>r.fat==null?"—":vrs(r.fat)],
+ ["Pedidos",r=>r.ped,r=>r.ped],
+ ["Clientes",r=>r.cli,r=>r.cli],
+ ["Ticket médio",rTk,r=>r.ped?vrs(rTk(r)):"—"],
+ ["Margem",r=>mgm(r.v,r.c)??-9,r=>pc1(mgm(r.v,r.c))],
+ ["Mês: % que deveria ter",r=>r.dev??-1,r=>'<span class="'+cor(r.dev)+'">'+pc1(r.dev)+"</span>"],
+ d?["Alertas",rPeso,r=>selos(conta(r.a))]:["Projeção do mês",r=>r.proj??-1,r=>r.proj?vrs(r.proj)+'<div class="sub">'+pc1(r.meta?r.proj/r.meta:null)+" da meta</div>":"—"]]}
+const rCel=(C,r)=>C.map(c=>"<td>"+c[2](r)+"</td>").join("");
+function rRanking(A,B,R,D){const T=rSoma(B,"Total",R,D),C=rColunas(T.v),pos=new Map(R.slice().sort((a,b)=>b.v-a.v).map((r,i)=>[r.u,i+1]));
+ const cols=["Posição","Vendedor","Loja","Supervisor",...C.map(c=>c[0])],fs=[r=>pos.get(r.u),r=>r.nome,r=>r.loja,r=>r.ges,...C.map(c=>c[1])];
+ if(!MORD.rk||MORD.rk[0]>=cols.length)MORD.rk=[4,-1];
+ return "<div class='sub' style='margin:4px 0 6px'>Ranking pela venda "+(RPER=="d"?"do dia":"acumulada no mês")+". Clique no título da coluna para ordenar e no vendedor para ver pedidos e itens.</div><div class='tbw'><table class='vt rcas'>"+TH(cols,"rk")+ordem(R.slice(),"rk",fs).map(r=>'<tr style="cursor:pointer" data-rca="'+r.u+'"><td><b>'+pos.get(r.u)+"º</b></td><td><b>"+esc(r.u+" "+r.nome)+"</b></td><td>"+esc(r.loja)+"</td><td>"+esc(r.ges)+"</td>"+rCel(C,r)+"</tr>").join("")+'<tr class="total"><td></td><td><b>Total</b></td><td></td><td></td>'+rCel(C,T)+"</tr></table></div>"}
+function rSupervisao(A,B,R,D){const T=rSoma(B,"Total",R,D),C=rColunas(T.v),cols=["Loja / vendedor",...C.map(c=>c[0])],fs=[r=>r.n||r.nome,...C.map(c=>c[1])];
+ if(!MORD.rs||MORD.rs[0]>=cols.length)MORD.rs=[1,-1];
+ let o="<div class='sub' style='margin:4px 0 6px'>Tudo aberto: supervisor, lojas e vendedores, "+(RPER=="d"?"no dia":"no acumulado do mês")+". A participação é sobre o total do filtro. Clique no vendedor para ver pedidos e itens.</div><div class='tbw'><table class='vt rcas'>"+TH(cols,"rs");
+ ordem(grupo(R,r=>r.ges).map(([g,l])=>rSoma(B,g,l,D)),"rs",fs).forEach(s=>{o+='<tr class="rsup"><td>— '+esc(s.n||"Sem supervisor")+"</td>"+rCel(C,s)+"</tr>";
+  ordem(grupo(s.L,r=>r.loja).map(([n,l])=>rSoma(B,n,l,D)),"rs",fs).forEach(j=>{o+='<tr class="rlj"><td>🏬 '+esc(j.n)+"</td>"+rCel(C,j)+"</tr>";
+   ordem(j.L.slice(),"rs",fs).forEach(r=>{o+='<tr style="cursor:pointer" data-rca="'+r.u+'"><td class="vd">'+esc(r.u+" "+r.nome)+"</td>"+rCel(C,r)+"</tr>"})})});
+ return o+'<tr class="total"><td><b>Total</b></td>'+rCel(C,T)+"</tr></table></div>"}
 function rcaTela(){const A=VAR.atacado;if(!A)return {h:'<div class="card">Os dados do atacado ainda não chegaram. Rode a bat ATUALIZAR VAREJO DIARIO.</div>',liga:()=>{}};
  const ds=[...new Set(A.ped.map(p=>p[1]))].filter(d=>d.slice(0,7)==A.mes).sort();if(!ds.includes(ATF.dia))ATF.dia=ds[ds.length-1];const D=ATF.dia,todos=Object.values(A.rcas);
  const cods=Object.keys(A.rcas).filter(u=>(!ATF.ges||A.rcas[u].gestor==ATF.ges)&&(!ATF.fil||A.rcas[u].filial==ATF.fil)),gl=[...new Set(todos.map(r=>r.gestor))].filter(Boolean).sort(),ll=grupo(todos,r=>r.filial).map(([f,x])=>[f,x[0].loja]).sort((a,b)=>a[1].localeCompare(b[1]));
- const B=rBase(A,D);
- let h='<div class="fbarra vfil"><label>Dia<select id="atd">'+ds.slice().reverse().map(d=>opt(d,vsem(d)+" "+vdata(d),D)).join("")+'</select></label><label>Supervisor<select id="atg">'+opt("","Todos",ATF.ges)+gl.map(g=>opt(g,g,ATF.ges)).join("")+'</select></label><label>Loja<select id="atl">'+opt("","Todas",ATF.fil)+ll.map(x=>opt(x[0],x[1],ATF.fil)).join("")+'</select></label></div><div class="vbt" id="rvis" style="margin:4px 0 8px"><button data-rv="v" style="font-weight:'+(RV=="v"?"700":"400")+'">'+(RV=="v"?"● ":"")+'Por vendedor</button><button data-rv="i" style="font-weight:'+(RV=="i"?"700":"400")+'">'+(RV=="i"?"● ":"")+'Itens do dia</button></div><div class="sub" style="margin-bottom:6px">Dados de '+vdata(A.gerado.slice(0,10))+" às "+B.hh+(B.parc?" · o dia ainda está em andamento":"")+"</div>";
+ const B=rBase(A,D);if(RV!="s")RV="v";
+ const bt=(k,t)=>'<button data-rv="'+k+'" class="'+(RV==k?"on":"")+'">'+t+"</button>";
+ let h='<div class="fbarra vfil"><label>Período<select id="rper">'+opt("d","Só o dia",RPER)+opt("m","Acumulado do mês",RPER)+'</select></label><label>'+(RPER=="d"?"Dia":"Acumulado até")+'<select id="atd">'+ds.slice().reverse().map(d=>opt(d,vsem(d)+" "+vdata(d),D)).join("")+'</select></label><label>Supervisor<select id="atg">'+opt("","Todos",ATF.ges)+gl.map(g=>opt(g,g,ATF.ges)).join("")+'</select></label><label>Loja<select id="atl">'+opt("","Todas",ATF.fil)+ll.map(x=>opt(x[0],x[1],ATF.fil)).join("")+'</select></label></div><div class="itabs" id="rvis">'+bt("v","Ranking de vendedores")+bt("s","Por supervisão")+'</div><div class="sub" style="margin-bottom:6px">Dados de '+vdata(A.gerado.slice(0,10))+" às "+B.hh+(B.parc?" · o dia ainda está em andamento":"")+"</div>";
  let lado="";
- if(RV=="v"){const R=cods.map(u=>rRca(A,B,u,D)),T=rTot(R),n=conta(T.a);
-  h+='<div class="kps">'+kc(vrs(T.v),"venda do dia"+(T.md?" · "+pc1(T.vdm/T.md)+" da meta "+vrs(T.md):""))+kc(T.ped+" · "+T.cli,"pedidos · clientes")+kc(vrs(T.tk),"ticket médio")+kc(pc1(mgm(T.v,T.c)),"margem")+kc(R.filter(r=>!r.ped).length+" de "+R.length,"vendedores sem venda")+kc('<i style="font-style:normal">'+selos(n)+"</i>","alertas do dia")+"</div>"+rVendedores(A,B,R,D);
-  const r=RCAS&&R.find(r=>r.u==RCAS);if(r)lado=rLado(A,B,r,D)}
- else h+=rItens(A,D,cods);
- return {h:h+lado,liga:()=>{q("#atd").onchange=e=>{ATF.dia=e.target.value;render()};q("#atg").onchange=e=>{ATF.ges=e.target.value;ATF.fil="";render()};q("#atl").onchange=e=>{ATF.fil=e.target.value;render()};if(q("#rib"))q("#rib").onchange=e=>{RIB=e.target.value;render()};
+ const R=cods.map(u=>rLinha(A,B,u,D)),T=rSoma(B,"Total",R,D);
+ h+='<div class="kps">'+(RPER=="d"?kc(vrs(T.v),"venda do dia"+(T.pct!=null?" · "+pc1(T.pct)+" da meta "+vrs(T.meta):"")):kc(vrs(T.v),"venda do mês até "+rdm(D)+(T.pct!=null?" · "+pc1(T.pct)+" da meta "+vrs(T.meta):"")))+(RPER=="m"?kc(T.proj?vrs(T.proj):"—","projeção do mês"+(T.proj&&T.meta?" · "+pc1(T.proj/T.meta)+" da meta":"")):"")+kc(T.fat==null?"—":vrs(T.fat),"faturado")+kc(T.ped+" · "+T.cli,"pedidos · clientes")+kc(vrs(rTk(T)),"ticket médio")+kc(pc1(mgm(T.v,T.c)),"margem")+kc(R.filter(r=>!r.ped).length+" de "+R.length,"vendedores sem venda")+(RPER=="d"?kc('<i style="font-style:normal">'+selos(conta(T.a))+"</i>","alertas do dia"):"")+"</div>"+(RV=="v"?rRanking(A,B,R,D):rSupervisao(A,B,R,D));
+ const r=RCAS&&R.find(r=>r.u==RCAS);if(r)lado=rLado(A,B,r.dia,D);
+ return {h:h+lado,liga:()=>{q("#rper").onchange=e=>{RPER=e.target.value;render()};q("#atd").onchange=e=>{ATF.dia=e.target.value;render()};q("#atg").onchange=e=>{ATF.ges=e.target.value;ATF.fil="";render()};q("#atl").onchange=e=>{ATF.fil=e.target.value;render()};
   qa("#rvis [data-rv]").forEach(b=>b.onclick=()=>{RV=b.dataset.rv;RCAS=null;render()});regLiga(()=>null);mgOrdena();
   qa("[data-rca]").forEach(b=>b.onclick=()=>{RCAS=b.dataset.rca;RSC=0;render()});qa("[data-fecha],#rfundo").forEach(b=>b.onclick=()=>{RCAS=null;render()});const l=q("#rlado");if(l){l.scrollTop=RSC;l.onscroll=()=>RSC=l.scrollTop}}}}
-/* ---------- varejo diário: aba Itens (item > lojas > informações da loja) ---------- */
-let VIT={per:"h",fil:"",reg:"",dep:"",al:"",bus:"",n:30};
+/* ---------- varejo diário: aba Itens (por item: informação geral · por loja: 20 itens com venda e estoque) ---------- */
+let VIT={per:"h",fil:"",reg:"",dep:"",al:"",bus:"",n:30,vis:"i"};
 Object.assign(MORD,{a:[3,-1],b:[2,-1],c:[2,-1]});
 const PERI={h:[2,"Hoje"],o:[3,"Ontem"],s:[4,"Últimos 7 dias"],m:[5,"Mês"]};
 function itBase(){const I=VAR.itens,P=PERI[VIT.per][0],lojas=I.f.map((f,i)=>{const x=VAR.lojas.find(y=>y.fil==f)||{};return {i,f,nome:x.loja?vn(x.loja):"Loja "+f,reg:x.regiao||""}});
@@ -1526,35 +1630,69 @@ function itAl(z,I,P){const n={};z.ls.forEach(x=>{x.a=itAlLoja(x,P);x.a.forEach(a
  const cd=(I.p[z.cp]||[])[3];if(cd<=0&&z.ls.some(x=>x.a.some(a=>a.i=="📦"||a.i=="⏳")))out.push(al(0,"🏭","CD sem estoque","ruptura só se resolve com compra"));
  return out}
 const rcob=d=>d==null?"—":qt(Math.round(d*10)/10);
-/* informações da loja (dentro do item) */
-function itLojaInfo(B,li,cp,k){const t=B.tl[li],L=B.lojas[li],tot=B.tl.reduce((s,x)=>s+x.v,0),meu=(t.itens.find(x=>x[0]==cp)||[0,0])[1],I=B.I;
- const sem=B.I.l.filter(r=>r[0]==li&&(r[4]||r[8]>0)&&r[7]<=0).length,top=t.itens.slice(0,15);
- return '<div class="kps">'+kc(vrs(t.v),"venda da loja · "+PERI[VIT.per][1].toLowerCase())+kc(pc1(tot?t.v/tot:null),"da venda da rede")+kc(pc1(mgm(t.v,t.c)),"margem da loja")+kc(t.itens.length,"itens vendidos")+kc(t.pos.get(cp)?"#"+t.pos.get(cp):"—","posição deste item na loja · "+pc1(t.v?meu/t.v:null)+" da venda")+kc(sem,"itens da loja sem estoque")+"</div>"
-  +"<b>15 itens de maior venda em "+esc(L.nome)+'</b><table class="vt"><tr><th>#</th><th>Produto</th><th>Venda</th><th>% da loja</th></tr>'+top.map((x,i)=>"<tr"+(x[0]==cp?' style="background:#fef3c7"':"")+"><td>"+(i+1)+"</td><td>"+x[0]+" "+esc((I.p[x[0]]||[""])[0])+"</td><td>"+br2(x[1])+"</td><td>"+pc1(t.v?x[1]/t.v:null)+"</td></tr>").join("")+"</table>"}
-/* item aberto: resumo e uma linha por loja */
-function itAberto(B,z,k0){const I=B.I,pr=I.p[z.cp]||["","","",0],dd=I.dias.map(d=>vsem(d)+" "+vdata(d).slice(0,5));
- let o='<div class="kps">'+kc(qt(z.q)+" "+esc(pr[2]),"volume")+kc(br2(z.v),"venda · margem "+pc1(mgm(z.v,z.c)))+kc(br2(z.mv),"venda no mês")+kc(qt(z.e),"estoque nas lojas")+kc(qt(pr[3]),"estoque no CD")+kc(rcob(cob(z.e,z.g)),"dias de cobertura (lojas)")+"</div>";
- o+=(z.a.map(a=>"<div>"+tag(a)+' <span class="sub">'+esc(a.d)+"</span></div>").join(""));
- o+=rtab("b",["Loja","Volume","Venda","Margem","Preço médio","Cupons","Venda no mês","Estoque","Cobertura","Volume dos últimos 7 dias","Alertas"],z.ls,[x=>B.lojas[x.li].nome,x=>x.p?x.p[0]:0,x=>x.p?x.p[1]:0,x=>x.p?mgm(x.p[1],x.p[2]):-9,x=>x.p&&x.p[0]?x.p[1]/x.p[0]:0,x=>x.p?x.p[3]:0,x=>x.mes?x.mes[1]:0,x=>x.e,x=>cob(x.e,x.g)??9999,x=>x.d?x.d.reduce((a,b)=>a+b,0):0,x=>x.a.length],x=>{const p=x.p||[0,0,0,0],k=k0+"l"+x.li;
-  return '<tr style="cursor:pointer" data-abre="'+k+'"><td>'+seta(k)+"<b>"+esc(B.lojas[x.li].nome)+"</b></td><td>"+qt(p[0])+"</td><td>"+br2(p[1])+'</td><td class="'+(p[1]&&mgm(p[1],p[2])<.15?"vxr":"")+'">'+pc1(p[1]?mgm(p[1],p[2]):null)+"</td><td>"+(p[0]?br2(p[1]/p[0]):"—")+"</td><td>"+p[3]+"</td><td>"+br2(x.mes?x.mes[1]:0)+"</td><td>"+qt(x.e)+"</td><td>"+rcob(cob(x.e,x.g))+'</td><td class="sub" title="'+dd.join(" | ")+'">'+(x.d||[0,0,0,0,0,0,0]).map(qt).join(" · ")+"</td><td>"+(x.a.map(tag).join("")||"—")+"</td></tr>"+(MOP.has(k)?'<tr><td colspan="11" style="background:#fff;padding-left:22px">'+itLojaInfo(B,x.li,z.cp,k)+"</td></tr>":"")});
- return o}
+Object.assign(MORD,{lj:[1,-1],lk:[2,-1],alj:[1,-1],alk:[2,-1]});
+/* volume dos últimos 7 dias em quadradinhos: dia da semana em cima, quantidade embaixo */
+const cal7=(vals,datas)=>'<div class="cal7">'+datas.map((d,i)=>{const v=(vals||[])[i]||0;return '<span class="'+(v?"":"z")+'" title="'+vdata(d).slice(0,5)+": "+qt(v)+'"><i>'+vsem(d)+"</i><b>"+(Math.abs(v)>=100?Math.round(v):Math.round(v*10)/10).toLocaleString("pt-BR")+"</b></span>"}).join("")+"</div>";
+Object.assign(MORD,{avi:[4,-1],aai:[4,-1]});
+/* o que cada alerta quer dizer */
+const ALSIG={"📦":"o item gira na loja e não há estoque disponível","⏳":"estoque para menos de 3 dias, pelo giro","🔻":"vendido por menos que o custo","💸":"margem abaixo do mínimo","💤":"vendeu no mês, mas parou nos últimos 7 dias, mesmo com estoque"};
+const altSig=L=>L.map(a=>"<div>"+a.i+" "+esc(ALSIG[a.i]||a.t)+' <span class="sub">('+esc(a.d)+")</span></div>").join("");
+const posTop=pos=>pos&&pos<=20?'<span class="sub">'+pos+"º da loja</span>":'<span class="fora">Fora do top 20</span>'+(pos?'<div class="sub">'+pos+"º da loja</div>":'<div class="sub">sem venda no período</div>');
+/* quadro do item: só as lojas com alerta */
+function quadroAlertas(chave,linhas,gerais){
+ let o=gerais.map(a=>"<div>"+tag(a)+' <span class="sub">'+esc(a.d)+"</span></div>").join("");
+ if(!linhas.length)return o;
+ const fora=linhas.filter(x=>!x.pos||x.pos>20).length;
+ o+="<b>Lojas com alerta neste item</b> <span class='sub'>· "+(fora?'<span class="fora">'+fora+" loja(s) fora do top 20</span> — não aparecem na aba Por loja":"todas têm o item no top 20")+"</span>";
+ return o+rtab(chave,["Loja","Alerta","O que significa","Top 20 da loja","Venda no período","Estoque","Cobertura"],linhas,[x=>x.nome,x=>x.a.length,x=>x.a.length,x=>x.pos||99999,x=>x.v,x=>x.e??-1,x=>x.d??9999],x=>"<tr><td><b>"+esc(x.nome)+"</b></td><td>"+x.a.map(tag).join("")+"</td><td>"+altSig(x.a)+"</td><td>"+posTop(x.pos)+"</td><td>"+br2(x.v)+"</td><td>"+(x.e==null?"—":qt(x.e))+"</td><td>"+rcob(x.d)+"</td></tr>")}
+/* tabela das lojas com linha de total embaixo */
+const tabLojas=(chave,cols,L,fs,linha,total)=>'<div class="tbw"><table class="vt lojas">'+TH(cols,chave)+ordem(L.slice(),chave,fs).map(linha).join("")+total+"</table></div>";
+const soma20=s=>s.itens.slice(0,20).reduce((t,x)=>t+x.v,0),div=(a,b)=>b?a/b:null;
+const itAbas=(vis,texto)=>'<div class="itabs"><button type="button" data-vis="i" class="'+(vis=="i"?"on":"")+'">Por item</button><button type="button" data-vis="l" class="'+(vis=="l"?"on":"")+'">Por loja</button><span class="sub">'+texto+"</span></div>";
+/* linha que abre: já vem aberta se estava aberta antes */
+const itFilho=(k,n,conteudo)=>MOP.has(k)?'<tr class="itdet" data-de="'+k+'"><td colspan="'+n+'">'+conteudo(k)+"</td></tr>":"";
+/* abre e fecha só a linha clicada, sem redesenhar a tela inteira */
+function abreSuave(conteudo){const liga=raiz=>raiz.querySelectorAll("[data-abre]").forEach(b=>b.onclick=()=>{const k=b.dataset.abre,tr=b.tagName=="TR",ja=b.nextElementSibling;
+  if(MOP.has(k)){MOP.delete(k);if(ja&&ja.dataset.de==k)ja.remove();b.innerHTML=b.innerHTML.replace("▾ ","▸ ");return}
+  MOP.add(k);b.innerHTML=b.innerHTML.replace("▸ ","▾ ");const n=document.createElement(tr?"tr":"div");n.dataset.de=k;n.className="itdet";n.innerHTML=tr?'<td colspan="'+b.cells.length+'">'+conteudo(k)+"</td>":conteudo(k);
+  b.after(n);liga(n);mgOrdena();if(window.ajusteMarca)window.ajusteMarca()});
+ liga(document)}
+/* visão por loja: cada loja e os 20 itens de maior venda dela, com venda e estoque naquela loja */
+function itLojas(B,servem){const I=B.I,M=new Map();
+ I.l.forEach(r=>{const p=r[B.P],l=B.lojas[r[0]];if(!p||!p[1]||!servem(r[1])||(VIT.fil&&l.f!=VIT.fil)||(VIT.reg&&l.reg!=VIT.reg))return;let s=M.get(r[0]);if(!s)M.set(r[0],s={li:r[0],v:0,c:0,itens:[]});s.v+=p[1];s.c+=p[2];s.itens.push({cp:r[1],q:p[0],v:p[1],c:p[2],n:p[3],mes:r[5],d:r[6],e:r[7],g:r[8],a:itAlLoja({p:p,mes:r[5],s7:r[4],e:r[7],g:r[8]},B.P)})});
+ const L=[...M.values()];L.forEach(s=>{s.itens.sort((a,b)=>b.v-a.v);s.itens.forEach((x,i)=>x.pos=i+1)});return L}
+/* alertas do item: uma linha por loja com alerta, com a posição dele no top 20 da loja */
+function itAlertas(B,z){const I=B.I,dep=VIT.dep;
+ const posDe=(li,v)=>{if(!v)return 0;let n=1;B.tl[li].itens.forEach(([cp,w])=>{if(w>v&&(!dep||(I.p[cp]||["",""])[1]==dep))n++});return n};
+ const linhas=z.ls.map(x=>({nome:B.lojas[x.li].nome,a:(x.a||[]).filter(a=>!VIT.al||a.i==VIT.al),v:x.p?x.p[1]:0,pos:posDe(x.li,x.p?x.p[1]:0),e:x.e,d:cob(x.e,x.g)})).filter(x=>x.a.length);
+ return quadroAlertas("avi",linhas,z.a.filter(a=>a.i=="💲"||a.i=="🏭"))}
+function itTop(B,s,TL,TLu){const I=B.I;
+ const t20=soma20(s);
+ return "<b>20 itens de maior venda em "+esc(B.lojas[s.li].nome)+"</b> <span class='sub'>· somam "+br2(t20)+", "+pc1(div(t20,s.v))+" da venda da loja</span>"+rtab("lk",["Produto","Volume","Venda","Margem","Preço médio","Cupons","Venda no mês","Estoque","Cobertura","Estoque CD","Volume dos últimos 7 dias","Alertas"],s.itens.slice(0,20),[x=>(I.p[x.cp]||[""])[0],x=>x.q,x=>x.v,x=>mgm(x.v,x.c),x=>x.q?x.v/x.q:0,x=>x.n,x=>x.mes?x.mes[1]:0,x=>x.e,x=>cob(x.e,x.g)??9999,x=>(I.p[x.cp]||[0,0,0,0])[3],x=>x.d?x.d.reduce((a,b)=>a+b,0):0,x=>x.a.length],x=>{const p=I.p[x.cp]||["","",""];
+  return "<tr><td>"+x.pos+"º · "+x.cp+" <b>"+esc(p[0])+"</b></td><td>"+qt(x.q)+" "+esc(p[2])+"</td><td>"+br2(x.v)+'<div class="sub">'+pc1(div(x.v,s.v))+" da loja<br>"+pc1(div(x.v,TL))+" da rede</div></td>"+'<td class="'+(mgm(x.v,x.c)<.15?"vxr":"")+'">'+pc1(mgm(x.v,x.c))+'<div class="sub">lucro '+br2(x.v-x.c)+"<br>"+pc1(div(x.v-x.c,TLu))+" do lucro total</div></td><td>"+(x.q?br2(x.v/x.q):"—")+"</td><td>"+x.n+"</td><td>"+br2(x.mes?x.mes[1]:0)+"</td><td>"+qt(x.e)+"</td><td>"+rcob(cob(x.e,x.g))+"</td><td>"+qt(p[3]||0)+"</td><td>"+cal7(x.d,I.dias)+"</td><td>"+(x.a.map(tag).join("")||"—")+"</td></tr>"})}
 function itTela(){if(!VAR.itens)return {h:'<div class="card">Os itens do varejo ainda não chegaram. Rode a bat ATUALIZAR VAREJO DIARIO.</div>',liga:()=>{}};
  const B=itBase(),I=B.I,deps=[...new Set(Object.values(I.p).map(p=>p[1]))].sort(),regs=[...new Set(B.lojas.map(l=>l.reg))].filter(Boolean).sort();
  const bus=VIT.bus.trim().toLowerCase();let L=[...B.it.values()].filter(z=>{const p=I.p[z.cp]||["",""];return (!VIT.dep||p[1]==VIT.dep)&&(!bus||(z.cp+" "+p[0]).toLowerCase().includes(bus))});
  L.forEach(z=>z.a=itAl(z,I,B.P));const vend=L.filter(z=>z.v),T=vend.reduce((t,z)=>{t.v+=z.v;t.c+=z.c;return t},{v:0,c:0}),tem=i=>L.filter(z=>z.a.some(a=>a.i==i)).length;
  L=VIT.al?L.filter(z=>z.a.some(a=>a.i==VIT.al)):vend;
- let h='<div class="fbarra vfil"><label>Período<select id="itp">'+Object.keys(PERI).map(k=>opt(k,PERI[k][1],VIT.per)).join("")+'</select></label><label>Região<select id="itr">'+opt("","Todas",VIT.reg)+regs.map(r=>opt(r,r,VIT.reg)).join("")+'</select></label><label>Loja<select id="itl">'+opt("","Todas",VIT.fil)+B.lojas.map(l=>opt(l.f,l.nome,VIT.fil)).join("")+'</select></label><label>Departamento<select id="itd">'+opt("","Todos",VIT.dep)+deps.map(d=>opt(d,d,VIT.dep)).join("")+'</select></label><label>Alerta<select id="ita">'+opt("","Todos os itens vendidos",VIT.al)+[["📦","Sem estoque"],["⏳","Acabando"],["🔻","Abaixo do custo"],["💸","Margem abaixo de 15%"],["🏭","CD sem estoque"],["💲","Preço diferente entre lojas"],["💤","Parou de vender"]].map(x=>opt(x[0],x[0]+" "+x[1],VIT.al)).join("")+'</select></label><label>Buscar item<input id="itb" value="'+esc(VIT.bus)+'" placeholder="código ou nome, Enter"></label></div>';
+ let h='<div class="fbarra vfil"><label>Período<select id="itp">'+Object.keys(PERI).map(k=>opt(k,PERI[k][1],VIT.per)).join("")+'</select></label><label>Região<select id="itr">'+opt("","Todas",VIT.reg)+regs.map(r=>opt(r,r,VIT.reg)).join("")+'</select></label><label>Loja<select id="itl">'+opt("","Todas",VIT.fil)+B.lojas.map(l=>opt(l.f,l.nome,VIT.fil)).join("")+'</select></label><label>Departamento<select id="itd">'+opt("","Todos",VIT.dep)+deps.map(d=>opt(d,d,VIT.dep)).join("")+'</select></label>'+(VIT.vis=="l"?"":'<label>Alerta<select id="ita">'+opt("","Todos os itens vendidos",VIT.al)+[["📦","Sem estoque"],["⏳","Acabando"],["🔻","Abaixo do custo"],["💸","Margem abaixo de 15%"],["🏭","CD sem estoque"],["💲","Preço diferente entre lojas"],["💤","Parou de vender"]].map(x=>opt(x[0],x[0]+" "+x[1],VIT.al)).join("")+'</select></label>')+'<label>Buscar item<input id="itb" value="'+esc(VIT.bus)+'" placeholder="código ou nome, Enter"></label></div>';
  h+='<div class="sub" style="margin-bottom:6px">Itens do PDV, dados de '+vdata(I.gerado.slice(0,10))+" às "+I.gerado.slice(11,16)+(VIT.per=="h"?" · o dia ainda está em andamento":"")+". Estoque do momento da atualização.</div>";
  h+='<div class="kps">'+kc(vend.length.toLocaleString("pt-BR"),"itens vendidos")+kc(vrs(T.v),"venda · margem "+pc1(mgm(T.v,T.c)))+kc(tem("📦"),"itens sem estoque em alguma loja")+kc(tem("⏳"),"itens acabando")+kc(tem("🔻"),"itens abaixo do custo")+kc(tem("💸"),"itens com margem abaixo de 15%")+"</div>";
- if(!L.length)h+='<div class="empty">Nenhum item neste filtro.</div>';
+ const servem=cp=>{const p=I.p[cp]||["",""];return (!VIT.dep||p[1]==VIT.dep)&&(!bus||(cp+" "+p[0]).toLowerCase().includes(bus))};
+ const LJ=VIT.vis=="l"?itLojas(B,servem):[],TL=LJ.reduce((t,s)=>t+s.v,0),TC=LJ.reduce((t,s)=>t+s.c,0),TLu=TL-TC;
+ const conteudo=k=>{if(k.indexOf("lj")==0){const s=LJ.find(x=>"lj"+x.li==k);return s?itTop(B,s,TL,TLu):""}const z=L.find(x=>"vi"+x.cp==k);return z?itAlertas(B,z):""};
+ if(VIT.vis=="l"){h+=itAbas("l","Clique na loja para ver os 20 itens que mais vendem nela. Participação = quanto a loja representa no total.");
+  const t20=LJ.reduce((t,s)=>t+soma20(s),0),nit=new Set(LJ.flatMap(s=>s.itens.map(x=>x.cp))).size;
+  h+=LJ.length?tabLojas("lj",["Loja","Venda","Margem","Lucro","Participação na venda","Participação no lucro","Top 20 em R$","Top 20: % da loja","Itens vendidos"],LJ,[s=>B.lojas[s.li].nome,s=>s.v,s=>mgm(s.v,s.c),s=>s.v-s.c,s=>s.v,s=>s.v-s.c,soma20,s=>div(soma20(s),s.v)??0,s=>s.itens.length],s=>{const k="lj"+s.li;return '<tr style="cursor:pointer" data-abre="'+k+'"><td>'+seta(k)+"<b>"+esc(B.lojas[s.li].nome)+"</b></td><td>"+br2(s.v)+'</td><td class="'+(mgm(s.v,s.c)<.15?"vxr":"")+'">'+pc1(mgm(s.v,s.c))+"</td><td>"+br2(s.v-s.c)+"</td><td>"+partR(s.v,TL)+"</td><td>"+partR(s.v-s.c,TLu)+"</td><td>"+br2(soma20(s))+"</td><td>"+pc1(div(soma20(s),s.v))+"</td><td>"+s.itens.length.toLocaleString("pt-BR")+"</td></tr>"+itFilho(k,9,conteudo)},'<tr class="total"><td><b>'+(VIT.fil||VIT.reg||VIT.dep||VIT.bus?"Total do filtro":"Total das lojas")+' (todos os itens)</b></td><td>'+br2(TL)+"</td><td>"+pc1(mgm(TL,TC))+"</td><td>"+br2(TLu)+"</td><td>"+partR(TL,TL)+"</td><td>"+partR(TLu,TLu)+"</td><td>"+br2(t20)+"</td><td>"+pc1(div(t20,TL))+"</td><td>"+nit.toLocaleString("pt-BR")+"</td></tr>"):'<div class="empty">Nenhuma venda neste filtro.</div>';if(LJ.length)h+='<div class="sub" style="margin-top:6px">O total soma <b>todos os itens vendidos</b>, não só os 20 de cada loja: os top 20 somam <b>'+br2(t20)+"</b> ("+pc1(div(t20,TL))+") e os demais itens, <b>"+br2(TL-t20)+"</b> ("+pc1(div(TL-t20,TL))+").</div>"}
+ else if(!L.length)h+=itAbas("i","")+'<div class="empty">Nenhum item neste filtro.</div>';
  else{const fs=[z=>(I.p[z.cp]||[""])[0],z=>z.q,z=>z.v,z=>z.v,z=>mgm(z.v,z.c)??-9,z=>z.q?z.v/z.q:0,z=>z.n,z=>z.ls.filter(x=>x.p).length,z=>z.e,z=>(I.p[z.cp]||[0,0,0,0])[3],z=>cob(z.e,z.g)??9999,z=>{const n=conta(z.a);return n[0]*100+n[1]*10+n[2]}];
-  const S=ordem(L.slice(),"a",fs);h+='<div class="sub">Mostrando '+Math.min(VIT.n,S.length)+" de "+S.length.toLocaleString("pt-BR")+" itens. Clique no item para abrir as lojas e na loja para ver as informações dela.</div><div class='tbw'><table class='vt'>"+TH(["Produto","Volume","Venda","% da venda","Margem","Preço médio","Cupons","Lojas","Estoque lojas","Estoque CD","Cobertura","Alertas"],"a")
-   +S.slice(0,VIT.n).map(z=>{const p=I.p[z.cp]||["","","",0],k="vi"+z.cp;return '<tr style="cursor:pointer" data-abre="'+k+'"><td>'+seta(k)+z.cp+" <b>"+esc(p[0])+'</b><div class="sub">'+esc(p[1])+"</div></td><td>"+qt(z.q)+" "+esc(p[2])+"</td><td>"+br2(z.v)+"</td><td>"+pc1(T.v?z.v/T.v:null)+'</td><td class="'+(z.v&&mgm(z.v,z.c)<.15?"vxr":"")+'">'+pc1(z.v?mgm(z.v,z.c):null)+"</td><td>"+(z.q?br2(z.v/z.q):"—")+"</td><td>"+z.n+"</td><td>"+z.ls.filter(x=>x.p).length+"</td><td>"+qt(z.e)+"</td><td>"+qt(p[3])+"</td><td>"+rcob(cob(z.e,z.g))+"</td><td>"+(z.a.map(tag).join("")||'<span class="sub">—</span>')+"</td></tr>"+(MOP.has(k)?'<tr><td colspan="12" style="background:#f8fafc;padding-left:18px">'+itAberto(B,z,k)+"</td></tr>":"")}).join("")+"</table></div>";
+  const S=ordem(L.slice(),"a",fs);h+=itAbas("i","Mostrando "+Math.min(VIT.n,S.length)+" de "+S.length.toLocaleString("pt-BR")+" itens. Clique no item com alerta para ver em quais lojas.")+"<div class='tbw'><table class='vt'>"+TH(["Produto","Volume","Venda","Participação na venda","Margem","Preço médio","Cupons","Lojas","Estoque lojas","Estoque CD","Cobertura","Alertas"],"a")
+   +S.slice(0,VIT.n).map(z=>{const p=I.p[z.cp]||["","","",0];const alt=z.ls.some(x=>(x.a||[]).some(a=>!VIT.al||a.i==VIT.al)),k="vi"+z.cp;return (alt?'<tr style="cursor:pointer" data-abre="'+k+'"><td>'+seta(k):"<tr><td>")+z.cp+" <b>"+esc(p[0])+'</b><div class="sub">'+esc(p[1])+"</div></td><td>"+qt(z.q)+" "+esc(p[2])+"</td><td>"+br2(z.v)+"</td><td>"+partR(z.v,T.v)+'</td><td class="'+(z.v&&mgm(z.v,z.c)<.15?"vxr":"")+'">'+pc1(z.v?mgm(z.v,z.c):null)+"</td><td>"+(z.q?br2(z.v/z.q):"—")+"</td><td>"+z.n+"</td><td>"+z.ls.filter(x=>x.p).length+"</td><td>"+qt(z.e)+"</td><td>"+qt(p[3])+"</td><td>"+rcob(cob(z.e,z.g))+"</td><td>"+(z.a.map(tag).join("")||'<span class="sub">—</span>')+"</td></tr>"+(alt?itFilho(k,12,conteudo):"")}).join("")+"</table></div>";
   if(S.length>VIT.n)h+='<div style="margin-top:8px"><button class="bt" id="itm">Mostrar mais 30</button></div>'}
- return {h,liga:()=>{const m=(id,k)=>{q(id).onchange=e=>{VIT[k]=e.target.value;VIT.n=30;render()}};m("#itp","per");m("#itr","reg");m("#itl","fil");m("#itd","dep");m("#ita","al");m("#itb","bus");if(q("#itm"))q("#itm").onclick=()=>{VIT.n+=30;render()};regLiga(()=>null);mgOrdena()}}}
-/* ---------- atacado diário: aba Itens (item > lojas > vendedores e pedidos) ---------- */
-let ATI={per:"h",ges:"",fil:"",rca:"",dep:"",al:"",bus:"",n:30};
-Object.assign(MORD,{ax:[2,-1],ay:[2,-1],az:[2,-1]});
+ return {h,liga:()=>{const m=(id,k)=>{const el=q(id);if(el)el.onchange=e=>{VIT[k]=e.target.value;VIT.n=30;render()}};m("#itp","per");m("#itr","reg");m("#itl","fil");m("#itd","dep");m("#ita","al");m("#itb","bus");if(q("#itm"))q("#itm").onclick=()=>{VIT.n+=30;render()};regLiga(()=>null);abreSuave(conteudo);mgOrdena();qa(".itabs [data-vis]").forEach(b=>b.onclick=()=>{VIT.vis=b.dataset.vis;render()})}}}
+/* ---------- atacado diário: aba Itens (por item: vendedores e pedidos · por loja: 20 itens com venda e estoque) ---------- */
+let ATI={per:"h",ges:"",fil:"",rca:"",dep:"",al:"",bus:"",n:30,vis:"i"};
+Object.assign(MORD,{ax:[2,-1],ay:[2,-1],az:[2,-1],aq:[5,-1]});
 /* departamento e estoque do CD vêm do cadastro do item no varejo */
 const atiCad=cp=>(VAR.itens&&VAR.itens.p[cp])||null;
 function atiBase(){const A=VAR.atacado,hoje=A.hoje,dm=[...new Set(A.ped.map(p=>p[1]))].filter(d=>d.slice(0,7)==A.mes&&d<=hoje).sort(),ontem=dm.filter(d=>d<hoje).pop()||hoje;
@@ -1590,26 +1728,28 @@ function atiAl(B,z){const n={},ls=Object.values(z.lj);let e=0,g=0,tem=false;
  return out}
 const atiNome=(B,cp)=>B.A.prods[cp]||String(cp),atiPm=z=>z.q?z.v/z.q:0,atiMg=z=>z.v?mgm(z.v,z.c):null;
 const atiCel=z=>'<td class="'+(z.v&&mgm(z.v,z.c)<.1?"vxr":"")+'">'+pc1(atiMg(z))+"</td>";
-/* loja aberta: vendedores, pedidos e os itens que mais vendem nela */
-function atiLoja(B,z,l,k){const A=B.A,t=B.tl[l.f]||{v:0,c:0,cli:new Set(),itens:{}},top=Object.entries(t.itens).sort((a,b)=>b[1]-a[1]),pos=top.findIndex(x=>x[0]==z.cp);
- let o='<div class="kps">'+kc(vrs(t.v),"venda da loja no período")+kc(pc1(atiMg(t)),"margem da loja")+kc(t.cli.size,"clientes atendidos na loja")+kc(t.cli.size?pc1(l.cli.size/t.cli.size):"—","dos clientes da loja levaram este item")+kc(pos<0?"—":"#"+(pos+1),"posição do item na loja · "+pc1(t.v?l.v/t.v:null)+" da venda")+"</div>";
- const us=Object.entries(l.u).map(([u,x])=>Object.assign(x,{uc:u,nome:vn(A.rcas[u].nome)}));
- if(us.length)o+="<b>Vendedores que venderam</b>"+rtab("az",["Vendedor","Volume","Venda","Margem","Preço médio","Clientes","Pedidos"],us,[x=>x.nome,x=>x.q,x=>x.v,x=>atiMg(x)??-9,atiPm,x=>x.cli.size,x=>x.ped.size],x=>"<tr><td>"+esc(x.uc+" "+x.nome)+"</td><td>"+qt(x.q)+"</td><td>"+br2(x.v)+"</td>"+atiCel(x)+"<td>"+br2(atiPm(x))+"</td><td>"+x.cli.size+"</td><td>"+x.ped.size+"</td></tr>");
- const sem=B.cods.filter(u=>A.rcas[u].filial==l.f&&!l.u[u]).map(u=>vn(A.rcas[u].nome));
- if(sem.length)o+='<div class="sub" style="margin:6px 0"><b>Não venderam este item no período:</b> '+esc(sem.join("; "))+"</div>";
- const P=z.linhas.filter(x=>x.f==l.f).sort((a,b)=>b.v-a.v);
- if(P.length){const kp=k+"p",ab=MOP.has(kp);o+='<div style="margin:8px 0 4px;cursor:pointer;font-weight:600" data-abre="'+kp+'">'+seta(kp)+"Pedidos com este item ("+P.length+")</div>";
-  if(ab)o+='<table class="vt"><tr><th>Dia</th><th>Pedido</th><th>Cliente</th><th>Vendedor</th><th>Volume</th><th>Preço</th><th>Venda</th><th>Margem</th></tr>'+P.map(x=>"<tr><td>"+vdata(x.d).slice(0,5)+"</td><td>"+esc(x.p)+"</td><td>"+esc(x.cli)+"</td><td>"+esc(vn(A.rcas[x.u].nome))+"</td><td>"+qt(x.q)+"</td><td>"+br2(x.q?x.v/x.q:0)+"</td><td>"+br2(x.v)+"</td>"+atiCel(x)+"</tr>").join("")+"</table>"}
- const kt=k+"t",abt=MOP.has(kt);o+='<div style="margin:8px 0 4px;cursor:pointer;font-weight:600" data-abre="'+kt+'">'+seta(kt)+"15 itens de maior venda em "+esc(B.nomeL[l.f])+"</div>";
- if(abt)o+='<table class="vt"><tr><th>#</th><th>Produto</th><th>Venda</th><th>% da loja</th></tr>'+top.slice(0,15).map((x,i)=>"<tr"+(x[0]==z.cp?' style="background:#fef3c7"':"")+"><td>"+(i+1)+"</td><td>"+x[0]+" "+esc(atiNome(B,x[0]))+"</td><td>"+br2(x[1])+"</td><td>"+pc1(t.v?x[1]/t.v:null)+"</td></tr>").join("")+"</table>";
+/* item aberto: vendedores (venda e faturado); no vendedor, os pedidos dele */
+const atiFat=(A,linhas)=>A.fat?linhas.reduce((t,x)=>t+(A.fat[x.p]?x.v:0),0):null,atiBr=v=>v==null?"—":br2(v);
+const atiPedidos=(B,P)=>{const A=B.A;return rtab("aq",["Dia","Pedido","Cliente","Volume","Preço","Venda","Faturado","Margem"],P,[x=>x.d,x=>+x.p,x=>x.cli,x=>x.q,x=>x.q?x.v/x.q:0,x=>x.v,x=>A.fat&&A.fat[x.p]?1:0,x=>atiMg(x)??-9],x=>"<tr><td>"+vdata(x.d).slice(0,5)+"</td><td>"+esc(x.p)+"</td><td>"+esc(x.cli)+"</td><td>"+qt(x.q)+"</td><td>"+br2(x.q?x.v/x.q:0)+"</td><td>"+br2(x.v)+"</td><td>"+(A.fat?(A.fat[x.p]?"Sim":"Ainda não"):"—")+"</td>"+atiCel(x)+"</tr>")};
+const atiDe=(B,u)=>' <span class="sub">— '+esc(B.nomeL[B.A.rcas[u].filial])+"</span>";
+/* alertas do item: uma linha por loja com alerta, com a posição dele no top 20 da loja */
+function atiAlertas(B,z){const dep=ATI.dep,depDe=cp=>(atiCad(cp)||[])[1]||"Sem departamento";
+ const posDe=(f,v)=>{if(!v)return 0;let n=1;B.it.forEach(y=>{const l=y.lj[f];if(l&&l.q&&l.v>v&&(!dep||depDe(y.cp)==dep))n++});return n};
+ const linhas=Object.values(z.lj).map(l=>({nome:B.nomeL[l.f],a:(l.a||[]).filter(a=>!ATI.al||a.i==ATI.al),v:l.v,pos:l.q?posDe(l.f,l.v):0,e:l.est?l.est.e:null,d:l.est?l.est.d:null})).filter(x=>x.a.length);
+ return quadroAlertas("aai",linhas,(z.a||[]).filter(a=>["💲","🏭","📈","👤"].includes(a.i)))}
+function atiItem(B,z,k0){const A=B.A;
+ const us=Object.values(z.lj).flatMap(l=>Object.entries(l.u).map(([u,x])=>Object.assign(x,{uc:u,nome:vn(A.rcas[u].nome),fat:atiFat(A,z.linhas.filter(y=>y.u==u))})));
+ let o=atiAlertas(B,z)+(us.length?"<div style='margin-top:10px'></div><b>Vendedores que venderam</b> <span class='sub'>· clique no vendedor para ver os pedidos</span>"+rtab("az",["Vendedor","Volume","Venda","Faturado","Margem","Preço médio","Clientes","Pedidos"],us,[x=>x.nome,x=>x.q,x=>x.v,x=>x.fat??-1,x=>atiMg(x)??-9,atiPm,x=>x.cli.size,x=>x.ped.size],x=>{const k=k0+"u"+x.uc;return '<tr style="cursor:pointer" data-abre="'+k+'"><td>'+seta(k)+esc(x.uc+" "+x.nome)+atiDe(B,x.uc)+"</td><td>"+qt(x.q)+"</td><td>"+br2(x.v)+"</td><td>"+atiBr(x.fat)+"</td>"+atiCel(x)+"<td>"+br2(atiPm(x))+"</td><td>"+x.cli.size+"</td><td>"+x.ped.size+"</td></tr>"+itFilho(k,8,()=>atiPedidos(B,z.linhas.filter(y=>y.u==x.uc)))}):'<div class="sub">Sem venda deste item no período.</div>');
+ const vendeu=new Set(us.map(x=>x.uc)),sem=B.cods.filter(u=>z.lj[A.rcas[u].filial]&&!vendeu.has(u));
+ if(sem.length)o+='<details class="sub" style="margin:6px 0"><summary style="cursor:pointer;font-weight:600">Não venderam este item no período ('+sem.length+")</summary>"+sem.map(u=>esc(vn(A.rcas[u].nome)+" — "+B.nomeL[A.rcas[u].filial])).join("; ")+"</details>";
  return o}
-/* item aberto: resumo e uma linha por loja */
-function atiItem(B,z,k0){const cad=atiCad(z.cp),dd=B.d7.map(d=>vsem(d)+" "+vdata(d).slice(0,5)),e=z.est;
- let o='<div class="kps">'+kc(qt(z.q),"volume")+kc(br2(z.v),"venda · margem "+pc1(atiMg(z)))+kc(br2(z.mv),"venda no mês")+kc(z.mcli.size,"clientes no mês")+kc(e?qt(e.e):"—","estoque nas lojas")+kc(cad?qt(cad[3]):"—","estoque no CD")+kc(e?rcob(e.d):"—","dias de cobertura (lojas)")+"</div>";
- o+=z.a.map(a=>"<div>"+tag(a)+' <span class="sub">'+esc(a.d)+"</span></div>").join("");
- o+=rtab("ay",["Loja","Volume","Venda","Margem","Preço médio","Clientes","Pedidos","Venda no mês","Estoque","Cobertura","Volume dos últimos 7 dias","Alertas"],Object.values(z.lj),[l=>B.nomeL[l.f],l=>l.q,l=>l.v,l=>atiMg(l)??-9,atiPm,l=>l.cli.size,l=>l.ped.size,l=>l.mv,l=>l.est?l.est.e:-1,l=>l.est?l.est.d??9999:9999,l=>l.s7,l=>l.a.length],l=>{const k=k0+"l"+l.f;
-  return '<tr style="cursor:pointer" data-abre="'+k+'"><td>'+seta(k)+"<b>"+esc(B.nomeL[l.f])+"</b></td><td>"+qt(l.q)+"</td><td>"+br2(l.v)+"</td>"+atiCel(l)+"<td>"+(l.q?br2(atiPm(l)):"—")+"</td><td>"+l.cli.size+"</td><td>"+l.ped.size+"</td><td>"+br2(l.mv)+"</td><td>"+(l.est?qt(l.est.e):"—")+"</td><td>"+(l.est?rcob(l.est.d):"—")+'</td><td class="sub" title="'+dd.join(" | ")+'">'+l.d.map(qt).join(" · ")+"</td><td>"+(l.a.map(tag).join("")||"—")+"</td></tr>"+(MOP.has(k)?'<tr><td colspan="12" style="background:#fff;padding-left:22px">'+atiLoja(B,z,l,k)+"</td></tr>":"")});
- return o}
+/* visão por loja: cada loja e os 20 itens de maior venda dela */
+function atiLojas(B,Z){const M=new Map();
+ Z.forEach(z=>Object.values(z.lj).forEach(l=>{if(!l.q)return;let s=M.get(l.f);if(!s)M.set(l.f,s={f:l.f,v:0,c:0,fat:B.A.fat?0:null,itens:[]});const lf=z.linhas.filter(x=>x.f==l.f),ft=atiFat(B.A,lf);if(!s.peds){s.peds=new Set();s.clis=new Set()}lf.forEach(x=>{s.peds.add(x.p);s.clis.add(x.cli)});s.v+=l.v;s.c+=l.c;if(ft!=null)s.fat+=ft;s.itens.push({cp:z.cp,q:l.q,v:l.v,c:l.c,fat:ft,est:l.est,a:l.a||[],d:l.d,s7:l.s7,mv:l.mv,ped:l.ped.size})}));
+ const L=[...M.values()];L.forEach(s=>{s.itens.sort((a,b)=>b.v-a.v);s.itens.forEach((x,i)=>x.pos=i+1)});return L}
+function atiTop(B,s,TL,TLu){
+ const t20=soma20(s);
+ return "<b>20 itens de maior venda em "+esc(B.nomeL[s.f])+"</b> <span class='sub'>· somam "+br2(t20)+", "+pc1(div(t20,s.v))+" da venda da loja</span>"+rtab("alk",["Produto","Volume","Venda","Faturado","Margem","Preço médio","Pedidos","Venda no mês","Estoque","Cobertura","Estoque CD","Volume dos últimos 7 dias","Alertas"],s.itens.slice(0,20),[x=>atiNome(B,x.cp),x=>x.q,x=>x.v,x=>x.fat??-1,x=>atiMg(x)??-9,atiPm,x=>x.ped,x=>x.mv,x=>x.est?x.est.e:-1,x=>x.est?x.est.d??9999:9999,x=>(atiCad(x.cp)||[0,0,0,-1])[3],x=>x.s7,x=>x.a.length],x=>"<tr><td>"+x.pos+"º · "+x.cp+" <b>"+esc(atiNome(B,x.cp))+"</b></td><td>"+qt(x.q)+"</td><td>"+br2(x.v)+'<div class="sub">'+pc1(div(x.v,s.v))+" da loja<br>"+pc1(div(x.v,TL))+" do atacado</div></td><td>"+atiBr(x.fat)+'</td><td class="'+(x.v&&mgm(x.v,x.c)<.1?"vxr":"")+'">'+pc1(atiMg(x))+'<div class="sub">lucro '+br2(x.v-x.c)+"<br>"+pc1(div(x.v-x.c,TLu))+" do lucro total</div></td><td>"+br2(atiPm(x))+"</td><td>"+x.ped+"</td><td>"+br2(x.mv)+"</td><td>"+(x.est?qt(x.est.e):"—")+"</td><td>"+(x.est?rcob(x.est.d):"—")+"</td><td>"+(atiCad(x.cp)?qt(atiCad(x.cp)[3]):"—")+"</td><td>"+cal7(x.d,B.d7)+"</td><td>"+(x.a.map(tag).join("")||"—")+"</td></tr>")}
 function atiTela(){const A=VAR.atacado;if(!A)return {h:'<div class="card">Os dados do atacado ainda não chegaram. Rode a bat ATUALIZAR VAREJO DIARIO.</div>',liga:()=>{}};
  const B=atiBase(),todos=Object.values(A.rcas),gl=[...new Set(todos.map(r=>r.gestor))].filter(Boolean).sort(),ll=grupo(todos,r=>r.filial).map(([f,x])=>[f,x[0].loja]).sort((a,b)=>a[1].localeCompare(b[1]));
  const rl=Object.keys(A.rcas).filter(u=>(!ATI.ges||A.rcas[u].gestor==ATI.ges)&&(!ATI.fil||A.rcas[u].filial==ATI.fil)).map(u=>[u,vn(A.rcas[u].nome)]).sort((a,b)=>a[1].localeCompare(b[1]));
@@ -1621,18 +1761,23 @@ function atiTela(){const A=VAR.atacado;if(!A)return {h:'<div class="card">Os dad
  let h='<div class="fbarra vfil">'+sel("aip","Período",[["h","Hoje"],["o","Ontem ("+vdata(B.ontem).slice(0,5)+")"],["s","Últimos 7 dias"],["m","Mês"]].map(x=>opt(x[0],x[1],ATI.per)).join(""))
   +sel("aig","Supervisor",opt("","Todos",ATI.ges)+gl.map(g=>opt(g,g,ATI.ges)).join(""))+sel("ail","Loja",opt("","Todas",ATI.fil)+ll.map(x=>opt(x[0],x[1],ATI.fil)).join(""))
   +sel("air","Vendedor",opt("","Todos",ATI.rca)+rl.map(x=>opt(x[0],x[1],ATI.rca)).join(""))+sel("aid","Departamento",opt("","Todos",ATI.dep)+deps.map(d=>opt(d,d,ATI.dep)).join(""))
-  +sel("aia","Alerta",opt("","Todos os itens vendidos",ATI.al)+[["📦","Sem estoque"],["⏳","Acabando"],["🔻","Abaixo do custo"],["💸","Margem abaixo de 10%"],["🏭","CD sem estoque"],["📈","Saída fora do normal"],["👤","1 cliente levou a maior parte"],["💲","Preços diferentes"],["💤","Parou de vender"]].map(x=>opt(x[0],x[0]+" "+x[1],ATI.al)).join(""))
+  +(ATI.vis=="l"?"":sel("aia","Alerta",opt("","Todos os itens vendidos",ATI.al)+[["📦","Sem estoque"],["⏳","Acabando"],["🔻","Abaixo do custo"],["💸","Margem abaixo de 10%"],["🏭","CD sem estoque"],["📈","Saída fora do normal"],["👤","1 cliente levou a maior parte"],["💲","Preços diferentes"],["💤","Parou de vender"]].map(x=>opt(x[0],x[0]+" "+x[1],ATI.al)).join("")))
   +'<label>Buscar item<input id="aib" value="'+esc(ATI.bus)+'" placeholder="código ou nome, Enter"></label></div>';
  h+='<div class="sub" style="margin-bottom:6px">Pedidos do atacado, dados de '+vdata(A.gerado.slice(0,10))+" às "+A.gerado.slice(11,16)+(ATI.per=="h"?" · o dia ainda está em andamento":"")+". Estoque do momento da atualização.</div>";
  h+='<div class="kps">'+kc(vend.length.toLocaleString("pt-BR"),"itens vendidos")+kc(vrs(T.v),"venda · margem "+pc1(mgm(T.v,T.c)))+kc(B.cli.size.toLocaleString("pt-BR"),"clientes atendidos")+kc(tem("📦"),"itens sem estoque em alguma loja")+kc(tem("⏳"),"itens acabando")+kc(tem("🔻"),"itens abaixo do custo")+kc(tem("💸"),"itens com margem abaixo de 10%")+"</div>";
- if(!L.length)h+='<div class="empty">Nenhum item neste filtro.</div>';
+ const LJ=ATI.vis=="l"?atiLojas(B,[...B.it.values()].filter(z=>(!ATI.dep||depDe(z.cp)==ATI.dep)&&(!bus||(z.cp+" "+atiNome(B,z.cp)).toLowerCase().includes(bus)))):[],TL=LJ.reduce((t,s)=>t+s.v,0),TC=LJ.reduce((t,s)=>t+s.c,0),TLu=TL-TC;
+ const conteudo=k=>{if(k.indexOf("aj")==0){const s=LJ.find(x=>"aj"+x.f==k);return s?atiTop(B,s,TL,TLu):""}const m=k.match(/^ai(\d+)(?:u(\d+))?$/),z=m&&L.find(x=>String(x.cp)==m[1]);if(!z)return"";return m[2]?atiPedidos(B,z.linhas.filter(x=>String(x.u)==m[2])):atiItem(B,z,k)};
+ if(ATI.vis=="l"){h+=itAbas("l","Clique na loja para ver os 20 itens que mais vendem nela. Participação = quanto a loja representa no total do atacado.");
+  const t20=LJ.reduce((t,s)=>t+soma20(s),0),TF=B.A.fat?LJ.reduce((t,s)=>t+s.fat,0):null,uni=k=>new Set(LJ.flatMap(s=>[...s[k]])).size,nit=new Set(LJ.flatMap(s=>s.itens.map(x=>x.cp))).size;
+  h+=LJ.length?tabLojas("alj",["Loja","Venda","Faturado","Margem","Lucro","Participação na venda","Participação no lucro","Top 20 em R$","Top 20: % da loja","Itens vendidos","Pedidos","Clientes"],LJ,[s=>B.nomeL[s.f],s=>s.v,s=>s.fat??-1,s=>mgm(s.v,s.c),s=>s.v-s.c,s=>s.v,s=>s.v-s.c,soma20,s=>div(soma20(s),s.v)??0,s=>s.itens.length,s=>s.peds.size,s=>s.clis.size],s=>{const k="aj"+s.f;return '<tr style="cursor:pointer" data-abre="'+k+'"><td>'+seta(k)+"<b>"+esc(B.nomeL[s.f])+"</b></td><td>"+br2(s.v)+"</td><td>"+atiBr(s.fat)+"</td>"+atiCel(s)+"<td>"+br2(s.v-s.c)+"</td><td>"+partR(s.v,TL)+"</td><td>"+partR(s.v-s.c,TLu)+"</td><td>"+br2(soma20(s))+"</td><td>"+pc1(div(soma20(s),s.v))+"</td><td>"+s.itens.length.toLocaleString("pt-BR")+"</td><td>"+s.peds.size+"</td><td>"+s.clis.size+"</td></tr>"+itFilho(k,12,conteudo)},'<tr class="total"><td><b>'+(ATI.fil||ATI.ges||ATI.rca||ATI.dep||ATI.bus?"Total do filtro":"Total do atacado")+' (todos os itens)</b></td><td>'+br2(TL)+"</td><td>"+atiBr(TF)+"</td><td>"+pc1(mgm(TL,TC))+"</td><td>"+br2(TLu)+"</td><td>"+partR(TL,TL)+"</td><td>"+partR(TLu,TLu)+"</td><td>"+br2(t20)+"</td><td>"+pc1(div(t20,TL))+"</td><td>"+nit.toLocaleString("pt-BR")+"</td><td>"+uni("peds")+"</td><td>"+uni("clis")+"</td></tr>"):'<div class="empty">Nenhuma venda neste filtro.</div>';if(LJ.length)h+='<div class="sub" style="margin-top:6px">O total soma <b>todos os itens vendidos</b>, não só os 20 de cada loja: os top 20 somam <b>'+br2(t20)+"</b> ("+pc1(div(t20,TL))+") e os demais itens, <b>"+br2(TL-t20)+"</b> ("+pc1(div(TL-t20,TL))+").</div>"}
+ else if(!L.length)h+=itAbas("i","")+'<div class="empty">Nenhum item neste filtro.</div>';
  else{const peso=z=>{const n=conta(z.a);return n[0]*100+n[1]*10+n[2]},vs=z=>Object.values(z.lj),nv=z=>vs(z).reduce((t,l)=>t+Object.keys(l.u).length,0),nl=z=>vs(z).filter(l=>l.q).length;
   const S=ordem(L.slice(),"ax",[z=>atiNome(B,z.cp),z=>z.q,z=>z.v,z=>z.v,z=>atiMg(z)??-9,atiPm,z=>z.cli.size,z=>z.ped.size,nv,nl,z=>z.est?z.est.e:-1,z=>(atiCad(z.cp)||[0,0,0,-1])[3],z=>z.est?z.est.d??9999:9999,peso]);
-  h+='<div class="sub">Mostrando '+Math.min(ATI.n,S.length)+" de "+S.length.toLocaleString("pt-BR")+" itens. Clique no item para abrir as lojas e na loja para ver vendedores e pedidos.</div><div class='tbw'><table class='vt'>"+TH(["Produto","Volume","Venda","% da venda","Margem","Preço médio","Clientes","Pedidos","Vendedores","Lojas","Estoque lojas","Estoque CD","Cobertura","Alertas"],"ax")
-   +S.slice(0,ATI.n).map(z=>{const cad=atiCad(z.cp),k="ai"+z.cp;return '<tr style="cursor:pointer" data-abre="'+k+'"><td>'+seta(k)+z.cp+" <b>"+esc(atiNome(B,z.cp))+'</b><div class="sub">'+esc(depDe(z.cp))+"</div></td><td>"+qt(z.q)+"</td><td>"+br2(z.v)+"</td><td>"+pc1(T.v?z.v/T.v:null)+"</td>"+atiCel(z)+"<td>"+(z.q?br2(atiPm(z)):"—")+"</td><td>"+z.cli.size+"</td><td>"+z.ped.size+"</td><td>"+nv(z)+"</td><td>"+nl(z)+"</td><td>"+(z.est?qt(z.est.e):"—")+"</td><td>"+(cad?qt(cad[3]):"—")+"</td><td>"+(z.est?rcob(z.est.d):"—")+"</td><td>"+(z.a.map(tag).join("")||'<span class="sub">—</span>')+"</td></tr>"+(MOP.has(k)?'<tr><td colspan="14" style="background:#f8fafc;padding-left:18px">'+atiItem(B,z,k)+"</td></tr>":"")}).join("")+"</table></div>";
+  h+=itAbas("i","Mostrando "+Math.min(ATI.n,S.length)+" de "+S.length.toLocaleString("pt-BR")+" itens. Clique no item para ver os vendedores e no vendedor para ver os pedidos.")+"<div class='tbw'><table class='vt'>"+TH(["Produto","Volume","Venda","Participação na venda","Margem","Preço médio","Clientes","Pedidos","Vendedores","Lojas","Estoque lojas","Estoque CD","Cobertura","Alertas"],"ax")
+   +S.slice(0,ATI.n).map(z=>{const cad=atiCad(z.cp),k="ai"+z.cp;return '<tr style="cursor:pointer" data-abre="'+k+'"><td>'+seta(k)+z.cp+" <b>"+esc(atiNome(B,z.cp))+'</b><div class="sub">'+esc(depDe(z.cp))+"</div></td><td>"+qt(z.q)+"</td><td>"+br2(z.v)+"</td><td>"+partR(z.v,T.v)+"</td>"+atiCel(z)+"<td>"+(z.q?br2(atiPm(z)):"—")+"</td><td>"+z.cli.size+"</td><td>"+z.ped.size+"</td><td>"+nv(z)+"</td><td>"+nl(z)+"</td><td>"+(z.est?qt(z.est.e):"—")+"</td><td>"+(cad?qt(cad[3]):"—")+"</td><td>"+(z.est?rcob(z.est.d):"—")+"</td><td>"+(z.a.map(tag).join("")||'<span class="sub">—</span>')+"</td></tr>"+itFilho(k,14,conteudo)}).join("")+"</table></div>";
   if(S.length>ATI.n)h+='<div style="margin-top:8px"><button class="bt" id="aim">Mostrar mais 30</button></div>'}
- return {h,liga:()=>{const m=(id,k)=>{q(id).onchange=e=>{ATI[k]=e.target.value;if(k=="ges"){ATI.fil="";ATI.rca=""}if(k=="fil")ATI.rca="";ATI.n=30;render()}};
-  m("#aip","per");m("#aig","ges");m("#ail","fil");m("#air","rca");m("#aid","dep");m("#aia","al");m("#aib","bus");if(q("#aim"))q("#aim").onclick=()=>{ATI.n+=30;render()};regLiga(()=>null);mgOrdena()}}}
+ return {h,liga:()=>{const m=(id,k)=>{const el=q(id);if(el)el.onchange=e=>{ATI[k]=e.target.value;if(k=="ges"){ATI.fil="";ATI.rca=""}if(k=="fil")ATI.rca="";ATI.n=30;render()}};
+  m("#aip","per");m("#aig","ges");m("#ail","fil");m("#air","rca");m("#aid","dep");m("#aia","al");m("#aib","bus");if(q("#aim"))q("#aim").onclick=()=>{ATI.n+=30;render()};regLiga(()=>null);abreSuave(conteudo);mgOrdena();qa(".itabs [data-vis]").forEach(b=>b.onclick=()=>{ATI.vis=b.dataset.vis;render()})}}}
 function renderAtk(cab){let h=cab+'<div class="t1" id="atabs"><button data-at="a" class="'+(AT=="a"?"on":"")+'">Análise do dia</button><button data-at="r" class="'+(AT=="r"?"on":"")+'">RCAs</button><button data-at="m" class="'+(AT=="m"?"on":"")+'">Margem abaixo de 10%</button><button data-at="i" class="'+(AT=="i"?"on":"")+'">Itens</button><button data-at="h" class="'+(AT=="h"?"on":"")+'">Histórico de resoluções ('+atRegs().length+')</button></div>';
  const t=AT=="i"?atiTela():AT=="r"?rcaTela():AT=="h"?atHist():AT=="m"?mgTela("a"):atTela();C.innerHTML=h+t.h;qa("#atabs button").forEach(b=>b.onclick=()=>{AT=b.dataset.at;MGF={dia:"",fil:"",ges:""};render()});t.liga()}
 /* ===== Acessos: a Edlin cria usuário, troca senha provisória e libera ou tira Carrinho, Varejo e Atacado ===== */
@@ -1709,7 +1854,10 @@ document.querySelectorAll("#side button").forEach(b=>b.onclick=()=>menu(b.datase
 try{localStorage.removeItem("tema")}catch(e){}document.documentElement.classList.remove("escuro");
 document.getElementById("cfg").onclick=()=>menu("x");document.getElementById("at").onclick=()=>location.reload();document.getElementById("sa").onclick=()=>{const s=document.getElementById("sair");if(s)s.click()};
 let antes=null,ACS=null,acDe="";const aplicaAc=()=>{const b=document.body.classList,a=ACS||{};b.toggle("tc",!!a.c);b.toggle("tv",!!a.v);b.toggle("ta",!!a.a);b.toggle("tg",!!a.g);b.toggle("tx",!!a.dono);const ok=!!(a.c||a.v||a.a||a.g);if(ok===antes)return;antes=ok;b.toggle("comside",ok);if(!ok){W=[];CARREGOU=false;VAR=null;VM=null;VGD=null;VGbox.innerHTML=""}menu("r")};const porta=()=>{if(S.user)document.getElementById("sun").textContent=String(S.user.nome||"").toUpperCase();const on=!!document.querySelector("#app #nav")&&!!S.user;if(!on){acDe="";ACS=null;aplicaAc();return}const u=String(S.user.usuario||"").toLowerCase();if(acDe===u)return;acDe=u;const n=S.user.nome||"",pleno=/^(edlin|thalita|salan)\b/i.test(n),ed=/^edlin\b/i.test(n);ACS={c:pleno,v:ed,a:ed,g:ed,dono:false};aplicaAc();fc("acMeus").then(j=>{if(acDe===u&&j.acesso){ACS=j.acesso;aplicaAc()}}).catch(()=>{})};
-new MutationObserver(porta).observe(app,{childList:true,subtree:true});porta()})();</script>
+new MutationObserver(porta).observe(app,{childList:true,subtree:true});porta()/* desenha e ajusta de uma vez só, para o clique não engasgar */
+render=(f=>function(){const r=f.apply(this,arguments);if(window.ajusteFim)window.ajusteFim();return r})(render);
+renderVar=(f=>function(){const r=f.apply(this,arguments);if(window.ajusteFim)window.ajusteFim();return r})(renderVar);
+})();</script>
 <style id="mob">
 /* celular (Android e iPhone): menu vira barra embaixo, conteúdo na largura toda */
 @media(max-width:860px){
@@ -1779,6 +1927,30 @@ body.comside #app,#fc{padding-left:10px!important;padding-right:10px!important;m
 #fc table.vt td:not(.serie):nth-last-child(2){min-width:0}
 /* celular: resumo aberto cabe na tela e não sai pelo lado */
 @media(max-width:860px){#fc .tbw>table.vt>tbody>tr>td>.det{position:sticky;left:0;box-sizing:border-box}#fc .det .kps{flex-wrap:wrap}#fc .det .kps .kc{min-width:130px;flex:1 1 130px}#fc .det *{white-space:normal}#fc .det .tbw td.num{white-space:nowrap}}
+/* ===== itens: sub-abas, linha que abre suave e calendário de 7 dias ===== */
+.itabs{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:4px 0 10px}.itabs button{border:1px solid #d8d2ca;background:#fff;color:#555;border-radius:999px;padding:6px 18px;font-weight:700;font-size:13px;cursor:pointer}.itabs button.on{background:#a93a40;border-color:#a93a40;color:#fff}.itabs .sub{margin-left:8px}
+@keyframes itabre{from{opacity:0}to{opacity:1}}#fc .itdet{animation:itabre .18s ease-out}
+.cal7{display:inline-flex;gap:2px}.cal7 span{display:flex;flex-direction:column;min-width:34px;border:1px solid #e3ddd5;border-radius:5px;overflow:hidden;text-align:center;background:#fff}.cal7 i{font-style:normal;text-transform:uppercase;font-size:9px;font-weight:700;letter-spacing:.3px;background:#f1dcc4;color:#7a2a2e;padding:1px 2px}.cal7 b{font-size:11px;color:#111;padding:2px 3px;white-space:nowrap}.cal7 .z i{background:#eeece9;color:#999}.cal7 .z b{color:#bbb;font-weight:400}
+#fc .det .det table.vt td.num{width:10%}
+@media(min-width:861px) and (max-width:1300px){#fc table.vt td{font-size:11px;padding:5px 3px}#fc table.vt th{font-size:10.5px;padding:6px 3px}#fc table.vt td.desc{width:170px}#fc table.vt td.desc>b{min-width:135px}#fc table.vt td.als{width:130px}#fc table.vt td.als span[style]{max-width:125px;font-size:10px!important}}
+/* quadro da loja tem muitas colunas: tudo um pouco mais justo */
+#fc .det table.vt .cal7{gap:1px}#fc .det table.vt .cal7 span{min-width:29px}#fc .det table.vt .cal7 i{font-size:8px}#fc .det table.vt .cal7 b{font-size:10px;padding:2px 1px}
+#fc .det table.vt td{font-size:11.5px}#fc .det table.vt th{font-size:11px}
+/* lojas: colunas proporcionais e linha de total */
+#fc table.vt.lojas td.num{width:8%}#fc table.vt.lojas tr.total td{background:#f3e7d6;font-weight:700;border-top:2px solid #b84a50}
+.fora{display:inline-block;background:#fde2c4;color:#8a3b00;border-radius:8px;padding:1px 8px;font-weight:700;font-size:11px}
+#fc .det table.vt td .sub{font-size:10.5px;line-height:1.35}
+/* RCAs */
+#fc table.vt.rcas tr.rsup td{background:#2b3444;color:#fff;font-weight:700;font-size:13px}#fc table.vt.rcas tr.rsup td *{color:#fff!important}
+#fc table.vt.rcas tr.rlj td{background:#efe6da;font-weight:700}#fc table.vt.rcas td.vd{padding-left:24px}
+#fc table.vt.rcas tr.total td{background:#f3e7d6;font-weight:700;border-top:2px solid #b84a50}
+#fc table.vt.rcas td .sub{font-size:10.5px}
+/* apresentação consolidada */
+.apg{float:right;margin:0 0 6px 8px}
+#apz .apbar{margin:4px 0 14px}#apz .apbar>div{display:flex;align-items:center;gap:12px;margin:6px 0;font-size:17px}#apz .apbar span{width:220px;text-align:right;font-weight:600}
+#apz .apbar i{flex:1;background:#eee;border-radius:6px;height:22px;overflow:hidden}#apz .apbar u{display:block;height:100%;border-radius:6px}#apz .apbar b{width:220px;font-size:16px}
+#apz .apduas{display:flex;gap:18px}#apz .apduas>div{flex:1;min-width:0}#apz .apduas .apt{font-size:15px}#apz .apduas .apt th{font-size:12px}#apz .apduas h3{margin:0 0 6px}
+#fc table.vt.rcas td{white-space:normal!important;padding:5px 4px;font-size:11.5px;min-width:0!important}#fc table.vt.rcas th{padding:6px 4px;font-size:11px}#fc table.vt.rcas td.desc,#fc table.vt.rcas td.desc>b{min-width:0!important}
 /* ===== menu lateral que fecha (3 barrinhas) ===== */
 #abremenu{display:none}
 @media(min-width:861px){
@@ -1795,6 +1967,7 @@ body.comside #app,#fc{padding-left:10px!important;padding-right:10px!important;m
 (function(){
  const NUM=/^(R\$\s?)?[-−+]?[\d.]+(,\d+)?\s?(%|UN|KG|CX|FD|PC|PCT|DP|LT)?$|^—$|^#\d+$/i;
  let marcando=false;
+ window.ajusteMarca=marca;
  function marca(){marcando=false;
   document.querySelectorAll("#fc table.vt").forEach(t=>{
    const cab=t.rows[0];if(!cab)return;const nomes=[...cab.cells].map(c=>c.textContent.replace(/[▲▼↕]/g,"").trim());
@@ -1820,12 +1993,13 @@ body.comside #app,#fc{padding-left:10px!important;padding-right:10px!important;m
  document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#side button[data-m]"))poe(true)});
  try{if(localStorage.getItem("menuFechado"))document.body.classList.add("semmenu")}catch(e){}
  window.addEventListener("resize",()=>requestAnimationFrame(marca));
- /* a tela é redesenhada a cada clique: guarda a rolagem das tabelas e devolve no mesmo lugar */
+ /* a tela é redesenhada a cada clique: ajusta as colunas e devolve a rolagem antes de a tela ser pintada */
  const caixas=()=>[...document.querySelectorAll("#fc .tbw")].filter(b=>!b.parentElement.closest(".tbw"));
- document.addEventListener("click",e=>{if(!e.target.closest||!e.target.closest("#fc [data-abre],#fc [data-ord],#itm,#aim"))return;
-  const pos=caixas().map(b=>[b.scrollTop,b.scrollLeft]),y=window.scrollY;
-  const volta=()=>{caixas().forEach((b,i)=>{if(pos[i]){b.scrollTop=pos[i][0];b.scrollLeft=pos[i][1]}});if(Math.abs(window.scrollY-y)>1)window.scrollTo(window.scrollX,y)};
-  queueMicrotask(volta);setTimeout(volta,0);requestAnimationFrame(()=>requestAnimationFrame(volta))},true);
+ let guardado=null;
+ document.addEventListener("click",e=>{guardado=null;if(!e.target.closest||!e.target.closest("#fc [data-abre],#fc [data-ord],#fc [data-form],#fc [data-txt],#fc [data-ok],#fc [data-st],#fc [data-grava],#fc [data-del],#itm,#aim"))return;
+  guardado={pos:caixas().map(b=>[b.scrollTop,b.scrollLeft]),y:window.scrollY,t:Date.now()}},true);
+ window.ajusteFim=()=>{marca();const g=guardado;guardado=null;if(!g||Date.now()-g.t>8000)return;
+  caixas().forEach((b,i)=>{if(g.pos[i]){b.scrollTop=g.pos[i][0];b.scrollLeft=g.pos[i][1]}});if(Math.abs(window.scrollY-g.y)>1)window.scrollTo(window.scrollX,g.y)};
  new MutationObserver(()=>{if(!marcando){marcando=true;setTimeout(marca,0)}}).observe(document.body,{childList:true,subtree:true});
  marca();
 })();
